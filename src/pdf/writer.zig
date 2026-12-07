@@ -1246,7 +1246,7 @@ pub const Doc = struct {
         // copied into `a`)
         const sa = if (d.scratch) |s| s.allocator() else a;
         defer if (d.scratch) |s| s.reset();
-        var s = try deflate.Stream.init(sa, .{ .level = d.level, .size_hint = total }, total / 2 + 64, 0, true);
+        var s = try deflate.Stream.init(sa, .{ .level = d.level, .size_hint = total, .input_len = total }, total / 2 + 64, 0, true);
         errdefer s.deinit();
         try s.write(hdr);
         for (sel) |oi| {
