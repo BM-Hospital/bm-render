@@ -901,13 +901,17 @@ fn streamRows(r: *Rows, s: *deflate.Stream, strat: FilterStrategy, y0: usize, y1
     const rb = r.rb;
     var prev: []u8 = bufs[0..rb];
     var cur: []u8 = bufs[rb..][0..rb];
-    const out = bufs[2 * rb ..][0 .. rb + 1];
+    const scratch = bufs[2 * rb ..][0 .. rb + 1];
+    // Each scanline is made in the compressor's input window when it fits there (`reserve` /
+    // `commit`), else in `scratch` and copied in by `write`.
     if (strat == .none) {
         // no predictor: pack straight into the output scanline
         for (y0..y1) |y| {
+            const direct = s.reserve(rb + 1);
+            const out = direct orelse scratch;
             out[0] = 0;
             r.pack(y, out[1..]);
-            try s.write(out);
+            if (direct != null) s.commit(rb + 1) else try s.write(out);
         }
         return;
     }
@@ -920,9 +924,11 @@ fn streamRows(r: *Rows, s: *deflate.Stream, strat: FilterStrategy, y0: usize, y1
             .paeth => 4,
             .adaptive, .adaptive_fast, .auto => choose(cur, prev, r.bpp, strat == .adaptive),
         };
+        const direct = s.reserve(rb + 1);
+        const out = direct orelse scratch;
         out[0] = ft;
         applyFilter(ft, out[1..], cur, prev, r.bpp);
-        try s.write(out);
+        if (direct != null) s.commit(rb + 1) else try s.write(out);
         const t = prev;
         prev = cur;
         cur = t;

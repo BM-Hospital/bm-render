@@ -195,6 +195,26 @@ pub const Stream = struct {
         }
     }
 
+    /// The next `n` bytes of the input window, for the caller to fill in place and pass to
+    /// `commit` (saves `write`'s copy), or null when they do not fit before the window is full:
+    /// then `write` the data instead. Nothing else may touch the stream in between.
+    pub fn reserve(s: *Stream, n: usize) ?[]u8 {
+        const fill = s.st.src.len;
+        if (n > s.win.len - fill) return null;
+        return s.win[fill..][0..n];
+    }
+
+    /// Appends the `n` bytes filled in after `reserve(n)`: the same as `write` of those bytes
+    /// (which, as they fit in the window, only copies them and extends the input).
+    pub fn commit(s: *Stream, n: usize) void {
+        const fill = s.st.src.len;
+        std.debug.assert(n <= s.win.len - fill);
+        const d = s.win[fill..][0..n];
+        if (s.zlib or s.checksum) s.adler = adler32(s.adler, d);
+        s.total += n;
+        s.st.src = s.win[0 .. fill + n];
+    }
+
     /// Restarts a raw (non-zlib, prefix 0) stream, keeping its tables and output buffer.
     pub fn reset(s: *Stream) void {
         @memset(s.st.head, 0);
@@ -891,6 +911,42 @@ fn adler32(adler: u32, data: []const u8) u32 {
         p = p[n..];
     }
     return (b << 16) | a;
+}
+
+test "reserve / commit gives the same stream as write" {
+    // 3 MB of image-like data in rows of various lengths: the window fills (1 MB) and shifts,
+    // so both the in-place path and its `write` fallback are taken.
+    const n = 3 << 20;
+    const data = try testing.allocator.alloc(u8, n);
+    defer testing.allocator.free(data);
+    var prng = std.Random.DefaultPrng.init(5);
+    const rnd = prng.random();
+    for (data, 0..) |*b, i| b.* = if ((i / 4096) % 3 == 0) rnd.int(u8) else @truncate((i % 1201) / 7);
+    for ([_]Level{ .fast, .default }) |level| {
+        const want = try compressEx(testing.allocator, data, .{ .level = level, .dist_hints = .{ 4, 4801 } });
+        defer testing.allocator.free(want);
+        var s = try Stream.init(testing.allocator, .{ .level = level, .dist_hints = .{ 4, 4801 }, .input_len = n }, n / 2, 0, true);
+        errdefer s.deinit();
+        var off: usize = 0;
+        var fallbacks: usize = 0;
+        var k: usize = 0;
+        while (off < n) : (k += 1) {
+            const len = @min(n - off, 4801 + (k % 5) * 3001);
+            if (s.reserve(len)) |dst| {
+                @memcpy(dst, data[off..][0..len]);
+                s.commit(len);
+            } else {
+                fallbacks += 1;
+                try s.write(data[off..][0..len]);
+            }
+            off += len;
+        }
+        try s.finish();
+        const got = try s.takeOutput();
+        defer testing.allocator.free(got);
+        try testing.expect(fallbacks > 0);
+        try testing.expectEqualSlices(u8, want, got);
+    }
 }
 
 test "adler32 matches checksum.adler32" {
