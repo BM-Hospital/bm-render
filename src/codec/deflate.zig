@@ -95,6 +95,16 @@ pub fn deflateRaw(alloc: std.mem.Allocator, input: []const u8, level: Level) Err
     return s.takeOutput();
 }
 
+/// The 2-byte zlib header `Stream` writes for `level` (CM 8, 32 KB window, FLEVEL by level).
+pub fn zlibHeader(level: Level) [2]u8 {
+    return .{ 0x78, switch (level) {
+        .fastest => 0x01,
+        .fast => 0x5E,
+        .default, .text => 0x9C,
+        .best => 0xDA,
+    } };
+}
+
 /// Input window buffer: `input_len` rounded up to whole 32 KB windows, at least 4 (history is
 /// shifted down by whole windows and must not overlap itself) and at most 32 (1 MB).
 fn winSize(input_len: usize) usize {
@@ -126,6 +136,8 @@ pub const Stream = struct {
     w: Writer,
     adler: u32 = 1,
     zlib: bool,
+    /// Keep `adler` (the Adler-32 of the data written since `init` / `reset`) in a raw stream too.
+    checksum: bool = false,
     total: usize = 0,
 
     /// `out_cap`: initial output capacity guess. `prefix`: bytes reserved at the start of the
@@ -144,13 +156,7 @@ pub const Stream = struct {
         @memset(head, 0);
         w.pos = prefix;
         if (zlib) {
-            w.buf[prefix] = 0x78;
-            w.buf[prefix + 1] = switch (opts.level) {
-                .fastest => 0x01,
-                .fast => 0x5E,
-                .default, .text => 0x9C,
-                .best => 0xDA,
-            };
+            w.buf[prefix..][0..2].* = zlibHeader(opts.level);
             w.pos += 2;
         }
         var st = State{ .src = win[0..0], .cfg = cfgOf(opts.level), .hints = opts.dist_hints, .head = head, .prev = prev, .syms = syms, .hshift = @intCast(64 - @as(u32, bits)) };
@@ -162,7 +168,7 @@ pub const Stream = struct {
 
     pub fn write(s: *Stream, data: []const u8) Error!void {
         var d = data;
-        if (s.zlib) s.adler = adler32(s.adler, d);
+        if (s.zlib or s.checksum) s.adler = adler32(s.adler, d);
         s.total += d.len;
         while (d.len > 0) {
             var fill = s.st.src.len;

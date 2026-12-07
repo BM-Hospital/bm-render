@@ -552,9 +552,15 @@ pub fn encode(alloc: std.mem.Allocator, rgba: []const u8, w: u32, h: u32, opts: 
     rows.idx = bufs[3 * rb + 1 ..];
 
     var strat: FilterStrategy = .none;
+    // zlib data of the whole image already made by the filter trial (see `pickStrategy`)
+    var trial_z: ?Trial = null;
     if (!use_pal) {
         strat = opts.filter;
-        if (strat == .auto) strat = try pickStrategy(alloc, &rows, h, bufs);
+        if (strat == .auto) {
+            const pick = try pickStrategy(alloc, &rows, h, bufs, opts.level == null);
+            strat = pick.strat;
+            trial_z = pick.whole;
+        }
     }
     const level = opts.level orelse if (strat != .none) deflate.Level.fast else deflate.Level.default;
 
@@ -563,6 +569,22 @@ pub fn encode(alloc: std.mem.Allocator, rgba: []const u8, w: u32, h: u32, opts: 
     const trns_n: usize = if (use_pal) pal.ntrans else 0;
     const trns_bytes: usize = if (trns_n > 0) 12 + trns_n else 0;
     const prefix = 8 + 25 + pal_bytes + trns_bytes + 8;
+    if (trial_z) |t| {
+        // the trial deflated the whole image exactly as the encode below would (same level,
+        // filters and compressor options): wrap its data instead of compressing a third time
+        defer alloc.free(t.data);
+        const zlen = 2 + t.data.len + 4;
+        if (zlen > std.math.maxInt(i32)) return error.InvalidInput;
+        const out = try alloc.alloc(u8, prefix + zlen + 4 + 12);
+        const o = writeHead(out, w, h, depth, ct, null, zlen);
+        std.debug.assert(o == prefix);
+        out[o..][0..2].* = deflate.zlibHeader(level);
+        @memcpy(out[o + 2 ..][0..t.data.len], t.data);
+        byt.putBe32(out, o + 2 + t.data.len, t.adler);
+        const end = writeTail(out, prefix, prefix + zlen);
+        std.debug.assert(end == out.len);
+        return out;
+    }
     const raw_len = stride * @as(usize, h);
     var s = try deflate.Stream.init(alloc, .{ .level = level, .dist_hints = .{ @intCast(bpp), @intCast(stride) }, .hash_len = if (use_pal) 6 else 0, .input_len = raw_len }, @max(raw_len / 8, 4096), prefix, true);
     errdefer s.deinit();
@@ -572,10 +594,17 @@ pub fn encode(alloc: std.mem.Allocator, rgba: []const u8, w: u32, h: u32, opts: 
     const zlen = s.w.pos - prefix;
     if (zlen > std.math.maxInt(i32)) return error.InvalidInput;
     try s.w.ensure(24);
-    const out = s.w.buf;
-    var o: usize = 0;
+    const o = writeHead(s.w.buf, w, h, depth, ct, if (use_pal) &pal else null, zlen);
+    std.debug.assert(o == prefix);
+    s.w.pos = writeTail(s.w.buf, prefix, s.w.pos);
+    return s.takeOutput();
+}
+
+/// Writes the signature, IHDR, PLTE / tRNS (`pal`) and the IDAT chunk header for `zlen` bytes
+/// of zlib data; returns where that data starts.
+fn writeHead(out: []u8, w: u32, h: u32, depth: u8, ct: u8, pal: ?*const Palette, zlen: usize) usize {
     @memcpy(out[0..8], &signature);
-    o = 8;
+    var o: usize = 8;
     var ihdr: [13]u8 = undefined;
     byt.putBe32(&ihdr, 0, w);
     byt.putBe32(&ihdr, 4, h);
@@ -585,26 +614,26 @@ pub fn encode(alloc: std.mem.Allocator, rgba: []const u8, w: u32, h: u32, opts: 
     ihdr[11] = 0;
     ihdr[12] = 0;
     o = putChunk(out, o, "IHDR", &ihdr);
-    if (use_pal) {
+    if (pal) |p| {
         var plte: [768]u8 = undefined;
         var trns: [256]u8 = undefined;
-        for (0..pal.n) |i| {
-            plte[i * 3 ..][0..3].* = pal.colors[i][0..3].*;
-            trns[i] = pal.colors[i][3];
+        for (0..p.n) |i| {
+            plte[i * 3 ..][0..3].* = p.colors[i][0..3].*;
+            trns[i] = p.colors[i][3];
         }
-        o = putChunk(out, o, "PLTE", plte[0 .. pal.n * 3]);
-        if (trns_n > 0) o = putChunk(out, o, "tRNS", trns[0..trns_n]);
+        o = putChunk(out, o, "PLTE", plte[0 .. p.n * 3]);
+        if (p.ntrans > 0) o = putChunk(out, o, "tRNS", trns[0..p.ntrans]);
     }
     byt.putBe32(out, o, @intCast(zlen));
     @memcpy(out[o + 4 ..][0..4], "IDAT");
-    o += 8;
-    std.debug.assert(o == prefix);
-    var e = s.w.pos;
-    byt.putBe32(out, e, checksum.crc32(0, out[prefix - 4 .. e]));
-    e += 4;
-    e = putChunk(out, e, "IEND", "");
-    s.w.pos = e;
-    return s.takeOutput();
+    return o + 8;
+}
+
+/// Writes the IDAT CRC after the zlib data ending at `end` (the data starts at `data_at`), then
+/// IEND; returns the file length.
+fn writeTail(out: []u8, data_at: usize, end: usize) usize {
+    byt.putBe32(out, end, checksum.crc32(0, out[data_at - 4 .. end]));
+    return putChunk(out, end + 4, "IEND", "");
 }
 
 fn putChunk(out: []u8, at: usize, typ: *const [4]u8, data: []const u8) usize {
@@ -1014,7 +1043,12 @@ const close_margin = 8;
 /// whole image when small. Each band is preceded by its context row, given to the
 /// compressor as history only, so unfiltered rows can match the row above just as filtered
 /// rows predict from it. (`.up` won such trials now and then but rarely the full encode.)
-fn pickStrategy(alloc: std.mem.Allocator, rows: *Rows, h: u32, bufs: []u8) EncodeError!FilterStrategy {
+const Trial = struct { data: []u8, adler: u32 };
+
+/// `keep_whole`: when the whole image was the sample and `.adaptive_fast` won, also return that
+/// trial's deflate data and Adler-32 (allocated from `alloc`): the `.fast` encode of the image
+/// with those filters, which the caller then need not compute again.
+fn pickStrategy(alloc: std.mem.Allocator, rows: *Rows, h: u32, bufs: []u8, keep_whole: bool) EncodeError!struct { strat: FilterStrategy, whole: ?Trial = null } {
     const stride = rows.rb + 1;
     const whole = h <= 12 * (trial_rows + 2);
     // largest input of one trial: the whole image, or one band and its context row
@@ -1022,6 +1056,7 @@ fn pickStrategy(alloc: std.mem.Allocator, rows: *Rows, h: u32, bufs: []u8) Encod
     var s = try deflate.Stream.init(alloc, .{ .level = .fast, .dist_hints = .{ @intCast(rows.bpp), @intCast(stride) }, .input_len = trial_len }, 64 << 10, 0, false);
     defer s.deinit();
     var size = [2]usize{ 0, 0 }; // none, adaptive_fast
+    s.checksum = whole and keep_whole;
     for (0..2) |pass| {
         // pass 0: bands centred at 3/12, 7/12, 11/12 of the height; pass 1: 1/12, 5/12, 9/12
         for (0..@as(usize, if (whole) 1 else 3)) |k| {
@@ -1041,11 +1076,55 @@ fn pickStrategy(alloc: std.mem.Allocator, rows: *Rows, h: u32, bufs: []u8) Encod
         const hi = @max(size[0], size[1]);
         if (whole or hi - @min(size[0], size[1]) >= hi / close_margin) break;
     }
-    return if (size[0] <= size[1]) .none else .adaptive_fast;
+    if (size[0] <= size[1]) return .{ .strat = .none };
+    if (!(whole and keep_whole)) return .{ .strat = .adaptive_fast };
+    // `s` holds the last trial: the whole image, `.adaptive_fast`
+    const data = try alloc.dupe(u8, s.w.buf[0..s.w.pos]);
+    return .{ .strat = .adaptive_fast, .whole = .{ .data = data, .adler = s.adler } };
 }
 
 // =================================================================== tests
 const testing = std.testing;
+
+test "png encode: reusing the whole-image filter trial gives the same bytes" {
+    // h <= 120: the trial deflates the whole image; when filtering wins its data is reused.
+    // The result must equal a plain encode with the filter choice the trial made.
+    var prng = std.Random.DefaultPrng.init(11);
+    const rnd = prng.random();
+    const sizes = [_][2]u32{ .{ 1, 1 }, .{ 5, 3 }, .{ 33, 17 }, .{ 200, 64 }, .{ 97, 120 } };
+    var reused: usize = 0;
+    for (sizes) |sz| {
+        const n = sz[0] * sz[1] * 4;
+        const img = try testing.allocator.alloc(u8, n);
+        defer testing.allocator.free(img);
+        for (0..4) |kind| {
+            for (0..n / 4) |i| {
+                const x = i % sz[0];
+                const y = i / sz[0];
+                const px: [4]u8 = switch (kind) {
+                    0 => .{ rnd.int(u8), rnd.int(u8), rnd.int(u8), 255 },
+                    1 => .{ @truncate(x * 3 + y), @truncate(y * 5), @truncate(x * 7), 255 },
+                    2 => .{ @truncate(x * 2), @truncate(y * 2), 90, @truncate(x + y * 3) },
+                    else => .{ @truncate(x * 3 + (rnd.int(u8) & 7)), @truncate(y * 4), @truncate(x ^ y), 255 },
+                };
+                img[i * 4 ..][0..4].* = px;
+            }
+            const auto = try encode(testing.allocator, img, sz[0], sz[1], .{});
+            defer testing.allocator.free(auto);
+            const filtered = try encode(testing.allocator, img, sz[0], sz[1], .{ .filter = .adaptive_fast });
+            defer testing.allocator.free(filtered);
+            const plain = try encode(testing.allocator, img, sz[0], sz[1], .{ .filter = .none });
+            defer testing.allocator.free(plain);
+            if (std.mem.eql(u8, auto, filtered)) {
+                reused += 1;
+            } else {
+                try testing.expectEqualSlices(u8, plain, auto);
+            }
+        }
+    }
+    // the filtered photographic kinds take the reuse path
+    try testing.expect(reused >= 4);
+}
 
 test "png encode -> decode round trip (all modes)" {
     var prng = std.Random.DefaultPrng.init(7);
