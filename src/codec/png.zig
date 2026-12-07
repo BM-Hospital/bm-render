@@ -564,7 +564,7 @@ pub fn encode(alloc: std.mem.Allocator, rgba: []const u8, w: u32, h: u32, opts: 
     const trns_bytes: usize = if (trns_n > 0) 12 + trns_n else 0;
     const prefix = 8 + 25 + pal_bytes + trns_bytes + 8;
     const raw_len = stride * @as(usize, h);
-    var s = try deflate.Stream.init(alloc, .{ .level = level, .dist_hints = .{ @intCast(bpp), @intCast(stride) }, .hash_len = if (use_pal) 6 else 0 }, @max(raw_len / 8, 4096), prefix, true);
+    var s = try deflate.Stream.init(alloc, .{ .level = level, .dist_hints = .{ @intCast(bpp), @intCast(stride) }, .hash_len = if (use_pal) 6 else 0, .input_len = raw_len }, @max(raw_len / 8, 4096), prefix, true);
     errdefer s.deinit();
     try streamRows(&rows, &s, strat, 0, h, bufs);
     try s.finish();
@@ -1016,10 +1016,12 @@ const close_margin = 8;
 /// rows predict from it. (`.up` won such trials now and then but rarely the full encode.)
 fn pickStrategy(alloc: std.mem.Allocator, rows: *Rows, h: u32, bufs: []u8) EncodeError!FilterStrategy {
     const stride = rows.rb + 1;
-    var s = try deflate.Stream.init(alloc, .{ .level = .fast, .dist_hints = .{ @intCast(rows.bpp), @intCast(stride) } }, 64 << 10, 0, false);
+    const whole = h <= 12 * (trial_rows + 2);
+    // largest input of one trial: the whole image, or one band and its context row
+    const trial_len = stride * @as(usize, if (whole) h else trial_rows + 1);
+    var s = try deflate.Stream.init(alloc, .{ .level = .fast, .dist_hints = .{ @intCast(rows.bpp), @intCast(stride) }, .input_len = trial_len }, 64 << 10, 0, false);
     defer s.deinit();
     var size = [2]usize{ 0, 0 }; // none, adaptive_fast
-    const whole = h <= 12 * (trial_rows + 2);
     for (0..2) |pass| {
         // pass 0: bands centred at 3/12, 7/12, 11/12 of the height; pass 1: 1/12, 5/12, 9/12
         for (0..@as(usize, if (whole) 1 else 3)) |k| {

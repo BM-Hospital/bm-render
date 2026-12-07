@@ -64,15 +64,21 @@ pub const Options = struct {
     /// Total input size when known (0: unknown). A small input gets a smaller hash table:
     /// clearing 128 KB of heads costs more than compressing a few hundred bytes (PDF streams).
     size_hint: usize = 0,
+    /// Total input size when known (0: unknown). Only sizes the input window buffer (output is
+    /// the same for any value): an input that fits in it is never shifted, larger ones are
+    /// shifted once per window instead of every 64 KB.
+    input_len: usize = 0,
 };
 
 /// zlib-wrapped DEFLATE of `input`.
 pub fn compress(alloc: std.mem.Allocator, input: []const u8, level: Level) Error![]u8 {
-    return compressEx(alloc, input, .{ .level = level });
+    return compressEx(alloc, input, .{ .level = level, .input_len = input.len });
 }
 
 /// zlib-wrapped DEFLATE of `input` with extra options.
-pub fn compressEx(alloc: std.mem.Allocator, input: []const u8, opts: Options) Error![]u8 {
+pub fn compressEx(alloc: std.mem.Allocator, input: []const u8, opts_in: Options) Error![]u8 {
+    var opts = opts_in;
+    opts.input_len = input.len;
     var s = try Stream.init(alloc, opts, input.len / 2 + 64, 0, true);
     errdefer s.deinit();
     try s.write(input);
@@ -82,14 +88,20 @@ pub fn compressEx(alloc: std.mem.Allocator, input: []const u8, opts: Options) Er
 
 /// Raw DEFLATE (no zlib wrapper) of `input`.
 pub fn deflateRaw(alloc: std.mem.Allocator, input: []const u8, level: Level) Error![]u8 {
-    var s = try Stream.init(alloc, .{ .level = level }, input.len / 2 + 64, 0, false);
+    var s = try Stream.init(alloc, .{ .level = level, .input_len = input.len }, input.len / 2 + 64, 0, false);
     errdefer s.deinit();
     try s.write(input);
     try s.finish();
     return s.takeOutput();
 }
 
-const win_size = 4 * wsize;
+/// Input window buffer: `input_len` rounded up to whole 32 KB windows, at least 4 (history is
+/// shifted down by whole windows and must not overlap itself) and at most 32 (1 MB).
+fn winSize(input_len: usize) usize {
+    const max = 32 * wsize;
+    if (input_len == 0 or input_len >= max) return max;
+    return @max(4 * wsize, std.mem.alignForward(usize, input_len, wsize));
+}
 
 fn rebase(t: []u32, k: u32) void {
     const V = @Vector(16, u32);
@@ -104,7 +116,7 @@ fn rebase(t: []u32, k: u32) void {
 const lookahead = 262; // 258 (max match) + 4 (hash/lazy): streamed output equals one-shot output
 
 /// Streaming compressor: feed data with `write` (any chunk sizes), then `finish`.
-/// Scratch: hash heads 128 KB + chains 128 KB + symbols 64 KB + 128 KB window, all allocated in
+/// Scratch: hash heads 128 KB + chains 128 KB + symbols 64 KB + 128 KB..1 MB window, all allocated in
 /// `init` BEFORE the output buffer, so the output (the most recent allocation) can grow in
 /// place in a bump arena; `deinit` frees in LIFO order.
 pub const Stream = struct {
@@ -126,7 +138,7 @@ pub const Stream = struct {
         errdefer alloc.free(prev);
         const syms = try alloc.alloc(u32, block_syms);
         errdefer alloc.free(syms);
-        const win = try alloc.alloc(u8, win_size);
+        const win = try alloc.alloc(u8, winSize(opts.input_len));
         errdefer alloc.free(win);
         var w = try Writer.init(alloc, prefix + out_cap + 16);
         @memset(head, 0);
@@ -158,7 +170,8 @@ pub const Stream = struct {
                 try process(&s.w, &s.st, fill - lookahead, false);
                 // keep exactly one window of history before the next position
                 const k = (s.st.pos - wsize) & ~@as(usize, wmask);
-                // window 128K, pos >= 128K - 262  =>  k = 64K and fill - k = 64K: no overlap
+                // window W >= 4 * 32K (whole windows), pos >= W - 262  =>  k >= W - 64K >= W / 2:
+                // the copy does not overlap
                 @memcpy(s.win[0 .. fill - k], s.win[k..fill]);
                 // Chain entries are window-relative (pos+1): rebase, dropping what fell out.
                 // k is a multiple of wsize, so prev[] slot indices (pos & wmask) stay valid.
@@ -393,7 +406,7 @@ const State = struct {
     }
 
     /// Inserts `p` (must equal `ins`) and returns the best match there (len 0 if none >= 4).
-    fn find(st: *State, p: usize, max_chain: u32) struct { len: u32, dist: u32 } {
+    inline fn find(st: *State, p: usize, max_chain: u32) struct { len: u32, dist: u32 } {
         const s = st.src;
         var c = st.insert(p);
         st.ins = p + 1;
