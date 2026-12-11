@@ -3,19 +3,16 @@
  * — it only speaks the @bm-pdf-view/engine-core `Engine` contract, so swapping the
  * implementation here changes nothing above it.
  *
- * Pick with ?engine=local|cloud  (default: local wasm)
- *   local — @bm-pdf-view/engine: PDFium wasm in a Worker thread (real rendering)
- *   cloud — @cloudpdf/engine: the same contract over HTTP (needs a running server)
+ * This example uses the local engine only: @bm-pdf-view/engine runs PDFium wasm
+ * in a Worker thread (real rendering, no server).
  */
-import type { Engine, OpenInput } from '@bm-pdf-view/core';
-import type { InitialDocument } from '@bm-pdf-view/react';
-import { localEngine } from '@bm-pdf-view/engine';
-import { cloudEngine } from '@cloudpdf/engine';
+import type { Engine, OpenInput } from 'bm-pdf-view/core';
+import type { InitialDocument } from 'bm-pdf-view/react';
+import { localEngine } from 'bm-pdf-view/engine';
 
-export type EngineMode = 'local' | 'cloud';
+export type EngineMode = 'local';
 
-export const engineMode: EngineMode =
-  (new URLSearchParams(window.location.search).get('engine') as EngineMode | null) ?? 'local';
+export const engineMode: EngineMode = 'local';
 
 const DROID_FALLBACK_FONT = {
   key: 'droid-sans-fallback-full',
@@ -24,27 +21,15 @@ const DROID_FALLBACK_FONT = {
 } as const;
 
 /**
- * Construct the engine for the selected mode. Everything above it is
- * engine-agnostic; this is the ONE place local vs cloud is decided.
+ * Construct the engine. Everything above it is engine-agnostic.
  *
  * Construction is synchronous and inert — no worker, no WASM until first use —
  * so calling this is free. Ownership follows how you hand it to the Viewer:
  * pass the THUNK (`engine={selectedEngine}`) and the Viewer owns the engine it
  * creates (destroyed on unmount); call it yourself and pass the INSTANCE to
  * share one caller-owned engine.
- *
- * Note the local/cloud asymmetry the API makes explicit: `localEngine` takes a
- * `fallbackFonts` config (client-side runtime fonts); `cloudEngine` does not —
- * fallback fonts are a server policy there.
  */
 export function selectedEngine(): Engine {
-  if (engineMode === 'cloud') {
-    // Same Engine contract, served over HTTP. Requires cloudpdf/server + a token.
-    return cloudEngine({
-      baseUrl: import.meta.env.VITE_CLOUDPDF_URL ?? 'http://127.0.0.1:3000',
-      token: import.meta.env.VITE_CLOUDPDF_TOKEN,
-    });
-  }
   // Local wasm engine in the default worker, CJK fallback font registered at boot.
   return localEngine({ fallbackFonts: [DROID_FALLBACK_FONT] });
 }
@@ -54,8 +39,7 @@ export function createEngine(): Engine {
   return selectedEngine();
 }
 
-// Sample documents shipped in /public. For cloud they'd address server documents
-// by id/token instead of carrying bytes.
+// Sample documents shipped in /public.
 export const SAMPLES: ReadonlyArray<{ id: string; name: string; url: string }> = [
   { id: 'ebook', name: 'Ebook', url: '/ebook.pdf' },
   { id: 'ebook1', name: 'Ebook Annotated', url: '/ebook-annotated.pdf' },
@@ -76,9 +60,6 @@ export const fetchBytes = async (url: string): Promise<Uint8Array> =>
   });
 
 export async function loadInitialDocuments(): Promise<InitialDocument[]> {
-  if (engineMode === 'cloud') {
-    return SAMPLES.map(({ id, name }) => ({ source: { kind: 'id', id } as OpenInput, name }));
-  }
   return Promise.all(
     SAMPLES.map(async ({ id, name, url }) => ({
       source: { kind: 'bytes', id, bytes: await fetchBytes(url) } as OpenInput,
@@ -102,9 +83,6 @@ let untitledSeq = 0;
 export async function newDocument(): Promise<InitialDocument> {
   untitledSeq += 1;
   const id = `untitled-${untitledSeq}-${Math.round(performance.now())}`;
-  const source: OpenInput =
-    engineMode === 'cloud'
-      ? { kind: 'id', id: 'manual' }
-      : { kind: 'bytes', id, bytes: await fetchBytes('/manual.pdf') };
+  const source: OpenInput = { kind: 'bytes', id, bytes: await fetchBytes('/manual.pdf') };
   return { source, name: `Untitled ${untitledSeq}` };
 }

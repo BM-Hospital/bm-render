@@ -52,7 +52,9 @@
     "@types/react-dom": "catalog:",
     "typescript": "catalog:",
     "@bm-pdf-view/tooling-build": "workspace:*",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "license": "Apache-2.0",
   "sideEffects": false,

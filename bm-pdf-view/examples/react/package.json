@@ -10,29 +10,12 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@bm-pdf-view/engine": "workspace:*",
-    "@bm-pdf-view/engine-core": "workspace:*",
-    "@bm-pdf-view/engine-runtime": "workspace:*",
-    "@bm-pdf-view/core": "workspace:*",
-    "@bm-pdf-view/plugin-interaction": "workspace:*",
-    "@bm-pdf-view/plugin-selection": "workspace:*",
-    "@bm-pdf-view/core-annotation": "workspace:*",
-    "@bm-pdf-view/plugin-annotation": "workspace:*",
-    "@bm-pdf-view/plugin-page-edit": "workspace:*",
-    "@bm-pdf-view/plugin-metadata": "workspace:*",
-    "@bm-pdf-view/plugin-render": "workspace:*",
-    "@bm-pdf-view/plugin-view-manager": "workspace:*",
-    "@bm-pdf-view/react": "workspace:*",
-    "@bm-pdf-view/plugin-stage": "workspace:*",
-    "@bm-pdf-view/core-stage": "workspace:*",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "@bm-pdf-view/plugin-form": "workspace:*",
-    "@bm-pdf-view/plugin-search": "workspace:*",
-    "@bm-pdf-view/plugin-stamp": "workspace:*",
-    "@bm-pdf-view/plugin-i18n": "workspace:*"
+    "bm-pdf-view": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",

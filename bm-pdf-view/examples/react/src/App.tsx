@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createCapabilityToken } from '@bm-pdf-view/core';
+import { createCapabilityToken } from 'bm-pdf-view/core';
 import {
   Viewer,
   Stage,
   DocumentScope,
+  DocumentGate,
   RenderLayer,
   SelectionLayer,
   AnnotationLayer,
@@ -70,15 +71,15 @@ import {
   type FormFieldPatch,
   type StampAsset,
   type PaneInfo,
-} from '@bm-pdf-view/react';
+} from 'bm-pdf-view/react';
 import type {
   AnnotationPatch,
   AnnotationProperty,
   FieldValues,
   LineEndings,
   TextAlign,
-} from '@bm-pdf-view/react';
-import type { DocumentMetadata, MetadataPatch, OpenInput, PdfSaveMode } from '@bm-pdf-view/core';
+} from 'bm-pdf-view/react';
+import type { DocumentMetadata, MetadataPatch, OpenInput, PdfSaveMode } from 'bm-pdf-view/core';
 import {
   selectedEngine,
   engineMode,
@@ -229,7 +230,7 @@ function AnnotationMenuBar() {
 const ThumbsStageToken = createCapabilityToken<StageCapability>('stage-thumbs');
 
 // Plugins are plain, pure values — engine-agnostic. The engine is chosen in
-// ./engine and injected at the root; nothing here knows local vs cloud vs fake.
+// ./engine and injected at the root; nothing here knows which engine it is.
 const plugins = [
   stagePlugin({ layout: 'vertical' }), // main lens (tools engage via interactionPlugin below)
   stagePlugin({
@@ -1939,8 +1940,22 @@ function Pane({
       <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
         {view.activeDocumentId ? (
           <DocumentScope id={view.activeDocumentId}>
-            <ThumbnailSidebar />
-            <DocumentView />
+            {/* Sidebar and Stage read document state: render them once the document is open. */}
+            <DocumentGate
+              fallback={
+                <div style={{ flex: 1, display: 'grid', placeItems: 'center', color: '#aaa' }}>
+                  loading…
+                </div>
+              }
+              error={(document) => (
+                <div style={{ flex: 1, display: 'grid', placeItems: 'center', color: '#b42318' }}>
+                  could not open {document.name ?? document.id}
+                </div>
+              )}
+            >
+              <ThumbnailSidebar />
+              <DocumentView />
+            </DocumentGate>
           </DocumentScope>
         ) : (
           <div
@@ -2377,18 +2392,17 @@ function Shell() {
           borderBottom: '1px solid #eee',
         }}
       >
-        <span style={{ fontWeight: 700, color: '#3858e9' }}>EmbedPDF v3</span>
+        <span style={{ fontWeight: 700, color: '#3858e9' }}>bm-pdf-view</span>
         <FileMenu />
         <span
-          title="engine selected in ./engine — switch with ?engine=local|cloud|fake"
+          title="engine selected in ./engine (local PDFium wasm)"
           style={{
             fontSize: 10,
             fontWeight: 700,
             letterSpacing: 0.5,
             textTransform: 'uppercase',
             color: '#fff',
-            background:
-              engineMode === 'local' ? '#1a7f37' : engineMode === 'cloud' ? '#8250df' : '#9a6700',
+            background: '#1a7f37',
             borderRadius: 4,
             padding: '1px 6px',
           }}

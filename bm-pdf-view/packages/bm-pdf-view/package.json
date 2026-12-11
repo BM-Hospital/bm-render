@@ -1,0 +1,127 @@
+{
+  "name": "bm-pdf-view",
+  "version": "0.1.0",
+  "private": false,
+  "description": "The one package a React app installs for bm-pdf-view: a drop-in PDF viewer component, plus the headless React hooks, core and PDFium engine under subpaths.",
+  "type": "module",
+  "sideEffects": [
+    "./src/index.ts",
+    "./src/viewer-core.ts",
+    "./dist/index.js",
+    "./dist/viewer-core.js"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./engine": "./src/engine.ts",
+    "./react": "./src/react.ts",
+    "./react/actions": "./src/react/actions.ts",
+    "./react/anchored": "./src/react/anchored.ts",
+    "./react/annotation": "./src/react/annotation.ts",
+    "./react/attachment": "./src/react/attachment.ts",
+    "./react/commands": "./src/react/commands.ts",
+    "./react/fonts": "./src/react/fonts.ts",
+    "./react/form": "./src/react/form.ts",
+    "./react/history": "./src/react/history.ts",
+    "./react/i18n": "./src/react/i18n.ts",
+    "./react/interaction": "./src/react/interaction.ts",
+    "./react/link": "./src/react/link.ts",
+    "./react/measurement": "./src/react/measurement.ts",
+    "./react/metadata": "./src/react/metadata.ts",
+    "./react/outline": "./src/react/outline.ts",
+    "./react/page-edit": "./src/react/page-edit.ts",
+    "./react/page-view": "./src/react/page-view.ts",
+    "./react/redaction": "./src/react/redaction.ts",
+    "./react/render": "./src/react/render.ts",
+    "./react/runtime": "./src/react/runtime.ts",
+    "./react/search": "./src/react/search.ts",
+    "./react/selection": "./src/react/selection.ts",
+    "./react/shell": "./src/react/shell.ts",
+    "./react/signature": "./src/react/signature.ts",
+    "./react/stage": "./src/react/stage.ts",
+    "./react/stamp": "./src/react/stamp.ts",
+    "./react/toolbar": "./src/react/toolbar.ts",
+    "./react/view-manager": "./src/react/view-manager.ts",
+    "./viewer-core": "./src/viewer-core.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core": "workspace:*",
+    "@bm-pdf-view/engine": "workspace:*",
+    "@bm-pdf-view/react": "workspace:*",
+    "@bm-pdf-view/viewer-react": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@bm-pdf-view/tooling-build": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "pdf",
+    "pdf-viewer",
+    "react",
+    "pdfium",
+    "wasm"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/bm-pdf-view"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": "./dist/index.js",
+      "./core": "./dist/core.js",
+      "./engine": "./dist/engine.js",
+      "./react": "./dist/react.js",
+      "./react/actions": "./dist/react/actions.js",
+      "./react/anchored": "./dist/react/anchored.js",
+      "./react/annotation": "./dist/react/annotation.js",
+      "./react/attachment": "./dist/react/attachment.js",
+      "./react/commands": "./dist/react/commands.js",
+      "./react/fonts": "./dist/react/fonts.js",
+      "./react/form": "./dist/react/form.js",
+      "./react/history": "./dist/react/history.js",
+      "./react/i18n": "./dist/react/i18n.js",
+      "./react/interaction": "./dist/react/interaction.js",
+      "./react/link": "./dist/react/link.js",
+      "./react/measurement": "./dist/react/measurement.js",
+      "./react/metadata": "./dist/react/metadata.js",
+      "./react/outline": "./dist/react/outline.js",
+      "./react/page-edit": "./dist/react/page-edit.js",
+      "./react/page-view": "./dist/react/page-view.js",
+      "./react/redaction": "./dist/react/redaction.js",
+      "./react/render": "./dist/react/render.js",
+      "./react/runtime": "./dist/react/runtime.js",
+      "./react/search": "./dist/react/search.js",
+      "./react/selection": "./dist/react/selection.js",
+      "./react/shell": "./dist/react/shell.js",
+      "./react/signature": "./dist/react/signature.js",
+      "./react/stage": "./dist/react/stage.js",
+      "./react/stamp": "./dist/react/stamp.js",
+      "./react/toolbar": "./dist/react/toolbar.js",
+      "./react/view-manager": "./dist/react/view-manager.js",
+      "./viewer-core": "./dist/viewer-core.js",
+      "./package.json": "./package.json"
+    }
+  }
+}

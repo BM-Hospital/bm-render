@@ -8,5 +8,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   server: { port: 5199, strictPort: true },
   worker: { format: 'es' },
+  // One React for the app and the linked workspace packages.
+  resolve: { dedupe: ['react', 'react-dom'] },
   plugins: [react()],
 });

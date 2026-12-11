@@ -7,15 +7,16 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@bm-pdf-view/react": "workspace:*",
-    "@bm-pdf-view/viewer-react": "workspace:*",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "bm-pdf-view": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",

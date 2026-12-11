@@ -8,8 +8,8 @@
  * Both live in the page's DOM, so this app's stylesheet (`index.css`) styles them.
  */
 import { useEffect, useState } from 'react';
-import { PDFViewer, Region, ToolbarItem, usePDFViewer } from '@bm-pdf-view/viewer-react';
-import type { DocumentInfo, LayoutFunction } from '@bm-pdf-view/viewer-react';
+import { PDFViewer, Region, ToolbarItem, usePDFViewer } from 'bm-pdf-view';
+import type { DocumentInfo, LayoutFunction } from 'bm-pdf-view';
 
 const STATUS = {
   draft: { label: 'Draft', color: '#f59e0b' },
@@ -74,13 +74,19 @@ function AcmeTabBar() {
 const layout: LayoutFunction = (base) =>
   base.add({ custom: 'status' }, { to: 'main', section: 'end' });
 
+// `?pdf=<url>` opens that one document instead of the samples (scripts/smoke.mjs uses it).
+const requested = new URLSearchParams(window.location.search).get('pdf');
+const documents = requested
+  ? [{ src: requested, name: requested.split('/').pop() ?? 'Document' }]
+  : [
+      { src: '/testlab.pdf', name: 'Proposal' },
+      { src: '/testlab.pdf', name: 'Contract' },
+    ];
+
 export function App() {
   return (
     <PDFViewer
-      documents={[
-        { src: '/testlab.pdf', name: 'Proposal' },
-        { src: '/testlab.pdf', name: 'Contract' },
-      ]}
+      documents={documents}
       layout={layout}
       style={{ height: '100vh', display: 'block' }}
     >

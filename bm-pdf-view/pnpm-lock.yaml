@@ -68,70 +68,19 @@ importers:
 
   examples/react:
     dependencies:
-      '@bm-pdf-view/core':
+      bm-pdf-view:
         specifier: workspace:*
-        version: link:../../packages/core/main
-      '@bm-pdf-view/core-annotation':
-        specifier: workspace:*
-        version: link:../../packages/core/annotation
-      '@bm-pdf-view/core-stage':
-        specifier: workspace:*
-        version: link:../../packages/core/stage
-      '@bm-pdf-view/engine':
-        specifier: workspace:*
-        version: link:../../packages/engine/main
-      '@bm-pdf-view/engine-core':
-        specifier: workspace:*
-        version: link:../../packages/engine/core
-      '@bm-pdf-view/engine-runtime':
-        specifier: workspace:*
-        version: link:../../packages/engine/runtime
-      '@bm-pdf-view/plugin-annotation':
-        specifier: workspace:*
-        version: link:../../packages/plugin/annotation
-      '@bm-pdf-view/plugin-form':
-        specifier: workspace:*
-        version: link:../../packages/plugin/form
-      '@bm-pdf-view/plugin-i18n':
-        specifier: workspace:*
-        version: link:../../packages/plugin/i18n
-      '@bm-pdf-view/plugin-interaction':
-        specifier: workspace:*
-        version: link:../../packages/plugin/interaction
-      '@bm-pdf-view/plugin-metadata':
-        specifier: workspace:*
-        version: link:../../packages/plugin/metadata
-      '@bm-pdf-view/plugin-page-edit':
-        specifier: workspace:*
-        version: link:../../packages/plugin/page-edit
-      '@bm-pdf-view/plugin-render':
-        specifier: workspace:*
-        version: link:../../packages/plugin/render
-      '@bm-pdf-view/plugin-search':
-        specifier: workspace:*
-        version: link:../../packages/plugin/search
-      '@bm-pdf-view/plugin-selection':
-        specifier: workspace:*
-        version: link:../../packages/plugin/selection
-      '@bm-pdf-view/plugin-stage':
-        specifier: workspace:*
-        version: link:../../packages/plugin/stage
-      '@bm-pdf-view/plugin-stamp':
-        specifier: workspace:*
-        version: link:../../packages/plugin/stamp
-      '@bm-pdf-view/plugin-view-manager':
-        specifier: workspace:*
-        version: link:../../packages/plugin/view-manager
-      '@bm-pdf-view/react':
-        specifier: workspace:*
-        version: link:../../packages/framework/react
+        version: link:../../packages/bm-pdf-view
       react:
-        specifier: ^18.3.1
-        version: 18.3.1
+        specifier: 'catalog:'
+        version: 19.3.1
       react-dom:
-        specifier: ^18.3.1
-        version: 18.3.1(react@18.3.1)
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
@@ -140,29 +89,29 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0))
+        version: 6.3.1(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0))
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
       vite:
         specifier: 'catalog:'
-        version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)
+        version: 8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)
 
   examples/viewer-react:
     dependencies:
-      '@bm-pdf-view/react':
+      bm-pdf-view:
         specifier: workspace:*
-        version: link:../../packages/framework/react
-      '@bm-pdf-view/viewer-react':
-        specifier: workspace:*
-        version: link:../../packages/viewer/react
+        version: link:../../packages/bm-pdf-view
       react:
-        specifier: ^18.3.1
-        version: 18.3.1
+        specifier: 'catalog:'
+        version: 19.3.1
       react-dom:
-        specifier: ^18.3.1
-        version: 18.3.1(react@18.3.1)
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
@@ -171,13 +120,47 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0))
+        version: 6.3.1(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0))
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
       vite:
         specifier: 'catalog:'
-        version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)
+        version: 8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)
+
+  packages/bm-pdf-view:
+    dependencies:
+      '@bm-pdf-view/core':
+        specifier: workspace:*
+        version: link:../core/main
+      '@bm-pdf-view/engine':
+        specifier: workspace:*
+        version: link:../engine/main
+      '@bm-pdf-view/react':
+        specifier: workspace:*
+        version: link:../framework/react
+      '@bm-pdf-view/viewer-react':
+        specifier: workspace:*
+        version: link:../viewer/react
+    devDependencies:
+      '@bm-pdf-view/tooling-build':
+        specifier: workspace:*
+        version: link:../../tooling/build
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
 
   packages/core/acrojs:
     dependencies:
@@ -604,12 +587,6 @@ importers:
       '@bm-pdf-view/web':
         specifier: workspace:*
         version: link:../web
-      react:
-        specifier: '>=18'
-        version: 18.3.1
-      react-dom:
-        specifier: '>=18'
-        version: 18.3.1(react@18.3.1)
     devDependencies:
       '@bm-pdf-view/engine':
         specifier: workspace:*
@@ -622,7 +599,7 @@ importers:
         version: 10.4.2
       '@testing-library/react':
         specifier: ^16.3.2
-        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
@@ -632,6 +609,12 @@ importers:
       happy-dom:
         specifier: 'catalog:'
         version: 20.14.6
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -1375,12 +1358,6 @@ importers:
       '@bm-pdf-view/web':
         specifier: workspace:*
         version: link:../../framework/web
-      react:
-        specifier: '>=18'
-        version: 18.3.1
-      react-dom:
-        specifier: '>=18'
-        version: 18.3.1(react@18.3.1)
     devDependencies:
       '@bm-pdf-view/tooling-build':
         specifier: workspace:*
@@ -1391,6 +1368,12 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
       tailwindcss:
         specifier: ^4.1.18
         version: 4.3.5
@@ -2686,10 +2669,6 @@ packages:
     resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
     engines: {node: '>= 12.0.0'}
 
-  loose-envify@1.4.0:
-    resolution: {integrity: sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==}
-    hasBin: true
-
   lru-cache@10.4.3:
     resolution: {integrity: sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==}
 
@@ -2790,11 +2769,6 @@ packages:
   quickjs-emscripten-core@0.31.0:
     resolution: {integrity: sha512-oQz8p0SiKDBc1TC7ZBK2fr0GoSHZKA0jZIeXxsnCyCs4y32FStzCW4d1h6E1sE0uHDMbGITbk2zhNaytaoJwXQ==}
 
-  react-dom@18.3.1:
-    resolution: {integrity: sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==}
-    peerDependencies:
-      react: ^18.3.1
-
   react-dom@19.3.1:
     resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
@@ -2802,10 +2776,6 @@ packages:
 
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
-
-  react@18.3.1:
-    resolution: {integrity: sha512-wS+hAgJShR0KhEvPJArfuPVN1+Hz1t0Y6n5jLrGQbkb4urgPE/0Rve+1kMB1v/oWgHgm4WIcV+i7F2pTVj+2iQ==}
-    engines: {node: '>=0.10.0'}
 
   react@19.3.1:
     resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
@@ -2857,9 +2827,6 @@ packages:
   sade@1.8.1:
     resolution: {integrity: sha512-xal3CZX1Xlo/k4ApwCFrHVACi9fBqJ7V+mwhBsuf/1IOKbBy098Fex+Wa/5QMubw09pSZ/u8EY8PWgevJsXp1A==}
     engines: {node: '>=6'}
-
-  scheduler@0.23.2:
-    resolution: {integrity: sha512-UOShsPwz7NrMUqhR6t0hWjFduvOzbtv7toDH1/hIrfRNIDBnnBWd0CwJTGvTpngVlmwGCdP9/Zl/tVrDqcuYzQ==}
 
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
@@ -3524,12 +3491,12 @@ snapshots:
       picocolors: 1.1.1
       pretty-format: 27.5.1
 
-  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.19
       '@testing-library/dom': 10.4.2
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.3
       '@types/react-dom': 19.3.0(@types/react@19.3.3)
@@ -3631,11 +3598,6 @@ snapshots:
     dependencies:
       '@rolldown/pluginutils': 1.1.2
       vite: 8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)
-
-  '@vitejs/plugin-react@6.3.1(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0))':
-    dependencies:
-      '@rolldown/pluginutils': 1.1.2
-      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)
 
   '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0))':
     dependencies:
@@ -3905,10 +3867,6 @@ snapshots:
       lightningcss-win32-arm64-msvc: 1.33.0
       lightningcss-win32-x64-msvc: 1.33.0
 
-  loose-envify@1.4.0:
-    dependencies:
-      js-tokens: 4.0.0
-
   lru-cache@10.4.3: {}
 
   lru-cache@11.6.0: {}
@@ -3985,22 +3943,12 @@ snapshots:
     dependencies:
       '@jitl/quickjs-ffi-types': 0.31.0
 
-  react-dom@18.3.1(react@18.3.1):
-    dependencies:
-      loose-envify: 1.4.0
-      react: 18.3.1
-      scheduler: 0.23.2
-
   react-dom@19.3.1(react@19.3.1):
     dependencies:
       react: 19.3.1
       scheduler: 0.28.0
 
   react-is@17.0.2: {}
-
-  react@18.3.1:
-    dependencies:
-      loose-envify: 1.4.0
 
   react@19.3.1: {}
 
@@ -4070,10 +4018,6 @@ snapshots:
   sade@1.8.1:
     dependencies:
       mri: 1.2.0
-
-  scheduler@0.23.2:
-    dependencies:
-      loose-envify: 1.4.0
 
   scheduler@0.28.0: {}
 

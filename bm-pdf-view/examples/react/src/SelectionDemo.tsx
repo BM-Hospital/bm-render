@@ -21,7 +21,7 @@ import {
   interactionPlugin,
   selectionPlugin,
   renderPlugin,
-} from '@bm-pdf-view/react';
+} from 'bm-pdf-view/react';
 import { bootstrap } from './engine';
 import type { Boot } from './engine';
 

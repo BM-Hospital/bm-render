@@ -127,7 +127,9 @@
     "typescript": "catalog:",
     "vitest": "catalog:",
     "@bm-pdf-view/tooling-build": "workspace:*",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "license": "Apache-2.0",
   "repository": {
