@@ -4,7 +4,7 @@
 
 The layout and the camera of EmbedPDF's Stage: where the pages are, and which part of them is in view. No DOM.
 
-Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/angular`, `@bm-pdf-view/react`, `@bm-pdf-view/svelte`, `@bm-pdf-view/viewer`, `@bm-pdf-view/vue`, `@cloudpdf/plugin-protected-display`.
+Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/react`, `@bm-pdf-view/viewer`.
 
 ## Documentation
 

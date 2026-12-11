@@ -5,7 +5,6 @@
   "description": "Toolbar logic for EmbedPDF: fits items into the space there is, moves the rest to a menu, and reads keyboard shortcuts. No DOM.",
   "type": "module",
   "sideEffects": false,
-  "types": "./dist/index.d.cts",
   "exports": {
     ".": "./src/index.ts",
     "./package.json": "./package.json"
@@ -24,7 +23,7 @@
   ],
   "scripts": {
     "build": "epdf-build",
-    "clean": "rimraf dist",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

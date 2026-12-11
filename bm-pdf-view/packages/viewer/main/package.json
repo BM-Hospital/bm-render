@@ -34,8 +34,8 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "rimraf dist && vite build && vite build --mode snippet && tsc -p tsconfig.decl.json",
-    "clean": "rimraf dist",
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && vite build && vite build --mode snippet && tsc -p tsconfig.decl.json",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

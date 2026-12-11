@@ -1,25 +1,14 @@
 {
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "strict": true,
-    "declaration": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "outDir": "dist",
     "lib": [
-      "ES2020",
-      "DOM",
-      "DOM.Iterable"
+      "es2022",
+      "dom",
+      "dom.iterable"
     ]
   },
   "include": [
     "src",
     "test"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
   ]
 }

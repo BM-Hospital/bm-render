@@ -44,9 +44,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "clean": "rimraf locales"
+    "clean": "node -e \"fs.rmSync('locales',{recursive:true,force:true})\""
   },
-  "devDependencies": {
-    "rimraf": "^5.0.0"
-  }
+  "devDependencies": {}
 }

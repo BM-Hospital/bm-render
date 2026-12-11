@@ -4,7 +4,6 @@
   "private": false,
   "description": "Commands for EmbedPDF: named actions with a label, an icon, a state and a shortcut, for toolbars, menus and the keyboard.",
   "type": "module",
-  "types": "./dist/index.d.cts",
   "exports": {
     ".": "./src/index.ts",
     "./contract": "./src/contract.ts",
@@ -29,7 +28,7 @@
   ],
   "scripts": {
     "build": "epdf-build",
-    "clean": "rimraf dist",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

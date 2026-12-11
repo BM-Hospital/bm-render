@@ -4,7 +4,6 @@
   "private": false,
   "description": "The Acrobat JavaScript a PDF's scripts expect, for EmbedPDF: its objects, its security rules and the code a sandbox starts with.",
   "type": "module",
-  "types": "./dist/index.d.cts",
   "exports": {
     ".": "./src/index.ts",
     "./package.json": "./package.json"
@@ -23,7 +22,7 @@
   ],
   "scripts": {
     "build": "epdf-build",
-    "clean": "rimraf dist",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsc -p tsconfig.json && vitest run"
   },

@@ -4,7 +4,6 @@
   "private": false,
   "description": "The 14 standard PDF fonts as the EmbedPDF engine draws them: font files a browser can load, and the measures the engine lays text out with.",
   "type": "module",
-  "types": "./dist/index.d.cts",
   "exports": {
     ".": {
       "development": "./src/index.ts",
@@ -27,7 +26,7 @@
   ],
   "scripts": {
     "build": "epdf-build",
-    "clean": "rimraf dist",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "generate": "node scripts/generate-standard-fonts.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"

@@ -4,7 +4,6 @@
   "private": false,
   "description": "Runs a PDF's JavaScript for EmbedPDF inside QuickJS, within limits on time and memory.",
   "type": "module",
-  "types": "./dist/index.d.cts",
   "exports": {
     ".": "./src/index.ts",
     "./package.json": "./package.json"
@@ -31,7 +30,7 @@
   ],
   "scripts": {
     "build": "epdf-build",
-    "clean": "rimraf dist",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "pnpm --dir ../acrojs build && vitest run"
   },

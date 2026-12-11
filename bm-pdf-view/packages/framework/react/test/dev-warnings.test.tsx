@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { devWarn, resetDevWarnings } from '../src/dev';
 
 /** The development guardrails: each warning fires once. */
 
-let warn: ReturnType<typeof vi.spyOn>;
+let warn: MockInstance<typeof console.warn>;
 beforeEach(() => {
   resetDevWarnings();
   warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/commands`   | [Commands & shortcuts](https://www.embedpdf.com/docs/headless/react/ui/commands)   |
-| Vue     | `@bm-pdf-view/vue/commands`     | [Commands & shortcuts](https://www.embedpdf.com/docs/headless/vue/ui/commands)     |
-| Svelte  | `@bm-pdf-view/svelte/commands`  | [Commands & shortcuts](https://www.embedpdf.com/docs/headless/svelte/ui/commands)  |
-| Angular | `@bm-pdf-view/angular/commands` | [Commands & shortcuts](https://www.embedpdf.com/docs/headless/angular/ui/commands) |
 
 ## In React
 

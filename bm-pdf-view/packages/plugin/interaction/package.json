@@ -4,7 +4,6 @@
   "private": false,
   "description": "Tools and the pointer for EmbedPDF: the active tool, the cursor and touch.",
   "type": "module",
-  "types": "./dist/index.d.cts",
   "exports": {
     ".": "./src/index.ts",
     "./commands": "./src/commands.ts",
@@ -29,7 +28,7 @@
   ],
   "scripts": {
     "build": "epdf-build",
-    "clean": "rimraf dist",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

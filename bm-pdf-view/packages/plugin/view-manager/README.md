@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/view-manager`   | [Several documents](https://www.embedpdf.com/docs/headless/react/documents/tabs)   |
-| Vue     | `@bm-pdf-view/vue/view-manager`     | [Several documents](https://www.embedpdf.com/docs/headless/vue/documents/tabs)     |
-| Svelte  | `@bm-pdf-view/svelte/view-manager`  | [Several documents](https://www.embedpdf.com/docs/headless/svelte/documents/tabs)  |
-| Angular | `@bm-pdf-view/angular/view-manager` | [Several documents](https://www.embedpdf.com/docs/headless/angular/documents/tabs) |
 
 ## In React
 

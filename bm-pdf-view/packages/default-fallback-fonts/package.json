@@ -36,9 +36,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "clean": "rimraf modules"
+    "clean": "node -e \"fs.rmSync('modules',{recursive:true,force:true})\""
   },
-  "devDependencies": {
-    "rimraf": "^5.0.0"
-  }
+  "devDependencies": {}
 }

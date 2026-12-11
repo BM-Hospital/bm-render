@@ -5,7 +5,7 @@
  */
 import type { Plugin } from 'vite';
 
-import { en } from '../../chrome/src/locales/en';
+import { en } from '../../chrome/src/locales/en.ts';
 
 export function englishStringsFile(): Plugin {
   return {

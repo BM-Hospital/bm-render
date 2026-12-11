@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/form`   | [Filling forms](https://www.embedpdf.com/docs/headless/react/forms)   |
-| Vue     | `@bm-pdf-view/vue/form`     | [Filling forms](https://www.embedpdf.com/docs/headless/vue/forms)     |
-| Svelte  | `@bm-pdf-view/svelte/form`  | [Filling forms](https://www.embedpdf.com/docs/headless/svelte/forms)  |
-| Angular | `@bm-pdf-view/angular/form` | [Filling forms](https://www.embedpdf.com/docs/headless/angular/forms) |
 
 ## In React
 

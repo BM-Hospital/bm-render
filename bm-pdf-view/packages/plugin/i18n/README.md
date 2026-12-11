@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/i18n`   | [Translations](https://www.embedpdf.com/docs/headless/react/ui/translations)   |
-| Vue     | `@bm-pdf-view/vue/i18n`     | [Translations](https://www.embedpdf.com/docs/headless/vue/ui/translations)     |
-| Svelte  | `@bm-pdf-view/svelte/i18n`  | [Translations](https://www.embedpdf.com/docs/headless/svelte/ui/translations)  |
-| Angular | `@bm-pdf-view/angular/i18n` | [Translations](https://www.embedpdf.com/docs/headless/angular/ui/translations) |
 
 ## In React
 

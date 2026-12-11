@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/outline`   | [Outline](https://www.embedpdf.com/docs/headless/react/documents/outline)   |
-| Vue     | `@bm-pdf-view/vue/outline`     | [Outline](https://www.embedpdf.com/docs/headless/vue/documents/outline)     |
-| Svelte  | `@bm-pdf-view/svelte/outline`  | [Outline](https://www.embedpdf.com/docs/headless/svelte/documents/outline)  |
-| Angular | `@bm-pdf-view/angular/outline` | [Outline](https://www.embedpdf.com/docs/headless/angular/documents/outline) |
 
 ## In React
 

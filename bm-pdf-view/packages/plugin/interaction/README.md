@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/interaction`   | [Tools, cursors & touch](https://www.embedpdf.com/docs/headless/react/ui/tools)   |
-| Vue     | `@bm-pdf-view/vue/interaction`     | [Tools, cursors & touch](https://www.embedpdf.com/docs/headless/vue/ui/tools)     |
-| Svelte  | `@bm-pdf-view/svelte/interaction`  | [Tools, cursors & touch](https://www.embedpdf.com/docs/headless/svelte/ui/tools)  |
-| Angular | `@bm-pdf-view/angular/interaction` | [Tools, cursors & touch](https://www.embedpdf.com/docs/headless/angular/ui/tools) |
 
 ## In React
 

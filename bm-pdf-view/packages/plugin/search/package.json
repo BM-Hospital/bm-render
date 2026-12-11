@@ -4,7 +4,6 @@
   "private": false,
   "description": "Text search for EmbedPDF: finds text across a document and shows every match.",
   "type": "module",
-  "types": "./dist/index.d.cts",
   "exports": {
     ".": "./src/index.ts",
     "./contract": "./src/contract.ts",
@@ -25,7 +24,7 @@
   ],
   "scripts": {
     "build": "epdf-build",
-    "clean": "rimraf dist",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

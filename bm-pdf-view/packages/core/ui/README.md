@@ -4,7 +4,7 @@
 
 Toolbar logic for EmbedPDF: fits items into the space there is, moves the rest to a menu, and reads keyboard shortcuts. No DOM.
 
-Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/angular`, `@bm-pdf-view/react`, `@bm-pdf-view/svelte`, `@bm-pdf-view/viewer`, `@bm-pdf-view/vue`.
+Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/react`, `@bm-pdf-view/viewer`.
 
 ## Documentation
 

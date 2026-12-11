@@ -4,7 +4,7 @@
 
 The fonts the EmbedPDF engine writes Hebrew and Arabic with: Noto Sans Hebrew and Noto Naskh Arabic, regular and bold.
 
-Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/engine`, `@cloudpdf/server`.
+Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/engine`.
 
 ## Documentation
 

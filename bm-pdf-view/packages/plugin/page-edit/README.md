@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/page-edit`   | [Organizing pages](https://www.embedpdf.com/docs/headless/react/documents/pages)   |
-| Vue     | `@bm-pdf-view/vue/page-edit`     | [Organizing pages](https://www.embedpdf.com/docs/headless/vue/documents/pages)     |
-| Svelte  | `@bm-pdf-view/svelte/page-edit`  | [Organizing pages](https://www.embedpdf.com/docs/headless/svelte/documents/pages)  |
-| Angular | `@bm-pdf-view/angular/page-edit` | [Organizing pages](https://www.embedpdf.com/docs/headless/angular/documents/pages) |
 
 ## In React
 

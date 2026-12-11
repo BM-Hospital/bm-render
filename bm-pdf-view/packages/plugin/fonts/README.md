@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/fonts`   | [Fonts](https://www.embedpdf.com/docs/headless/react/documents/fonts)   |
-| Vue     | `@bm-pdf-view/vue/fonts`     | [Fonts](https://www.embedpdf.com/docs/headless/vue/documents/fonts)     |
-| Svelte  | `@bm-pdf-view/svelte/fonts`  | [Fonts](https://www.embedpdf.com/docs/headless/svelte/documents/fonts)  |
-| Angular | `@bm-pdf-view/angular/fonts` | [Fonts](https://www.embedpdf.com/docs/headless/angular/documents/fonts) |
 
 ## In React
 

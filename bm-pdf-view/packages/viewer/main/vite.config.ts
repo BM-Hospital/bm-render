@@ -32,9 +32,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
-import { englishStringsFile } from './build/english-strings';
-import { shadowStylesheet } from './build/shadow-stylesheet';
-import { workerFilesAsAssets } from './build/worker-files';
+import { englishStringsFile } from './build/english-strings.ts';
+import { shadowStylesheet } from './build/shadow-stylesheet.ts';
+import { workerFilesAsAssets } from './build/worker-files.ts';
 
 // Absolute file paths, resolved from this package: the react imports being
 // aliased live in @bm-pdf-view/viewer-chrome and @bm-pdf-view/react, whose own
@@ -43,9 +43,9 @@ import { workerFilesAsAssets } from './build/worker-files';
 const preact = (specifier: string) => fileURLToPath(import.meta.resolve(specifier));
 
 /** The packages this build compiles to Preact, so the consumer can't share them. */
-const PREACT_COMPILED = /^@embedpdf\/(react|viewer-chrome)(\/|$)/;
+const PREACT_COMPILED = /^@bm-pdf-view\/(react|viewer-chrome)(\/|$)/;
 
-/** A package the npm pass leaves to the consumer's bundler (see `rollupOptions.external`). */
+/** A package the npm pass leaves to the consumer's bundler (see `rolldownOptions.external`). */
 const isSharedPackage = (id: string): boolean =>
   id.startsWith('@bm-pdf-view/') && !PREACT_COMPILED.test(id);
 
@@ -112,7 +112,7 @@ export default defineConfig(({ mode }) => {
         formats: ['es'] as const,
         fileName: (_format: string, entryName: string) => `${entryName}.js`,
       },
-      rollupOptions: {
+      rolldownOptions: {
         // npm pass only: every framework-free `@bm-pdf-view/*` package stays a
         // bare import for the consumer's bundler — the engine (whose wasm and
         // worker files must land in the consumer's asset pipeline), core, the

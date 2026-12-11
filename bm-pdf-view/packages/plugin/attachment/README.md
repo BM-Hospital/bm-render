@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/attachment`   | [Attachments](https://www.embedpdf.com/docs/headless/react/documents/attachments)   |
-| Vue     | `@bm-pdf-view/vue/attachment`     | [Attachments](https://www.embedpdf.com/docs/headless/vue/documents/attachments)     |
-| Svelte  | `@bm-pdf-view/svelte/attachment`  | [Attachments](https://www.embedpdf.com/docs/headless/svelte/documents/attachments)  |
-| Angular | `@bm-pdf-view/angular/attachment` | [Attachments](https://www.embedpdf.com/docs/headless/angular/documents/attachments) |
 
 ## In React
 

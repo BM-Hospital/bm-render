@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import ts from 'typescript';
+import { parseAst } from 'rolldown/parseAst';
 
-const PLUGIN_ROOT = /^@(?:embedpdf|cloudpdf)\/plugin-[^/]+$/;
-const PLUGIN_PACKAGE = /^(@(?:embedpdf|cloudpdf)\/plugin-[^/]+)(?:\/(.+))?$/;
-/** The two trees, each with its `plugin/` and `framework/` groups (docs/conventions/packages.md). */
-const TREES = ['packages', 'cloudpdf'];
+const PLUGIN_ROOT = /^@bm-pdf-view\/plugin-[^/]+$/;
+const PLUGIN_PACKAGE = /^(@bm-pdf-view\/plugin-[^/]+)(?:\/(.+))?$/;
+/** The source tree, with its `plugin/` and `framework/` groups. */
+const TREES = ['packages'];
 
 /** A group's directory in each tree: `plugin` or `framework`. */
 function groupRoots(repoRoot, group) {
@@ -27,13 +27,7 @@ function sourceFilesUnder(root) {
   const files = [];
   const visit = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (
-        entry.name === 'dist' ||
-        entry.name === 'node_modules' ||
-        entry.name === '__tests__' ||
-        // svelte-package's own working copy of the build.
-        entry.name === '.svelte-kit'
-      ) {
+      if (entry.name === 'dist' || entry.name === 'node_modules' || entry.name === '__tests__') {
         continue;
       }
       const full = path.join(dir, entry.name);
@@ -43,6 +37,7 @@ function sourceFilesUnder(root) {
       }
       if (!SOURCE_EXTENSIONS.includes(path.extname(entry.name))) continue;
       if (/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(entry.name)) continue;
+      if (/\.d\.[cm]?ts$/.test(entry.name)) continue;
       files.push(full);
     }
   };
@@ -50,32 +45,52 @@ function sourceFilesUnder(root) {
   return files;
 }
 
+/**
+ * The file's ESTree AST (oxc, through rolldown), with its text kept for
+ * positions. TypeScript 7 has no JS compiler API, and oxc reads TS/TSX.
+ */
 function parse(file) {
   const text = fs.readFileSync(file, 'utf8');
-  const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  return ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
+  const ext = path.extname(file);
+  const lang = ext.endsWith('x') ? (ext.includes('j') ? 'jsx' : 'tsx') : ext.includes('j') ? 'js' : 'ts';
+  const program = parseAst(text, { lang, sourceType: 'module' }, file);
+  return { file, text, statements: program.body, program };
 }
 
+const isStringLiteral = (node) => node?.type === 'Literal' && typeof node.value === 'string';
+
 function importIsTypeOnly(node) {
-  const clause = node.importClause;
-  if (!clause) return false;
-  if (clause.isTypeOnly) return true;
-  if (clause.name || !clause.namedBindings) return false;
-  return (
-    ts.isNamedImports(clause.namedBindings) &&
-    clause.namedBindings.elements.length > 0 &&
-    clause.namedBindings.elements.every((element) => element.isTypeOnly)
-  );
+  if (node.importKind === 'type') return true;
+  const specifiers = node.specifiers ?? [];
+  // A side-effect import (`import './x'`) loads the module.
+  if (specifiers.length === 0) return false;
+  return specifiers.every((s) => s.type === 'ImportSpecifier' && s.importKind === 'type');
 }
 
 function exportIsTypeOnly(node) {
-  if (node.isTypeOnly) return true;
-  return (
-    node.exportClause &&
-    ts.isNamedExports(node.exportClause) &&
-    node.exportClause.elements.length > 0 &&
-    node.exportClause.elements.every((element) => element.isTypeOnly)
-  );
+  if (node.exportKind === 'type') return true;
+  if (node.type !== 'ExportNamedDeclaration') return false;
+  const specifiers = node.specifiers ?? [];
+  return specifiers.length > 0 && specifiers.every((s) => s.exportKind === 'type');
+}
+
+const isReexport = (node) =>
+  (node.type === 'ExportNamedDeclaration' || node.type === 'ExportAllDeclaration') &&
+  isStringLiteral(node.source);
+
+/** Every AST node under `node`, depth first. */
+function walk(node, visit) {
+  if (!node || typeof node.type !== 'string') return;
+  visit(node);
+  for (const key of Object.keys(node)) {
+    if (key === 'parent') continue;
+    const value = node[key];
+    if (Array.isArray(value)) {
+      for (const child of value) if (child && typeof child === 'object') walk(child, visit);
+    } else if (value && typeof value === 'object' && typeof value.type === 'string') {
+      walk(value, visit);
+    }
+  }
 }
 
 function moduleReferences(source) {
@@ -83,33 +98,31 @@ function moduleReferences(source) {
   const add = (node, specifier, typeOnly) => {
     references.push({ node, specifier, typeOnly });
   };
-  const visit = (node) => {
-    if (ts.isImportDeclaration(node) && ts.isStringLiteralLike(node.moduleSpecifier)) {
-      add(node.moduleSpecifier, node.moduleSpecifier.text, importIsTypeOnly(node));
+  walk(source.program, (node) => {
+    if (node.type === 'ImportDeclaration' && isStringLiteral(node.source)) {
+      add(node.source, node.source.value, importIsTypeOnly(node));
+    } else if (isReexport(node)) {
+      add(node.source, node.source.value, exportIsTypeOnly(node));
+    } else if (node.type === 'ImportExpression' && isStringLiteral(node.source)) {
+      add(node.source, node.source.value, false);
     } else if (
-      ts.isExportDeclaration(node) &&
-      node.moduleSpecifier &&
-      ts.isStringLiteralLike(node.moduleSpecifier)
-    ) {
-      add(node.moduleSpecifier, node.moduleSpecifier.text, exportIsTypeOnly(node));
-    } else if (
-      ts.isCallExpression(node) &&
+      node.type === 'CallExpression' &&
+      node.callee.type === 'Identifier' &&
+      node.callee.name === 'require' &&
       node.arguments.length === 1 &&
-      ts.isStringLiteralLike(node.arguments[0]) &&
-      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-        (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+      isStringLiteral(node.arguments[0])
     ) {
-      add(node.arguments[0], node.arguments[0].text, false);
+      add(node.arguments[0], node.arguments[0].value, false);
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
+  });
   return references;
 }
 
 function position(source, node) {
-  const point = source.getLineAndCharacterOfPosition(node.getStart(source));
-  return { line: point.line + 1, column: point.character + 1 };
+  const before = source.text.slice(0, node.start);
+  const line = before.split('\n').length;
+  const column = node.start - (before.lastIndexOf('\n') + 1) + 1;
+  return { line, column };
 }
 
 function resolveRelative(fromFile, specifier) {
@@ -130,14 +143,8 @@ function resolveRelative(fromFile, specifier) {
 function runtimeRootReexports(source) {
   const roots = new Set();
   for (const statement of source.statements) {
-    if (
-      ts.isExportDeclaration(statement) &&
-      statement.moduleSpecifier &&
-      ts.isStringLiteralLike(statement.moduleSpecifier) &&
-      PLUGIN_ROOT.test(statement.moduleSpecifier.text) &&
-      !exportIsTypeOnly(statement)
-    ) {
-      roots.add(statement.moduleSpecifier.text);
+    if (isReexport(statement) && PLUGIN_ROOT.test(statement.source.value) && !exportIsTypeOnly(statement)) {
+      roots.add(statement.source.value);
     }
   }
   return roots;
@@ -147,57 +154,23 @@ function implementationRootImports(source) {
   const roots = runtimeRootReexports(source);
   for (const statement of source.statements) {
     if (
-      !ts.isImportDeclaration(statement) ||
-      !ts.isStringLiteralLike(statement.moduleSpecifier) ||
-      !PLUGIN_ROOT.test(statement.moduleSpecifier.text) ||
+      statement.type !== 'ImportDeclaration' ||
+      !isStringLiteral(statement.source) ||
+      !PLUGIN_ROOT.test(statement.source.value) ||
       importIsTypeOnly(statement)
     ) {
       continue;
     }
-    const bindings = statement.importClause?.namedBindings;
+    // The opt-in is importing the plugin factory (`xPlugin`) by its local name.
     if (
-      bindings &&
-      ts.isNamedImports(bindings) &&
-      bindings.elements.some((element) => element.name.text.endsWith('Plugin'))
+      statement.specifiers.some(
+        (s) => s.type === 'ImportSpecifier' && s.importKind !== 'type' && s.local.name.endsWith('Plugin'),
+      )
     ) {
-      roots.add(statement.moduleSpecifier.text);
+      roots.add(statement.source.value);
     }
   }
   return roots;
-}
-
-function angularOwnedRoots(frameworkRoot) {
-  const rootsByDirectory = new Map();
-  const angularRoot = path.join(frameworkRoot, 'angular');
-  if (!fs.existsSync(angularRoot)) return rootsByDirectory;
-  for (const entry of fs.readdirSync(angularRoot, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const entryRoot = path.join(angularRoot, entry.name);
-    const publicApi = path.join(entryRoot, 'src', 'public_api.ts');
-    if (!fs.existsSync(publicApi)) continue;
-    rootsByDirectory.set(entryRoot, runtimeRootReexports(parse(publicApi)));
-  }
-  return rootsByDirectory;
-}
-
-/**
- * Vue's and Svelte's entries: `src/<feature>.ts` re-exports its plugin and the folder
- * `src/<feature>/` holds the rest of the entry (its components and readers), so that folder owns
- * the same plugin roots, as an Angular entry's directory does.
- */
-function folderEntryOwnedRoots(frameworkRoot) {
-  const rootsByDirectory = new Map();
-  for (const framework of ['vue', 'svelte']) {
-    const sourceRoot = path.join(frameworkRoot, framework, 'src');
-    if (!fs.existsSync(sourceRoot)) continue;
-    for (const entry of fs.readdirSync(sourceRoot, { withFileTypes: true })) {
-      if (!entry.isFile() || !entry.name.endsWith('.ts')) continue;
-      const folder = path.join(sourceRoot, entry.name.replace(/\.ts$/, ''));
-      if (!fs.existsSync(folder)) continue;
-      rootsByDirectory.set(folder, runtimeRootReexports(parse(path.join(sourceRoot, entry.name))));
-    }
-  }
-  return rootsByDirectory;
 }
 
 function publicContractChecks(repoRoot, violations) {
@@ -237,11 +210,7 @@ function contractChecksUnder(pluginRoot, violations) {
     const indexSource = parse(indexFile);
     const exposesContract = indexSource.statements.some(
       (statement) =>
-        ts.isExportDeclaration(statement) &&
-        statement.moduleSpecifier &&
-        ts.isStringLiteralLike(statement.moduleSpecifier) &&
-        statement.moduleSpecifier.text === './contract' &&
-        !exportIsTypeOnly(statement),
+        isReexport(statement) && statement.source.value === './contract' && !exportIsTypeOnly(statement),
     );
     if (!exposesContract) {
       violations.push({
@@ -309,14 +278,15 @@ function contractChecksUnder(pluginRoot, violations) {
 
 function checkContractClosure(entryFile, violations, kind = 'contract') {
   const entrySource = parse(entryFile);
-  const inspectTokenFactory = (node) => {
+  walk(entrySource.program, (node) => {
     if (
-      ts.isCallExpression(node) &&
-      ((ts.isIdentifier(node.expression) && node.expression.text === 'createCapabilityToken') ||
-        (ts.isPropertyAccessExpression(node.expression) &&
-          node.expression.name.text === 'createCapabilityToken'))
+      node.type === 'CallExpression' &&
+      ((node.callee.type === 'Identifier' && node.callee.name === 'createCapabilityToken') ||
+        (node.callee.type === 'MemberExpression' &&
+          !node.callee.computed &&
+          node.callee.property.name === 'createCapabilityToken'))
     ) {
-      const { line, column } = position(entrySource, node.expression);
+      const { line, column } = position(entrySource, node.callee);
       violations.push({
         file: entryFile,
         line,
@@ -324,9 +294,7 @@ function checkContractClosure(entryFile, violations, kind = 'contract') {
         message: 'contract entries must re-export or narrow the package token, never create a second token',
       });
     }
-    ts.forEachChild(node, inspectTokenFactory);
-  };
-  inspectTokenFactory(entrySource);
+  });
 
   const pending = [entryFile];
   const seen = new Set();
@@ -373,20 +341,9 @@ function importBoundaryChecks(repoRoot, violations) {
   }
 
   const frameworkRoots = groupRoots(repoRoot, 'framework');
-  const entryRoots = new Map(
-    frameworkRoots.flatMap((frameworkRoot) => [
-      ...angularOwnedRoots(frameworkRoot),
-      ...folderEntryOwnedRoots(frameworkRoot),
-    ]),
-  );
   for (const file of frameworkRoots.flatMap((frameworkRoot) => sourceFilesUnder(frameworkRoot))) {
     const source = parse(file);
     const owned = runtimeRootReexports(source);
-    for (const [entryRoot, roots] of entryRoots) {
-      if (file === entryRoot || file.startsWith(`${entryRoot}${path.sep}`)) {
-        for (const root of roots) owned.add(root);
-      }
-    }
     for (const reference of moduleReferences(source)) {
       const match = PLUGIN_PACKAGE.exec(reference.specifier);
       if (!match || (match[2] && match[2] !== 'internal') || owned.has(match[1])) continue;

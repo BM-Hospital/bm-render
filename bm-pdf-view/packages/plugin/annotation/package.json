@@ -4,9 +4,6 @@
   "private": false,
   "description": "Annotation feature plugin: the pure annotation-core wired to the engine repository (optimistic create/patch/delete) + the interaction hub (ambient edit + draw tools). Behaviors (forms) plug in here.",
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.cts",
   "exports": {
     ".": "./src/index.ts",
     "./authoring": "./src/authoring.ts",
@@ -20,26 +17,11 @@
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "exports": {
-      ".": {
-        "import": "./dist/index.js",
-        "require": "./dist/index.cjs"
-      },
-      "./authoring": {
-        "import": "./dist/authoring.js",
-        "require": "./dist/authoring.cjs"
-      },
-      "./commands": {
-        "import": "./dist/commands.js",
-        "require": "./dist/commands.cjs"
-      },
-      "./contract": {
-        "import": "./dist/contract.js",
-        "require": "./dist/contract.cjs"
-      },
-      "./contract/host": {
-        "import": "./dist/contract/host.js",
-        "require": "./dist/contract/host.cjs"
-      },
+      ".": "./dist/index.js",
+      "./authoring": "./dist/authoring.js",
+      "./commands": "./dist/commands.js",
+      "./contract": "./dist/contract.js",
+      "./contract/host": "./dist/contract/host.js",
       "./package.json": "./package.json"
     }
   },
@@ -48,7 +30,7 @@
   ],
   "scripts": {
     "build": "epdf-build",
-    "clean": "rimraf dist",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc -p test/tools/plain-js/tsconfig.json && tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

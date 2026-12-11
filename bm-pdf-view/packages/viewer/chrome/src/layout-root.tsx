@@ -166,7 +166,7 @@ export function LayoutRoot({
   children,
 }: {
   className?: string;
-  rootRef?: RefObject<HTMLDivElement>;
+  rootRef?: RefObject<HTMLDivElement | null>;
   children: ReactNode;
 }) {
   const ownRoot = useRef<HTMLDivElement>(null);

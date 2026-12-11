@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/shell`   | [Panels & dialogs](https://www.embedpdf.com/docs/headless/react/ui/panels)   |
-| Vue     | `@bm-pdf-view/vue/shell`     | [Panels & dialogs](https://www.embedpdf.com/docs/headless/vue/ui/panels)     |
-| Svelte  | `@bm-pdf-view/svelte/shell`  | [Panels & dialogs](https://www.embedpdf.com/docs/headless/svelte/ui/panels)  |
-| Angular | `@bm-pdf-view/angular/shell` | [Panels & dialogs](https://www.embedpdf.com/docs/headless/angular/ui/panels) |
 
 ## In React
 

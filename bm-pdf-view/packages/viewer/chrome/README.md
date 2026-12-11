@@ -8,7 +8,7 @@ Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/viewer
 
 ## Documentation
 
-- [Viewer](https://www.embedpdf.com/docs/viewer): A complete PDF viewer you add with one tag, then make your own with a few lines of config, in plain HTML, React, Vue, Svelte or Angular.
+- [Viewer](https://www.embedpdf.com/docs/viewer): A complete PDF viewer you add with one tag, then make your own with a few lines of config, in plain HTML or React.
 
 ## License
 

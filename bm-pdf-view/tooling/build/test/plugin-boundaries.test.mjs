@@ -7,7 +7,7 @@ import test from 'node:test';
 import { checkPluginBoundaries } from '../src/check-plugin-boundaries.mjs';
 
 function fixture(files) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'embedpdf-plugin-boundaries-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bm-pdf-view-plugin-boundaries-'));
   for (const [relative, content] of Object.entries(files)) {
     const file = path.join(root, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -163,44 +163,16 @@ test('rejects implementation modules reachable from a commands entry', (t) => {
   assert.match(violations[0].message, /commands runtime graph reaches implementation module/);
 });
 
-/** A plugin in CloudPDF's tree: `cloudpdf/plugin/<name>`, `@cloudpdf/plugin-<name>`. */
-function cloudPluginFiles(name, extra = {}) {
-  const files = {};
-  for (const [file, content] of Object.entries(pluginFiles(name))) {
-    files[file.replace('packages/plugin/', 'cloudpdf/plugin/')] = content.replace(
-      '@bm-pdf-view/plugin-',
-      '@cloudpdf/plugin-',
-    );
-  }
-  return { ...files, ...extra };
-}
-
-test('checks CloudPDF’s plugin and framework groups as EmbedPDF’s', (t) => {
+test('reports the position of an offending import', (t) => {
   const root = fixture({
     ...pluginFiles('alpha'),
-    ...cloudPluginFiles('gamma', {
-      'cloudpdf/plugin/gamma/src/gamma.plugin.ts':
-        `import { alphaToken } from '@bm-pdf-view/plugin-alpha';\n` +
-        `export const gammaPlugin = () => alphaToken;\n`,
+    ...pluginFiles('beta', {
+      'packages/plugin/beta/src/beta.plugin.ts':
+        `// header\n` + `export const x = 1;\n  import { alphaToken } from '@bm-pdf-view/plugin-alpha';\n`,
     }),
-    ...cloudPluginFiles('delta', {
-      'cloudpdf/plugin/delta/package.json': JSON.stringify({
-        name: '@cloudpdf/plugin-delta',
-        exports: { '.': './src/index.ts' },
-      }),
-    }),
-    'cloudpdf/framework/web/src/player.ts':
-      `import { gammaToken } from '@cloudpdf/plugin-gamma';\n` +
-      `export const token = gammaToken;\n`,
-    'cloudpdf/viewer/main/src/register.ts':
-      `import { gammaPlugin } from '@cloudpdf/plugin-gamma';\n` +
-      `export const plugins = [gammaPlugin()];\n`,
   });
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const violations = checkPluginBoundaries({ repoRoot: root });
-  const shown = violations.map((item) => `${path.relative(root, item.file)}: ${item.message}`);
-  assert.equal(shown.length, 3, shown.join('\n'));
-  assert(shown.some((line) => line.startsWith('cloudpdf/plugin/delta/package.json: plugin packages must export "./contract"')));
-  assert(shown.some((line) => line.startsWith('cloudpdf/plugin/gamma/src/gamma.plugin.ts: plugin source imports implementation entry "@bm-pdf-view/plugin-alpha"')));
-  assert(shown.some((line) => line.startsWith('cloudpdf/framework/web/src/player.ts: framework source imports sibling implementation entry "@cloudpdf/plugin-gamma"')));
+  const [violation] = checkPluginBoundaries({ repoRoot: root });
+  assert.equal(violation.line, 3);
+  assert.equal(violation.column, 30);
 });

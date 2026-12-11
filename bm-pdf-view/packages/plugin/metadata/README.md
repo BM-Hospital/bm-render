@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/metadata`   | [Metadata](https://www.embedpdf.com/docs/headless/react/documents/metadata)   |
-| Vue     | `@bm-pdf-view/vue/metadata`     | [Metadata](https://www.embedpdf.com/docs/headless/vue/documents/metadata)     |
-| Svelte  | `@bm-pdf-view/svelte/metadata`  | [Metadata](https://www.embedpdf.com/docs/headless/svelte/documents/metadata)  |
-| Angular | `@bm-pdf-view/angular/metadata` | [Metadata](https://www.embedpdf.com/docs/headless/angular/documents/metadata) |
 
 ## In React
 

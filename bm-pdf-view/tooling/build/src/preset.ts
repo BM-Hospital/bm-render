@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { UserConfig } from 'tsdown';
-import { isOneOf, ownSourceOnly } from './own-source-only.mjs';
+import { ownSourceOnly } from './own-source-only.mjs';
 
 /**
  * The one library preset (see tooling/build/package.json for scope).
@@ -23,7 +23,7 @@ export function presetConfig(overrides: UserConfig = {}): UserConfig {
   // epdf.conditions (package.json): extra export CONDITIONS per subpath,
   // written first (conditions match in order) into BOTH maps, always as dist
   // paths. For resolvers that must land on a different build of an entry —
-  // e.g. `es2020` (Angular's application builder) → the portable engine.
+  // e.g. `es2020` (toolchains that can't take es2022) → the portable engine.
   const conditions: Record<string, Record<string, string>> = pkg.epdf?.conditions ?? {};
   // epdf.neverBundle (package.json): specifiers left as they are in dist, for
   // the consumer's resolver: a `package.json` `imports` entry whose target
@@ -31,16 +31,6 @@ export function presetConfig(overrides: UserConfig = {}): UserConfig {
   // target is a file of the package: Turbopack doesn't follow one that names
   // another package.
   const neverBundle: string[] = pkg.epdf?.neverBundle ?? [];
-  // epdf.bundleInCjs (package.json): dependencies the CommonJS output holds inside it, code and
-  // declarations, while the ES module output goes on importing them (see bundle-in-cjs.mjs).
-  // Every package that ends up inside is listed, the ones a listed package uses too: the build
-  // fails on one that isn't.
-  const bundleInCjs: string[] = pkg.epdf?.bundleInCjs ?? [];
-  if (bundleInCjs.length > 0 && neverBundle.length > 0) {
-    throw new Error(
-      `${pkg.name}: "epdf.bundleInCjs" and "epdf.neverBundle" can't be used together`,
-    );
-  }
   const withConditions = (generated: Record<string, unknown>) => {
     const out: Record<string, unknown> = { ...generated };
     for (const [subpath, extra] of Object.entries(conditions)) {
@@ -55,11 +45,14 @@ export function presetConfig(overrides: UserConfig = {}): UserConfig {
   return {
     entry: entriesFromExports(pkg, raw),
     // ESM only: every supported bundler and Node >= 22 load ESM, and one format halves
-    // the build. `bundleInCjs` is kept as configuration but only matters for CommonJS.
+    // the build.
     format: ['esm'],
     platform: 'neutral',
     target: 'es2022',
-    // TypeScript 7 (tsgo) writes the declarations.
+    // TypeScript 7 (tsgo) writes the declarations, from the package's
+    // tsconfig.build.json when it has one: that config covers src/ only, so
+    // tests and their helpers are neither checked nor emitted by the build.
+    tsconfig: fs.existsSync(path.resolve('tsconfig.build.json')) ? 'tsconfig.build.json' : true,
     dts: { generator: 'tsgo' },
     sourcemap: process.env.BM_SOURCEMAP === '1',
     exports: {
@@ -72,6 +65,12 @@ export function presetConfig(overrides: UserConfig = {}): UserConfig {
     publint: process.env.BM_CHECK === '1',
     attw: process.env.BM_CHECK === '1' ? { profile: 'esm-only', level: 'error', excludeEntrypoints: raw } : false,
     logLevel: 'warn',
+    suppressWarnings: [
+      // Pinned to TypeScript 7.0 (the workspace catalog) until 7.1 lands.
+      'The `tsgo` generator on TypeScript 7.0 is deprecated',
+      // Rolldown keeps 'use client' on entry chunks, which is all React needs.
+      /MODULE_LEVEL_DIRECTIVE.*"use client"/s,
+    ],
     config: false,
     name: pkg.name,
     ...overrides,
@@ -87,7 +86,6 @@ interface PackageJson {
     conditions?: Record<string, Record<string, string>>;
     neverBundle?: string[];
     bundle?: string[];
-    bundleInCjs?: string[];
   };
 }
 

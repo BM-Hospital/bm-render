@@ -4,7 +4,7 @@
 
 The 14 standard PDF fonts as the EmbedPDF engine draws them: font files a browser can load, and the measures the engine lays text out with.
 
-Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/angular`, `@bm-pdf-view/engine`, `@bm-pdf-view/react`, `@bm-pdf-view/svelte`, `@bm-pdf-view/viewer`, `@bm-pdf-view/vue`, `@cloudpdf/engine`, `@cloudpdf/server`.
+Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/engine`, `@bm-pdf-view/react`, `@bm-pdf-view/viewer`.
 
 ## Documentation
 

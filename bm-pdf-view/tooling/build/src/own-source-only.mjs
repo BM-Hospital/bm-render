@@ -9,22 +9,17 @@ import path from 'node:path';
  * files in), so the build fails instead. The package's own files outside `src/` are its own:
  * the engine inlines the worker its build script writes to `workers/`.
  *
- * A package meant to ship inside the build is listed in package.json `epdf.bundle`. One meant
- * to ship inside the CommonJS code only is listed in `epdf.bundleInCjs` (see bundle-in-cjs.mjs).
+ * A package meant to ship inside the build is listed in package.json `epdf.bundle`.
  */
 export function ownSourceOnly(pkg, packageDir) {
   const bundle = pkg.epdf?.bundle ?? [];
-  const bundleInCjs = pkg.epdf?.bundleInCjs ?? [];
   return {
     name: 'epdf:own-source-only',
-    generateBundle(options, output) {
+    generateBundle(_options, output) {
       const copied = [];
       for (const chunk of Object.values(output)) {
         if (chunk.type !== 'chunk') continue;
-        // The CommonJS code may hold what `epdf.bundleInCjs` lists. No other output may.
-        const holdsThem = options.format === 'cjs' && !isDeclaration(chunk.fileName);
-        const allowed = holdsThem ? [...bundle, ...bundleInCjs] : bundle;
-        for (const id of foreignModules(packageDir, chunk.moduleIds, allowed)) {
+        for (const id of foreignModules(packageDir, chunk.moduleIds, bundle)) {
           copied.push(`  dist/${chunk.fileName} <- ${path.relative(packageDir, id)}`);
         }
       }

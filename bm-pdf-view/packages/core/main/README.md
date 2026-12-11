@@ -4,7 +4,7 @@
 
 The kernel of EmbedPDF's headless viewer: plugins, what each one can do, and their state. No DOM, no framework.
 
-Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/angular`, `@bm-pdf-view/react`, `@bm-pdf-view/svelte`, `@bm-pdf-view/viewer`, `@bm-pdf-view/vue`, `@cloudpdf/plugin-protected-display`.
+Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/react`, `@bm-pdf-view/viewer`.
 
 ## Documentation
 

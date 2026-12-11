@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/stamp`   | [Stamps](https://www.embedpdf.com/docs/headless/react/annotations/stamps)   |
-| Vue     | `@bm-pdf-view/vue/stamp`     | [Stamps](https://www.embedpdf.com/docs/headless/vue/annotations/stamps)     |
-| Svelte  | `@bm-pdf-view/svelte/stamp`  | [Stamps](https://www.embedpdf.com/docs/headless/svelte/annotations/stamps)  |
-| Angular | `@bm-pdf-view/angular/stamp` | [Stamps](https://www.embedpdf.com/docs/headless/angular/annotations/stamps) |
 
 ## In React
 

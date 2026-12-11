@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/selection`   | [Selecting & copying](https://www.embedpdf.com/docs/headless/react/text/selection)   |
-| Vue     | `@bm-pdf-view/vue/selection`     | [Selecting & copying](https://www.embedpdf.com/docs/headless/vue/text/selection)     |
-| Svelte  | `@bm-pdf-view/svelte/selection`  | [Selecting & copying](https://www.embedpdf.com/docs/headless/svelte/text/selection)  |
-| Angular | `@bm-pdf-view/angular/selection` | [Selecting & copying](https://www.embedpdf.com/docs/headless/angular/text/selection) |
 
 ## In React
 

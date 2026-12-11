@@ -9,9 +9,6 @@ This plugin comes with each EmbedPDF framework package. Import it from the one y
 | Framework | Import from | Docs |
 | :-------- | :---------- | :--- |
 | React   | `@bm-pdf-view/react/search`   | [Search](https://www.embedpdf.com/docs/headless/react/text/search)   |
-| Vue     | `@bm-pdf-view/vue/search`     | [Search](https://www.embedpdf.com/docs/headless/vue/text/search)     |
-| Svelte  | `@bm-pdf-view/svelte/search`  | [Search](https://www.embedpdf.com/docs/headless/svelte/text/search)  |
-| Angular | `@bm-pdf-view/angular/search` | [Search](https://www.embedpdf.com/docs/headless/angular/text/search) |
 
 ## In React
 

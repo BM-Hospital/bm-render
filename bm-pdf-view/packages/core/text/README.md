@@ -4,7 +4,7 @@
 
 Lays text out as the EmbedPDF engine does: the font of each character, right-to-left order, and a form field's lines. No DOM.
 
-Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/angular`, `@bm-pdf-view/react`, `@bm-pdf-view/svelte`, `@bm-pdf-view/viewer`, `@bm-pdf-view/vue`.
+Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/react`, `@bm-pdf-view/viewer`.
 
 ## Documentation
 
