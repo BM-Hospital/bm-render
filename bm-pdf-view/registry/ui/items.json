@@ -1,0 +1,256 @@
+[
+  {
+    "name": "pdf-utils",
+    "type": "registry:lib",
+    "title": "PDF utils",
+    "description": "cn(): class names joined, later Tailwind classes winning (clsx + tailwind-merge).",
+    "files": [
+      "lib/bm-pdf-view/utils.ts"
+    ]
+  },
+  {
+    "name": "pdf-theme",
+    "type": "registry:theme",
+    "title": "PDF theme",
+    "description": "The viewer's CSS variables on top of the shadcn tokens: --pdf-canvas (behind the pages) as the bg-pdf-canvas utility, in light and dark.",
+    "files": [],
+    "cssVars": {
+      "theme": {
+        "color-pdf-canvas": "var(--pdf-canvas)"
+      },
+      "light": {
+        "pdf-canvas": "oklch(0.955 0.003 264)"
+      },
+      "dark": {
+        "pdf-canvas": "oklch(0.205 0.006 264)"
+      }
+    }
+  },
+  {
+    "name": "pdf-engine",
+    "type": "registry:lib",
+    "title": "PDF engine",
+    "description": "sharedEngine(): one local PDFium WebAssembly engine (in a Web Worker) shared by every viewer in the app.",
+    "files": [
+      "lib/bm-pdf-view/engine.ts"
+    ]
+  },
+  {
+    "name": "pdf-document",
+    "type": "registry:component",
+    "title": "PDF document",
+    "description": "<PdfDocument src plugins>: opens one PDF (URL, bytes or File) and renders its children once it is ready. The root of a viewer you compose.",
+    "files": [
+      "components/bm-pdf-view/ui/pdf-document.tsx",
+      "lib/bm-pdf-view/source.ts"
+    ]
+  },
+  {
+    "name": "pdf-pages",
+    "type": "registry:component",
+    "title": "PDF pages",
+    "description": "<PdfPages>: the virtualized, scrolling, zoomable pages with their pictures (render + tile layer), a scrollbar and a slot for more page layers.",
+    "registryDependencies": [
+      "pdf-theme"
+    ],
+    "files": [
+      "components/bm-pdf-view/ui/pdf-pages.tsx"
+    ]
+  },
+  {
+    "name": "pdf-toolbar",
+    "type": "registry:component",
+    "title": "PDF toolbar primitives",
+    "description": "<Toolbar>, <ToolbarGroup>, <ToolbarButton>, <ToolbarSeparator>, <ToolbarSpacer>: styled with the shadcn tokens, className passthrough.",
+    "files": [
+      "components/bm-pdf-view/ui/toolbar.tsx"
+    ]
+  },
+  {
+    "name": "use-pdf-zoom",
+    "type": "registry:hook",
+    "title": "usePdfZoom",
+    "description": "Zoom level and actions (zoomIn, zoomOut, setZoom, fitWidth, fitPage) of the nearest Stage.",
+    "files": [
+      "hooks/bm-pdf-view/use-pdf-zoom.ts"
+    ]
+  },
+  {
+    "name": "pdf-zoom-controls",
+    "type": "registry:component",
+    "title": "PDF zoom controls",
+    "description": "<PdfZoomControls>: − 100 % +, fit width, fit page.",
+    "files": [
+      "components/bm-pdf-view/ui/zoom-controls.tsx"
+    ]
+  },
+  {
+    "name": "use-pdf-page-navigation",
+    "type": "registry:hook",
+    "title": "usePdfPageNavigation",
+    "description": "The current page (from 1), the page count, previous/next/first/last and goTo(page).",
+    "files": [
+      "hooks/bm-pdf-view/use-pdf-page-navigation.ts"
+    ]
+  },
+  {
+    "name": "pdf-page-navigation",
+    "type": "registry:component",
+    "title": "PDF page navigation",
+    "description": "<PdfPageNavigation>: previous, page number input, page count, next.",
+    "files": [
+      "components/bm-pdf-view/ui/page-navigation.tsx"
+    ]
+  },
+  {
+    "name": "use-pdf-rotation",
+    "type": "registry:hook",
+    "title": "usePdfRotation",
+    "description": "The view rotation and rotateClockwise/rotateCounterClockwise/reset.",
+    "files": [
+      "hooks/bm-pdf-view/use-pdf-rotation.ts"
+    ]
+  },
+  {
+    "name": "pdf-rotate",
+    "type": "registry:component",
+    "title": "PDF rotate buttons",
+    "description": "<PdfRotateButtons>: rotate the view a quarter turn either way.",
+    "files": [
+      "components/bm-pdf-view/ui/rotate-buttons.tsx"
+    ]
+  },
+  {
+    "name": "pdf-thumbnails",
+    "type": "registry:component",
+    "title": "PDF thumbnails",
+    "description": "<PdfThumbnails> and thumbnailsPlugin(): a second Stage lens as a scrolling column of page thumbnails that follows the main view.",
+    "files": [
+      "components/bm-pdf-view/ui/thumbnails.tsx",
+      "lib/bm-pdf-view/thumbnails.ts"
+    ]
+  },
+  {
+    "name": "use-pdf-search",
+    "type": "registry:hook",
+    "title": "usePdfSearch",
+    "description": "Debounced text search: query, hit count, active hit, next/previous/clear.",
+    "files": [
+      "hooks/bm-pdf-view/use-pdf-search.ts"
+    ]
+  },
+  {
+    "name": "pdf-search-bar",
+    "type": "registry:component",
+    "title": "PDF search bar",
+    "description": "<PdfSearchBar>: search input with match count and previous/next. Highlights come from <SearchLayer> (pdf-search).",
+    "registryDependencies": [
+      "pdf-search"
+    ],
+    "files": [
+      "components/bm-pdf-view/ui/search-bar.tsx"
+    ]
+  },
+  {
+    "name": "use-pdf-outline",
+    "type": "registry:hook",
+    "title": "usePdfOutline",
+    "description": "Bookmarks as tree rows, toggle and open.",
+    "files": [
+      "hooks/bm-pdf-view/use-pdf-outline.ts"
+    ]
+  },
+  {
+    "name": "pdf-outline-panel",
+    "type": "registry:component",
+    "title": "PDF outline panel",
+    "description": "<PdfOutlinePanel>: the bookmarks tree.",
+    "files": [
+      "components/bm-pdf-view/ui/outline-panel.tsx"
+    ]
+  },
+  {
+    "name": "pdf-annotation-toolbar",
+    "type": "registry:component",
+    "title": "PDF annotation toolbar",
+    "description": "<PdfAnnotationToolbar>: pick highlight, underline, strike-out, draw, rectangle, text box, note (any tool ids you pass; a tool shows when its plugin registered it). Needs interactionPlugin() and annotationPlugin(); the text-markup tools also need selectionPlugin(). Pair with <AnnotationLayer> (pdf-annotation).",
+    "registryDependencies": [
+      "pdf-annotation"
+    ],
+    "files": [
+      "components/bm-pdf-view/ui/annotation-toolbar.tsx"
+    ]
+  },
+  {
+    "name": "use-pdf-document-actions",
+    "type": "registry:hook",
+    "title": "usePdfDocumentActions",
+    "description": "download() and print() of the open document, with a busy state.",
+    "files": [
+      "hooks/bm-pdf-view/use-pdf-document-actions.ts"
+    ]
+  },
+  {
+    "name": "pdf-print",
+    "type": "registry:component",
+    "title": "PDF print button",
+    "description": "<PdfPrintButton>: the browser's print dialog for the document.",
+    "files": [
+      "components/bm-pdf-view/ui/print-button.tsx"
+    ]
+  },
+  {
+    "name": "pdf-download",
+    "type": "registry:component",
+    "title": "PDF download button",
+    "description": "<PdfDownloadButton>: save the document with the changes made in the viewer.",
+    "files": [
+      "components/bm-pdf-view/ui/download-button.tsx"
+    ]
+  },
+  {
+    "name": "use-fullscreen",
+    "type": "registry:hook",
+    "title": "useFullscreen",
+    "description": "Fullscreen for one element: isFullscreen and toggle().",
+    "files": [
+      "hooks/bm-pdf-view/use-fullscreen.ts"
+    ]
+  },
+  {
+    "name": "pdf-fullscreen",
+    "type": "registry:component",
+    "title": "PDF fullscreen button",
+    "description": "<PdfFullscreenButton target={ref}>.",
+    "files": [
+      "components/bm-pdf-view/ui/fullscreen-button.tsx"
+    ]
+  },
+  {
+    "name": "pdf-sidebar",
+    "type": "registry:component",
+    "title": "PDF sidebar",
+    "description": "<PdfSidebar>: a side panel (left or right) with an optional header, for thumbnails, bookmarks or results.",
+    "files": [
+      "components/bm-pdf-view/ui/sidebar.tsx"
+    ]
+  },
+  {
+    "name": "pdf-viewer-minimal",
+    "type": "registry:block",
+    "title": "PDF viewer (minimal)",
+    "description": "Block: pages + zoom + page navigation, composed from the granular items.",
+    "files": [
+      "components/bm-pdf-view/blocks/pdf-viewer-minimal.tsx"
+    ]
+  },
+  {
+    "name": "pdf-thumbnails-viewer",
+    "type": "registry:block",
+    "title": "PDF viewer with thumbnails",
+    "description": "Block: thumbnail sidebar, search with highlights, text selection, zoom, rotation, print, download and fullscreen.",
+    "files": [
+      "components/bm-pdf-view/blocks/pdf-thumbnails-viewer.tsx"
+    ]
+  }
+]

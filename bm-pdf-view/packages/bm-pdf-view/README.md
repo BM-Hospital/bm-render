@@ -1,113 +1,76 @@
 # bm-pdf-view
 
-A PDF viewer for React, rendered by PDFium compiled to WebAssembly. This is the one package an app
-installs: the main entry is a complete drop-in viewer, and subpaths expose the headless pieces to
-build your own.
+The headless core of bm-pdf-view, a PDF viewer rendered by PDFium compiled to WebAssembly: the
+engine, the kernel, every plugin and the framework-free DOM helpers, in one package with a subpath
+for each. No React, no UI.
 
 ```sh
-npm install bm-pdf-view react react-dom
+npm install bm-pdf-view
 ```
 
-Needs React 18 or 19 and a bundler that loads ESM (the examples use Vite 8). The PDFium WebAssembly
-and its worker are part of the package; your bundler emits them and your own site serves them.
+The React components are not on npm. They are a [shadcn registry](../../registry): the shadcn CLI
+copies them into your app as source you own, and installs the core packages they need:
 
-## Drop-in viewer
-
-```tsx
-import { PDFViewer } from 'bm-pdf-view';
-
-export function App() {
-  return <PDFViewer src="/report.pdf" style={{ height: '100vh' }} />;
-}
+```sh
+npx shadcn@latest add https://<registry-host>/r/pdf-viewer.json          # the complete viewer
+npx shadcn@latest add https://<registry-host>/r/pdf-viewer-minimal.json  # pages, zoom, page navigation
 ```
 
-The viewer fills the box you give it, so give it a height. It comes with the toolbar, thumbnails,
-search, annotations, forms and signatures. Open several documents with
-`documents={[{ src: '/a.pdf', name: 'A' }, { src: '/b.pdf', name: 'B' }]}`, turn features on or off
-with `features={{ redaction: true, comments: false }}`, and put your own React components in it
-with `<ToolbarItem>` and `<Region>`; `usePDFViewer()` gives them the viewer's API. See
-[examples/viewer-react](../../examples/viewer-react).
+## Without a framework
 
-## Headless: your own UI with hooks
-
-```tsx
-import { Viewer, DocumentGate } from 'bm-pdf-view/react/runtime';
-import type { OpenInput } from 'bm-pdf-view/react/runtime';
-import { Stage, stagePlugin, useStage, useStageState } from 'bm-pdf-view/react/stage';
-import { RenderLayer, renderPlugin } from 'bm-pdf-view/react/render';
+```ts
 import { localEngine } from 'bm-pdf-view/engine';
 
 // Created synchronously and free until first use: PDFium boots in a Web Worker.
 const engine = localEngine();
-const plugins = [stagePlugin(), renderPlugin()];
-
-const report = async (): Promise<OpenInput> => {
-  const response = await fetch('/report.pdf');
-  return { kind: 'bytes', id: 'report', bytes: new Uint8Array(await response.arrayBuffer()) };
-};
-
-function ZoomControls() {
-  const stage = useStage(); // the plugin's API
-  const { zoomLevel } = useStageState(); // its state; rerenders on change
-  return (
-    <div>
-      <button onClick={() => stage.zoomOut()}>−</button>
-      <span>{Math.round(zoomLevel * 100)}%</span>
-      <button onClick={() => stage.zoomIn()}>+</button>
-    </div>
-  );
-}
-
-export function App() {
-  return (
-    <Viewer engine={engine} plugins={plugins} initialDocuments={[{ source: report }]}>
-      <DocumentGate fallback={<p>Loading…</p>}>
-        <ZoomControls />
-        <Stage style={{ height: 600 }}>{() => <RenderLayer />}</Stage>
-      </DocumentGate>
-    </Viewer>
-  );
-}
+const bytes = new Uint8Array(await (await fetch('/report.pdf')).arrayBuffer());
+const document = await engine.open({ kind: 'bytes', id: 'report', bytes }); // its pages, text, search, render, ...
 ```
 
-Each feature is a plugin plus its components and hooks, imported from one subpath, so what you
-don't import stays out of your bundle: add text selection with `selectionPlugin` and
-`<SelectionLayer>` from `bm-pdf-view/react/selection`, annotations from
-`bm-pdf-view/react/annotation`, and so on. A runnable copy of this code is
-[examples/react/src/Minimal.tsx](../../examples/react/src/Minimal.tsx) (`?demo=minimal`).
+`bm-pdf-view/core` is the kernel the viewers are built on (`createKernel`, documents, capability
+tokens, commands), and each `bm-pdf-view/plugin-<name>` adds one feature to it. A bundler that loads
+ESM, Web Workers and `new URL(..., import.meta.url)` assets (Vite, Next.js, webpack 5, ...) emits the
+engine's WebAssembly and worker files from your own site.
 
 ## Entry points
 
-| Import                       | What it is                                                                 | Re-exports                          |
-| :--------------------------- | :------------------------------------------------------------------------- | :---------------------------------- |
-| `bm-pdf-view`                | `<PDFViewer>`, `<ToolbarItem>`, `<Region>`, `usePDFViewer()`, with the engine | `@bm-pdf-view/viewer-react`         |
-| `bm-pdf-view/viewer-core`    | The same `<PDFViewer>` without the built-in engine (pass `engine`)          | `@bm-pdf-view/viewer-react/core`    |
-| `bm-pdf-view/react`          | Every headless component and hook                                          | `@bm-pdf-view/react`                |
-| `bm-pdf-view/react/<feature>`| One feature: `runtime`, `stage`, `render`, `selection`, `search`, `annotation`, `form`, `signature`, `stamp`, `redaction`, `measurement`, `page-edit`, `metadata`, `outline`, `attachment`, `link`, `actions`, `history`, `fonts`, `interaction`, `commands`, `shell`, `toolbar`, `i18n`, `view-manager`, `page-view`, `anchored` | `@bm-pdf-view/react/<feature>` |
-| `bm-pdf-view/core`           | The framework-free kernel: types, documents, capability tokens             | `@bm-pdf-view/core`                 |
-| `bm-pdf-view/engine`         | `localEngine()`: PDFium WebAssembly in a worker, for browsers and Node      | `@bm-pdf-view/engine`               |
+Every entry re-exports one published package, so `bm-pdf-view/plugin-render` and
+`@bm-pdf-view/plugin-render` are the same module; install either.
+
+| Import                          | Re-exports                       | What it is                                                     |
+| :------------------------------ | :------------------------------- | :------------------------------------------------------------- |
+| `bm-pdf-view`                   | `@bm-pdf-view/core` + `localEngine` | The kernel, and the local engine's factory                  |
+| `bm-pdf-view/core`              | `@bm-pdf-view/core`              | The framework-free kernel: types, documents, capability tokens |
+| `bm-pdf-view/core-<name>`       | `@bm-pdf-view/core-<name>`       | Domain models: `acrojs`, `annotation`, `fonts`, `form`, `geometry`, `js-sandbox`, `signature`, `stage`, `text`, `ui` |
+| `bm-pdf-view/engine`            | `@bm-pdf-view/engine`            | `localEngine()`: PDFium WebAssembly in a worker, browsers and Node |
+| `bm-pdf-view/engine-core`       | `@bm-pdf-view/engine-core`       | The engine contract every engine implements                    |
+| `bm-pdf-view/plugin-<name>`     | `@bm-pdf-view/plugin-<name>`     | One feature: `actions`, `annotation`, `attachment`, `commands`, `fonts`, `form`, `history`, `i18n`, `interaction`, `link`, `measurement`, `metadata`, `outline`, `page-edit`, `redaction`, `render`, `search`, `selection`, `shell`, `signature`, `stage`, `stamp`, `view-manager` |
+| `bm-pdf-view/web`               | `@bm-pdf-view/web`               | The DOM layer the React UI is built on: gestures, clipboard, printing, theme |
+
+A plugin's narrower entries (`@bm-pdf-view/plugin-stage/contract`, `.../commands`) are imported from
+the plugin's own package.
 
 ## Tiếng Việt
 
-`bm-pdf-view` là gói duy nhất ứng dụng React cần cài để xem PDF (PDFium chạy bằng WebAssembly).
+`bm-pdf-view` là phần lõi (headless) của trình xem PDF: engine PDFium chạy bằng WebAssembly trong Web
+Worker, kernel, toàn bộ plugin và lớp DOM không phụ thuộc framework. Gói này không chứa React.
 
 ```sh
-npm install bm-pdf-view react react-dom
+npm install bm-pdf-view
 ```
 
-**Trình xem dựng sẵn** — có sẵn thanh công cụ, tìm kiếm, chú thích, biểu mẫu và chữ ký:
+Mỗi gói con là một subpath: `bm-pdf-view/engine` (`localEngine()`), `bm-pdf-view/core` (kernel),
+`bm-pdf-view/plugin-<tên>` (một tính năng), `bm-pdf-view/web` (lớp DOM).
 
-```tsx
-import { PDFViewer } from 'bm-pdf-view';
+Giao diện React không phát hành trên npm mà cài bằng CLI của shadcn, mã nguồn được chép vào ứng dụng
+để bạn tự sửa:
 
-<PDFViewer src="/report.pdf" style={{ height: '100vh' }} />;
+```sh
+npx shadcn@latest add https://<registry-host>/r/pdf-viewer.json
 ```
 
-Trình xem chiếm toàn bộ khung chứa nên cần đặt chiều cao.
-
-**Headless (tự làm giao diện)** — dùng `Viewer`, các plugin và hook từ `bm-pdf-view/react/<tính-năng>`
-cùng engine từ `bm-pdf-view/engine`, như ví dụ ở mục "Headless" phía trên. Mỗi tính năng là một
-subpath riêng, nên phần không dùng sẽ không vào bundle.
+Xem danh sách các item (trình xem đầy đủ, bản tối giản, từng component và hook) trong
+[registry/README.md](../../registry/README.md).
 
 ## License
 

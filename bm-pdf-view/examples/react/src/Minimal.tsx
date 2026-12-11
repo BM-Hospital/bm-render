@@ -1,10 +1,10 @@
 /**
  * The smallest headless viewer, as in the bm-pdf-view README: `?demo=minimal`.
  */
-import { Viewer, DocumentGate } from 'bm-pdf-view/react/runtime';
-import type { OpenInput } from 'bm-pdf-view/react/runtime';
-import { Stage, stagePlugin, useStage, useStageState } from 'bm-pdf-view/react/stage';
-import { RenderLayer, renderPlugin } from 'bm-pdf-view/react/render';
+import { Viewer, DocumentGate } from '@bm-pdf-view/react/runtime';
+import type { OpenInput } from '@bm-pdf-view/react/runtime';
+import { Stage, stagePlugin, useStage, useStageState } from '@bm-pdf-view/react/stage';
+import { RenderLayer, renderPlugin } from '@bm-pdf-view/react/render';
 import { localEngine } from 'bm-pdf-view/engine';
 
 // Created synchronously; PDFium boots in a worker on first use.

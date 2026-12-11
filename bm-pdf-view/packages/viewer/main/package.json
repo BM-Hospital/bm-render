@@ -1,7 +1,7 @@
 {
   "name": "@bm-pdf-view/viewer",
   "version": "0.1.0",
-  "private": false,
+  "private": true,
   "description": "A complete PDF viewer for any web page: one element with toolbars, annotations, forms and signatures, with the PDF engine built in.",
   "type": "module",
   "main": "./dist/index.js",

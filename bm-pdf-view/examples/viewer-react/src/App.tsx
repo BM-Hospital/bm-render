@@ -8,8 +8,8 @@
  * Both live in the page's DOM, so this app's stylesheet (`index.css`) styles them.
  */
 import { useEffect, useState } from 'react';
-import { PDFViewer, Region, ToolbarItem, usePDFViewer } from 'bm-pdf-view';
-import type { DocumentInfo, LayoutFunction } from 'bm-pdf-view';
+import { PDFViewer, Region, ToolbarItem, usePDFViewer } from '@bm-pdf-view/viewer-react';
+import type { DocumentInfo, LayoutFunction } from '@bm-pdf-view/viewer-react';
 
 const STATUS = {
   draft: { label: 'Draft', color: '#f59e0b' },

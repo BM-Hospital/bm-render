@@ -22,8 +22,8 @@ import {
   stagePlugin,
   renderPlugin,
   pageEditPlugin,
-} from 'bm-pdf-view/react';
-import { useDocuments, useDocumentsState } from 'bm-pdf-view/react';
+} from '@bm-pdf-view/react';
+import { useDocuments, useDocumentsState } from '@bm-pdf-view/react';
 import type { Engine, OpenInput, PdfSaveMode } from 'bm-pdf-view/core';
 import { createEngine, engineMode } from './engine';
 

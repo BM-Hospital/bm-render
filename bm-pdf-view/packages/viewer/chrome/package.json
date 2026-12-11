@@ -1,7 +1,7 @@
 {
   "name": "@bm-pdf-view/viewer-chrome",
   "version": "0.1.0",
-  "private": false,
+  "private": true,
   "description": "The interface of the EmbedPDF viewer as one React component: its toolbars, panels, document tabs and theme.",
   "type": "module",
   "exports": {

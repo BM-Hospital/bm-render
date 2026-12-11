@@ -7,7 +7,7 @@
  * in a Worker thread (real rendering, no server).
  */
 import type { Engine, OpenInput } from 'bm-pdf-view/core';
-import type { InitialDocument } from 'bm-pdf-view/react';
+import type { InitialDocument } from '@bm-pdf-view/react';
 import { localEngine } from 'bm-pdf-view/engine';
 
 export type EngineMode = 'local';

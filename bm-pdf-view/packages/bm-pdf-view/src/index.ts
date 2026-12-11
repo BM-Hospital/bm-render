@@ -1,13 +1,13 @@
-'use client';
 /**
- * bm-pdf-view: the drop-in React PDF viewer (re-export of @bm-pdf-view/viewer-react).
+ * bm-pdf-view: the headless core of the PDF viewer, no framework.
  *
- * ```tsx
- * import { PDFViewer } from 'bm-pdf-view';
- * <PDFViewer src="/report.pdf" style={{ height: '100vh' }} />
- * ```
+ * The main entry is the kernel (`@bm-pdf-view/core`) plus the local PDFium engine's factory.
+ * Every published package is also a subpath: `bm-pdf-view/engine`, `bm-pdf-view/plugin-render`,
+ * `bm-pdf-view/core-annotation`, `bm-pdf-view/web`, ...
  *
- * Headless building blocks live under subpaths: `bm-pdf-view/react` (+ `/react/<feature>`),
- * `bm-pdf-view/core`, `bm-pdf-view/engine`.
+ * The React components are not on npm: add them to your app with the shadcn CLI
+ * (`npx shadcn@latest add <registry>/r/pdf-viewer.json`).
  */
-export * from '@bm-pdf-view/viewer-react';
+export * from '@bm-pdf-view/core';
+export { LocalEngine, createLocalEngine, localEngine } from '@bm-pdf-view/engine';
+export type { CreateLocalEngineOptions, LocalEngineRecipeOptions } from '@bm-pdf-view/engine';

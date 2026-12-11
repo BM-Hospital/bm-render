@@ -1,7 +1,7 @@
 {
   "name": "@bm-pdf-view/viewer-react",
   "version": "0.1.0",
-  "private": false,
+  "private": true,
   "description": "A complete PDF viewer as a React component: toolbars, annotations, forms and signatures, with the PDF engine built in.",
   "type": "module",
   "exports": {

@@ -71,14 +71,14 @@ import {
   type FormFieldPatch,
   type StampAsset,
   type PaneInfo,
-} from 'bm-pdf-view/react';
+} from '@bm-pdf-view/react';
 import type {
   AnnotationPatch,
   AnnotationProperty,
   FieldValues,
   LineEndings,
   TextAlign,
-} from 'bm-pdf-view/react';
+} from '@bm-pdf-view/react';
 import type { DocumentMetadata, MetadataPatch, OpenInput, PdfSaveMode } from 'bm-pdf-view/core';
 import {
   selectedEngine,

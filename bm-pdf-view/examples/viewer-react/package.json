@@ -11,7 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "bm-pdf-view": "workspace:*",
+    "@bm-pdf-view/viewer-react": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

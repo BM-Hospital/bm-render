@@ -1,7 +1,7 @@
 {
   "name": "@bm-pdf-view/react",
   "version": "0.1.0",
-  "private": false,
+  "private": true,
   "description": "React components and hooks for building your own PDF viewer with EmbedPDF.",
   "type": "module",
   "sideEffects": false,

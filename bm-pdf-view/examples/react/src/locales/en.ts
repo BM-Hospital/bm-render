@@ -1,4 +1,4 @@
-import type { Locale } from 'bm-pdf-view/react';
+import type { Locale } from '@bm-pdf-view/react';
 
 /**
  * The demo's English pack. Strings belong to the PRODUCT, not the plugin —

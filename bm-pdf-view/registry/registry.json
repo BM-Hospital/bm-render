@@ -1,0 +1,2011 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "bm-pdf-view",
+  "homepage": "https://github.com/BM-Hospital/bm-render/tree/main/bm-pdf-view/registry",
+  "items": [
+    {
+      "name": "pdf-actions",
+      "type": "registry:component",
+      "title": "PDF actions",
+      "description": "PDF actions (named actions, JavaScript): useActions(), useActionsUiAdapter().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-actions@^0.1.0",
+        "@bm-pdf-view/plugin-stage@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/actions.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/actions.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-anchored",
+      "type": "registry:component",
+      "title": "PDF anchored",
+      "description": "Anchor viewport UI (menus, popovers) to page geometry.",
+      "dependencies": [
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/anchored.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/anchored.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-annotation",
+      "type": "registry:component",
+      "title": "PDF annotation",
+      "description": "<AnnotationLayer> and the annotation and comment hooks.",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/core-annotation@^0.1.0",
+        "@bm-pdf-view/plugin-annotation@^0.1.0",
+        "@bm-pdf-view/plugin-interaction@^0.1.0",
+        "@bm-pdf-view/plugin-render@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-anchored.json",
+        "http://localhost:4545/r/pdf-layer-utils.json",
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/annotation-hooks.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/annotation-hooks.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/annotation-menu.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/annotation-menu.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/annotation.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/annotation.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-annotation-toolbar",
+      "type": "registry:component",
+      "title": "PDF annotation toolbar",
+      "description": "<PdfAnnotationToolbar>: pick highlight, underline, strike-out, draw, rectangle, text box, note (any tool ids you pass; a tool shows when its plugin registered it). Needs interactionPlugin() and annotationPlugin(); the text-markup tools also need selectionPlugin(). Pair with <AnnotationLayer> (pdf-annotation).",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-annotation.json",
+        "http://localhost:4545/r/pdf-interaction.json",
+        "http://localhost:4545/r/pdf-toolbar.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/annotation-toolbar.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/annotation-toolbar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-attachment",
+      "type": "registry:component",
+      "title": "PDF attachment",
+      "description": "useAttachment(), useAttachmentState(): files inside the PDF.",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-attachment@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/attachment.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/attachment.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-commands",
+      "type": "registry:component",
+      "title": "PDF commands",
+      "description": "Commands and keyboard shortcuts: useCommand(), useCommands().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/core-ui@^0.1.0",
+        "@bm-pdf-view/plugin-commands@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/commands.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/commands.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-document",
+      "type": "registry:component",
+      "title": "PDF document",
+      "description": "<PdfDocument src plugins>: opens one PDF (URL, bytes or File) and renders its children once it is ready. The root of a viewer you compose.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-engine.json",
+        "http://localhost:4545/r/pdf-provider.json",
+        "http://localhost:4545/r/pdf-utils.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/pdf-document.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/pdf-document.tsx"
+        },
+        {
+          "path": "build/lib/bm-pdf-view/source.ts",
+          "type": "registry:lib",
+          "target": "lib/bm-pdf-view/source.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-download",
+      "type": "registry:component",
+      "title": "PDF download button",
+      "description": "<PdfDownloadButton>: save the document with the changes made in the viewer.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-toolbar.json",
+        "http://localhost:4545/r/use-pdf-document-actions.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/download-button.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/download-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-engine",
+      "type": "registry:lib",
+      "title": "PDF engine",
+      "description": "sharedEngine(): one local PDFium WebAssembly engine (in a Web Worker) shared by every viewer in the app.",
+      "dependencies": [
+        "@bm-pdf-view/engine@^0.1.0"
+      ],
+      "files": [
+        {
+          "path": "build/lib/bm-pdf-view/engine.ts",
+          "type": "registry:lib",
+          "target": "lib/bm-pdf-view/engine.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-fonts",
+      "type": "registry:component",
+      "title": "PDF fonts",
+      "description": "Fonts the viewer draws and edits text with: useFonts(), useFontCss().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-fonts@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-layer-utils.json",
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/fonts.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/fonts.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-form",
+      "type": "registry:component",
+      "title": "PDF form",
+      "description": "<FormLayer> (form fields) and useForm(), useFormValue().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/core-annotation@^0.1.0",
+        "@bm-pdf-view/plugin-actions@^0.1.0",
+        "@bm-pdf-view/plugin-annotation@^0.1.0",
+        "@bm-pdf-view/plugin-fonts@^0.1.0",
+        "@bm-pdf-view/plugin-form@^0.1.0",
+        "@bm-pdf-view/plugin-render@^0.1.0",
+        "@bm-pdf-view/plugin-signature@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-layer-utils.json",
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/form-focus-ring.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/form-focus-ring.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/form-listbox.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/form-listbox.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/form.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/form.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-fullscreen",
+      "type": "registry:component",
+      "title": "PDF fullscreen button",
+      "description": "<PdfFullscreenButton target={ref}>.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-toolbar.json",
+        "http://localhost:4545/r/use-fullscreen.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/fullscreen-button.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/fullscreen-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-history",
+      "type": "registry:component",
+      "title": "PDF history",
+      "description": "Undo and redo: useHistory(), useHistoryState().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-history@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/history.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/history.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-i18n",
+      "type": "registry:component",
+      "title": "PDF i18n",
+      "description": "Translations: useT(), i18nPlugin.",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-i18n@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/i18n.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/i18n.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-interaction",
+      "type": "registry:component",
+      "title": "PDF interaction",
+      "description": "Tools and pointer input: useInteraction(), useToolCursor(), <PagePointerSource>.",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-interaction@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/interaction.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/interaction.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-layer-utils",
+      "type": "registry:component",
+      "title": "PDF layer Utils",
+      "description": "Internal: helpers several page layers share (z-order, inert, font mounts, SVG shapes, prefetch).",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/font-mounts.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/font-mounts.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/inert.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/inert.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/page-layers.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/page-layers.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/prefetch.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/prefetch.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/svg-shapes.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/svg-shapes.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-link",
+      "type": "registry:component",
+      "title": "PDF link",
+      "description": "<LinkLayer> (clickable links) and useLink().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-actions@^0.1.0",
+        "@bm-pdf-view/plugin-interaction@^0.1.0",
+        "@bm-pdf-view/plugin-link@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json",
+        "http://localhost:4545/r/pdf-stage-scope.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/link.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/link.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-measurement",
+      "type": "registry:component",
+      "title": "PDF measurement",
+      "description": "Measurements (distance, perimeter, area): useMeasurement(), usePageScale(), useMeasurementReadout().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-measurement@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/measurement.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/measurement.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-metadata",
+      "type": "registry:component",
+      "title": "PDF metadata",
+      "description": "useMetadata(), useMetadataState(): title, author and custom fields.",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-metadata@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/metadata.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/metadata.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-outline",
+      "type": "registry:component",
+      "title": "PDF outline",
+      "description": "useOutline(), useOutlineState(): bookmarks.",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-outline@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/outline.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/outline.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-outline-panel",
+      "type": "registry:component",
+      "title": "PDF outline panel",
+      "description": "<PdfOutlinePanel>: the bookmarks tree.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-utils.json",
+        "http://localhost:4545/r/use-pdf-outline.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/outline-panel.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/outline-panel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-page-edit",
+      "type": "registry:component",
+      "title": "PDF page Edit",
+      "description": "usePageEdit(): rotate, move, insert and delete pages.",
+      "dependencies": [
+        "@bm-pdf-view/plugin-page-edit@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/page-edit.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/page-edit.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-page-navigation",
+      "type": "registry:component",
+      "title": "PDF page navigation",
+      "description": "<PdfPageNavigation>: previous, page number input, page count, next.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-toolbar.json",
+        "http://localhost:4545/r/pdf-utils.json",
+        "http://localhost:4545/r/use-pdf-page-navigation.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/page-navigation.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/page-navigation.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-page-view",
+      "type": "registry:component",
+      "title": "PDF page View",
+      "description": "<PageView>: one page on its own, without a Stage.",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/core-geometry@^0.1.0",
+        "@bm-pdf-view/plugin-interaction@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-anchored.json",
+        "http://localhost:4545/r/pdf-interaction.json",
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/page-view.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/page-view.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-pages",
+      "type": "registry:component",
+      "title": "PDF pages",
+      "description": "<PdfPages>: the virtualized, scrolling, zoomable pages with their pictures (render + tile layer), a scrollbar and a slot for more page layers.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json",
+        "http://localhost:4545/r/pdf-render.json",
+        "http://localhost:4545/r/pdf-stage.json",
+        "http://localhost:4545/r/pdf-theme.json",
+        "http://localhost:4545/r/pdf-utils.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/pdf-pages.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/pdf-pages.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-print",
+      "type": "registry:component",
+      "title": "PDF print button",
+      "description": "<PdfPrintButton>: the browser's print dialog for the document.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-toolbar.json",
+        "http://localhost:4545/r/use-pdf-document-actions.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/print-button.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/print-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-provider",
+      "type": "registry:component",
+      "title": "PDF provider",
+      "description": "<Viewer> (the provider), <DocumentGate>, <DocumentScope> and the kernel/document hooks: useDocuments, useCapability, usePageList, ...",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/core-geometry@^0.1.0",
+        "@bm-pdf-view/plugin-annotation@^0.1.0",
+        "@bm-pdf-view/plugin-history@^0.1.0",
+        "@bm-pdf-view/plugin-interaction@^0.1.0",
+        "@bm-pdf-view/plugin-render@^0.1.0",
+        "@bm-pdf-view/plugin-selection@^0.1.0",
+        "@bm-pdf-view/plugin-stage@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/command-lists.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/command-lists.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/dev.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/dev.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/runtime.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/runtime.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/state.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/state.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/theme.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/theme.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-react",
+      "type": "registry:component",
+      "title": "PDF react",
+      "description": "Every headless component and hook at once (the index of @bm-pdf-view/react).",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-actions.json",
+        "http://localhost:4545/r/pdf-anchored.json",
+        "http://localhost:4545/r/pdf-annotation.json",
+        "http://localhost:4545/r/pdf-attachment.json",
+        "http://localhost:4545/r/pdf-commands.json",
+        "http://localhost:4545/r/pdf-fonts.json",
+        "http://localhost:4545/r/pdf-form.json",
+        "http://localhost:4545/r/pdf-history.json",
+        "http://localhost:4545/r/pdf-i18n.json",
+        "http://localhost:4545/r/pdf-interaction.json",
+        "http://localhost:4545/r/pdf-link.json",
+        "http://localhost:4545/r/pdf-measurement.json",
+        "http://localhost:4545/r/pdf-metadata.json",
+        "http://localhost:4545/r/pdf-outline.json",
+        "http://localhost:4545/r/pdf-page-edit.json",
+        "http://localhost:4545/r/pdf-page-view.json",
+        "http://localhost:4545/r/pdf-provider.json",
+        "http://localhost:4545/r/pdf-redaction.json",
+        "http://localhost:4545/r/pdf-render.json",
+        "http://localhost:4545/r/pdf-search.json",
+        "http://localhost:4545/r/pdf-selection.json",
+        "http://localhost:4545/r/pdf-shell.json",
+        "http://localhost:4545/r/pdf-signature.json",
+        "http://localhost:4545/r/pdf-stage.json",
+        "http://localhost:4545/r/pdf-stamp.json",
+        "http://localhost:4545/r/pdf-toolbar-strip.json",
+        "http://localhost:4545/r/pdf-view-manager.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/index.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-redaction",
+      "type": "registry:component",
+      "title": "PDF redaction",
+      "description": "useRedaction(), usePendingRedactions().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-redaction@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/redaction.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/redaction.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-render",
+      "type": "registry:component",
+      "title": "PDF render",
+      "description": "<RenderLayer> (page pictures and the tile layer), <SnapshotLayer>, useRender().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-render@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-anchored.json",
+        "http://localhost:4545/r/pdf-layer-utils.json",
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/render.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/render.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-rotate",
+      "type": "registry:component",
+      "title": "PDF rotate buttons",
+      "description": "<PdfRotateButtons>: rotate the view a quarter turn either way.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-toolbar.json",
+        "http://localhost:4545/r/use-pdf-rotation.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/rotate-buttons.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/rotate-buttons.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-search",
+      "type": "registry:component",
+      "title": "PDF search",
+      "description": "<SearchLayer> (hit highlights), useSearch(), useSearchState(), useSearchHits().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-search@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/search.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/search.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-search-bar",
+      "type": "registry:component",
+      "title": "PDF search bar",
+      "description": "<PdfSearchBar>: search input with match count and previous/next. Highlights come from <SearchLayer> (pdf-search).",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-search.json",
+        "http://localhost:4545/r/pdf-toolbar.json",
+        "http://localhost:4545/r/pdf-utils.json",
+        "http://localhost:4545/r/use-pdf-search.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/search-bar.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/search-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-selection",
+      "type": "registry:component",
+      "title": "PDF selection",
+      "description": "<SelectionLayer>, <SelectionMenu>, <SelectionHandles>, useSelection().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-selection@^0.1.0",
+        "@bm-pdf-view/plugin-stage@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-anchored.json",
+        "http://localhost:4545/r/pdf-provider.json",
+        "http://localhost:4545/r/pdf-stage-scope.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/selection.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/selection.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-shell",
+      "type": "registry:component",
+      "title": "PDF shell",
+      "description": "Panels, surfaces and focus: useShell(), useSurface().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-shell@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/shell.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/shell.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-sidebar",
+      "type": "registry:component",
+      "title": "PDF sidebar",
+      "description": "<PdfSidebar>: a side panel (left or right) with an optional header, for thumbnails, bookmarks or results.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-utils.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/sidebar.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/sidebar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-signature",
+      "type": "registry:component",
+      "title": "PDF signature",
+      "description": "useSignature() and the signer ports (personalSigner, webCryptoSigner, ...).",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-signature@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json",
+        "http://localhost:4545/r/pdf-stamp.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/signature.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/signature.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-stage",
+      "type": "registry:component",
+      "title": "PDF stage",
+      "description": "<Stage>: the virtualized, scrolling page view (the scroller), with zoom, page navigation and rotation in useStage()/useStageState(), and <Scrollbar>.",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/core-geometry@^0.1.0",
+        "@bm-pdf-view/plugin-interaction@^0.1.0",
+        "@bm-pdf-view/plugin-stage@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-anchored.json",
+        "http://localhost:4545/r/pdf-layer-utils.json",
+        "http://localhost:4545/r/pdf-provider.json",
+        "http://localhost:4545/r/pdf-stage-scope.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/scrollbar.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/scrollbar.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/react/stage.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/stage.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-stage-scope",
+      "type": "registry:component",
+      "title": "PDF stage Scope",
+      "description": "Internal: binds a subtree to a Stage lens (used by stage, selection, link).",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-stage@^0.1.0"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/stage-scope.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/stage-scope.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-stamp",
+      "type": "registry:component",
+      "title": "PDF stamp",
+      "description": "Stamps: useStamp(), useStampLibraries(), useStampAssets().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-stamp@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/stamp.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/stamp.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-theme",
+      "type": "registry:theme",
+      "title": "PDF theme",
+      "description": "The viewer's CSS variables on top of the shadcn tokens: --pdf-canvas (behind the pages) as the bg-pdf-canvas utility, in light and dark.",
+      "files": [],
+      "cssVars": {
+        "theme": {
+          "color-pdf-canvas": "var(--pdf-canvas)"
+        },
+        "light": {
+          "pdf-canvas": "oklch(0.955 0.003 264)"
+        },
+        "dark": {
+          "pdf-canvas": "oklch(0.205 0.006 264)"
+        }
+      }
+    },
+    {
+      "name": "pdf-thumbnails",
+      "type": "registry:component",
+      "title": "PDF thumbnails",
+      "description": "<PdfThumbnails> and thumbnailsPlugin(): a second Stage lens as a scrolling column of page thumbnails that follows the main view.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json",
+        "http://localhost:4545/r/pdf-render.json",
+        "http://localhost:4545/r/pdf-stage.json",
+        "http://localhost:4545/r/pdf-utils.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/thumbnails.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/thumbnails.tsx"
+        },
+        {
+          "path": "build/lib/bm-pdf-view/thumbnails.ts",
+          "type": "registry:lib",
+          "target": "lib/bm-pdf-view/thumbnails.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-thumbnails-viewer",
+      "type": "registry:block",
+      "title": "PDF viewer with thumbnails",
+      "description": "Block: thumbnail sidebar, search with highlights, text selection, zoom, rotation, print, download and fullscreen.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-document.json",
+        "http://localhost:4545/r/pdf-download.json",
+        "http://localhost:4545/r/pdf-fullscreen.json",
+        "http://localhost:4545/r/pdf-interaction.json",
+        "http://localhost:4545/r/pdf-page-navigation.json",
+        "http://localhost:4545/r/pdf-pages.json",
+        "http://localhost:4545/r/pdf-print.json",
+        "http://localhost:4545/r/pdf-render.json",
+        "http://localhost:4545/r/pdf-rotate.json",
+        "http://localhost:4545/r/pdf-search.json",
+        "http://localhost:4545/r/pdf-search-bar.json",
+        "http://localhost:4545/r/pdf-selection.json",
+        "http://localhost:4545/r/pdf-sidebar.json",
+        "http://localhost:4545/r/pdf-stage.json",
+        "http://localhost:4545/r/pdf-thumbnails.json",
+        "http://localhost:4545/r/pdf-toolbar.json",
+        "http://localhost:4545/r/pdf-utils.json",
+        "http://localhost:4545/r/pdf-zoom-controls.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/blocks/pdf-thumbnails-viewer.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/blocks/pdf-thumbnails-viewer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-toolbar",
+      "type": "registry:component",
+      "title": "PDF toolbar primitives",
+      "description": "<Toolbar>, <ToolbarGroup>, <ToolbarButton>, <ToolbarSeparator>, <ToolbarSpacer>: styled with the shadcn tokens, className passthrough.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-utils.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/toolbar.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/toolbar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-toolbar-strip",
+      "type": "registry:component",
+      "title": "PDF toolbar Strip",
+      "description": "The headless, collapsing toolbar strip from a layout (useStripView, <Toolbar>).",
+      "dependencies": [
+        "@bm-pdf-view/core-ui@^0.1.0",
+        "@bm-pdf-view/plugin-commands@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-layer-utils.json",
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/toolbar.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/react/toolbar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-utils",
+      "type": "registry:lib",
+      "title": "PDF utils",
+      "description": "cn(): class names joined, later Tailwind classes winning (clsx + tailwind-merge).",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "build/lib/bm-pdf-view/utils.ts",
+          "type": "registry:lib",
+          "target": "lib/bm-pdf-view/utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-view-manager",
+      "type": "registry:component",
+      "title": "PDF view Manager",
+      "description": "Several views of documents (tabs, split panes): useViewManager().",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/plugin-view-manager@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/react/view-manager.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/react/view-manager.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-viewer",
+      "type": "registry:block",
+      "title": "PDF viewer (full)",
+      "description": "The complete drop-in viewer: <PDFViewer src=\"...\" /> with every feature, <ToolbarItem>, <Region>, <Panel> and usePDFViewer(). Needs Tailwind CSS v4 (@tailwindcss/vite) in the app.",
+      "dependencies": [
+        "@bm-pdf-view/core@^0.1.0",
+        "@bm-pdf-view/engine@^0.1.0",
+        "@bm-pdf-view/engine-core@^0.1.0"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-commands.json",
+        "http://localhost:4545/r/pdf-provider.json",
+        "http://localhost:4545/r/pdf-viewer-chrome.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/pdf-viewer/component.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/pdf-viewer/component.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/pdf-viewer/core.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/pdf-viewer/core.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/pdf-viewer/hooks.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/pdf-viewer/hooks.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/pdf-viewer/index.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/pdf-viewer/index.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/pdf-viewer/parts.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/pdf-viewer/parts.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/pdf-viewer/slots.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/pdf-viewer/slots.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/pdf-viewer/viewer-components.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/pdf-viewer/viewer-components.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/css-inline.d.ts",
+          "type": "registry:file",
+          "target": "components/bm-pdf-view/viewer/css-inline.d.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/doors/core.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/doors/core.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/doors/local.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/doors/local.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/kernel/components.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/kernel/components.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/kernel/config.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/kernel/config.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/kernel/element.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/kernel/element.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/kernel/index.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/kernel/index.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/kernel/init.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/kernel/init.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/kernel/shadow-css.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/kernel/shadow-css.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/kernel/sheets.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/kernel/sheets.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/local/config.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/local/config.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/local/register.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/local/register.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer/local/surface.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer/local/surface.ts"
+        }
+      ]
+    },
+    {
+      "name": "pdf-viewer-chrome",
+      "type": "registry:component",
+      "title": "PDF viewer chrome",
+      "description": "The full viewer's interface as one React component (<FullViewer>): toolbars, panels, thumbnails, search, annotations, forms, signatures, document tabs and theme. Styled with Tailwind v4, drawn inside the viewer's shadow root.",
+      "dependencies": [
+        "@bm-pdf-view/core-fonts@^0.1.0",
+        "@bm-pdf-view/core-ui@^0.1.0",
+        "@bm-pdf-view/default-signature-fonts@^0.1.0",
+        "@bm-pdf-view/default-stamps@^0.1.0",
+        "@bm-pdf-view/web@^0.1.0"
+      ],
+      "devDependencies": [
+        "tailwindcss@^4",
+        "@tailwindcss/vite@^4"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-actions.json",
+        "http://localhost:4545/r/pdf-anchored.json",
+        "http://localhost:4545/r/pdf-annotation.json",
+        "http://localhost:4545/r/pdf-attachment.json",
+        "http://localhost:4545/r/pdf-commands.json",
+        "http://localhost:4545/r/pdf-fonts.json",
+        "http://localhost:4545/r/pdf-form.json",
+        "http://localhost:4545/r/pdf-history.json",
+        "http://localhost:4545/r/pdf-i18n.json",
+        "http://localhost:4545/r/pdf-interaction.json",
+        "http://localhost:4545/r/pdf-link.json",
+        "http://localhost:4545/r/pdf-measurement.json",
+        "http://localhost:4545/r/pdf-metadata.json",
+        "http://localhost:4545/r/pdf-outline.json",
+        "http://localhost:4545/r/pdf-page-edit.json",
+        "http://localhost:4545/r/pdf-provider.json",
+        "http://localhost:4545/r/pdf-redaction.json",
+        "http://localhost:4545/r/pdf-render.json",
+        "http://localhost:4545/r/pdf-search.json",
+        "http://localhost:4545/r/pdf-selection.json",
+        "http://localhost:4545/r/pdf-shell.json",
+        "http://localhost:4545/r/pdf-signature.json",
+        "http://localhost:4545/r/pdf-stage.json",
+        "http://localhost:4545/r/pdf-stamp.json",
+        "http://localhost:4545/r/pdf-toolbar-strip.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config-context.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/config-context.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/app-stamps.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/app-stamps.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/attachments.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/attachments.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/chrome.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/chrome.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/commands.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/commands.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/comments.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/comments.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/default-stamps.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/default-stamps.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/file-bytes.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/file-bytes.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/fullscreen.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/fullscreen.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/modes.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/modes.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/open-files.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/open-files.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/outline.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/outline.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/page-commands.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/page-commands.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/panels.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/panels.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/stage.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/stage.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/config/viewer-commands.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/config/viewer-commands.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/features.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/features.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/format-locale.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/format-locale.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/handle.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/handle.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/index.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/index.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/layout-root.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/layout-root.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/ar.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/ar.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/de.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/de.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/en.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/en.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/es.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/es.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/fr.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/fr.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/he.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/he.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/index.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/index.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/it.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/it.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/ja.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/ja.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/ko.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/ko.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/nl.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/nl.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/pl.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/pl.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/pt.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/pt.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/sv.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/sv.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/zh-cn.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/zh-cn.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/locales/zh-tw.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/locales/zh-tw.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/places.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/places.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/plugin-settings.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/plugin-settings.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/Shell.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/Shell.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/styles.css",
+          "type": "registry:file",
+          "target": "components/bm-pdf-view/viewer-chrome/styles.css"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/annotation-strip.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/annotation-strip.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/annotation-style.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/annotation-style.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/app-fonts.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/app-fonts.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/attachments-count.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/attachments-count.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/attachments-panel.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/attachments-panel.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/bar-edge.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/bar-edge.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/comment-config.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/comment-config.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/comments-panel.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/comments-panel.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/compact.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/compact.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/dialog.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/dialog.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/document-boot.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/document-boot.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/drop-to-open.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/drop-to-open.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/field-settings.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/field-settings.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/floating-row.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/floating-row.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/form-design-panel.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/form-design-panel.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/fullscreen.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/fullscreen.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/go-to-page.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/go-to-page.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/grant-prompt.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/grant-prompt.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/icons.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/icons.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/idle-hiding.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/idle-hiding.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/item-context.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/item-context.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/item-socket.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/item-socket.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/labels.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/labels.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/lazy.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/lazy.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/link-editor.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/link-editor.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/measurement-scale.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/measurement-scale.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/measurement.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/measurement.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/menu-placement.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/menu-placement.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/menu.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/menu.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/outline-filter.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/outline-filter.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/outline-panel.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/outline-panel.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/outline-properties.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/outline-properties.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/outline-rows.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/outline-rows.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/outline-tree.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/outline-tree.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/page-loading.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/page-loading.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/page-number.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/page-number.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/panel-frame.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/panel-frame.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/panel-layout.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/panel-layout.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/panel-switcher.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/panel-switcher.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/panels.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/panels.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/placed-components.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/placed-components.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/print-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/print-dialog.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/print-pages.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/print-pages.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/quick-stamps.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/quick-stamps.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/redact-confirm.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/redact-confirm.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/redaction-panel.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/redaction-panel.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/refusal-notice.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/refusal-notice.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/rotation-badge.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/rotation-badge.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/screen-edges.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/screen-edges.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/search-panel.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/search-panel.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/selection-strip.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/selection-strip.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/sheet-rest.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/sheet-rest.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/sheet.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/sheet.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/shortcuts-sheet.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/shortcuts-sheet.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/sidebar-reads.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/sidebar-reads.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/sign-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/sign-dialog.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/signature-bridge.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/signature-bridge.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/signature-fonts.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/signature-fonts.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/signature-inspector.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/signature-inspector.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/signature-maker.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/signature-maker.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/signature-result.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/signature-result.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/signatures-panel.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/signatures-panel.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/slotted-edges.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/slotted-edges.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/snapshot-strip.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/snapshot-strip.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/stamp-store.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/stamp-store.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/stamps-panel.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/stamps-panel.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/strip-bar.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/strip-bar.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/tab-bar.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/tab-bar.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/theme.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/theme.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/thumbnail-drop.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/thumbnail-drop.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/thumbnail-list.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/thumbnail-list.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/timestamp.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/timestamp.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/tool-cursor.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/tool-cursor.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/toolbar.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/toolbar.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/tooltip-timing.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/tooltip-timing.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/tooltip.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/top-layer.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/top-layer.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/unsaved-changes.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/unsaved-changes.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/view-only.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/view-only.tsx"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/ui/viewer-layer.ts",
+          "type": "registry:lib",
+          "target": "components/bm-pdf-view/viewer-chrome/ui/viewer-layer.ts"
+        },
+        {
+          "path": "build/components/bm-pdf-view/viewer-chrome/viewer.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/viewer-chrome/viewer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-viewer-minimal",
+      "type": "registry:block",
+      "title": "PDF viewer (minimal)",
+      "description": "Block: pages + zoom + page navigation, composed from the granular items.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-document.json",
+        "http://localhost:4545/r/pdf-page-navigation.json",
+        "http://localhost:4545/r/pdf-pages.json",
+        "http://localhost:4545/r/pdf-render.json",
+        "http://localhost:4545/r/pdf-stage.json",
+        "http://localhost:4545/r/pdf-toolbar.json",
+        "http://localhost:4545/r/pdf-utils.json",
+        "http://localhost:4545/r/pdf-zoom-controls.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/blocks/pdf-viewer-minimal.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/blocks/pdf-viewer-minimal.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pdf-zoom-controls",
+      "type": "registry:component",
+      "title": "PDF zoom controls",
+      "description": "<PdfZoomControls>: − 100 % +, fit width, fit page.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-toolbar.json",
+        "http://localhost:4545/r/pdf-utils.json",
+        "http://localhost:4545/r/use-pdf-zoom.json"
+      ],
+      "files": [
+        {
+          "path": "build/components/bm-pdf-view/ui/zoom-controls.tsx",
+          "type": "registry:component",
+          "target": "components/bm-pdf-view/ui/zoom-controls.tsx"
+        }
+      ]
+    },
+    {
+      "name": "use-fullscreen",
+      "type": "registry:hook",
+      "title": "useFullscreen",
+      "description": "Fullscreen for one element: isFullscreen and toggle().",
+      "files": [
+        {
+          "path": "build/hooks/bm-pdf-view/use-fullscreen.ts",
+          "type": "registry:hook",
+          "target": "hooks/bm-pdf-view/use-fullscreen.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-pdf-document-actions",
+      "type": "registry:hook",
+      "title": "usePdfDocumentActions",
+      "description": "download() and print() of the open document, with a busy state.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-provider.json"
+      ],
+      "files": [
+        {
+          "path": "build/hooks/bm-pdf-view/use-pdf-document-actions.ts",
+          "type": "registry:hook",
+          "target": "hooks/bm-pdf-view/use-pdf-document-actions.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-pdf-outline",
+      "type": "registry:hook",
+      "title": "usePdfOutline",
+      "description": "Bookmarks as tree rows, toggle and open.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-outline.json"
+      ],
+      "files": [
+        {
+          "path": "build/hooks/bm-pdf-view/use-pdf-outline.ts",
+          "type": "registry:hook",
+          "target": "hooks/bm-pdf-view/use-pdf-outline.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-pdf-page-navigation",
+      "type": "registry:hook",
+      "title": "usePdfPageNavigation",
+      "description": "The current page (from 1), the page count, previous/next/first/last and goTo(page).",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-stage.json"
+      ],
+      "files": [
+        {
+          "path": "build/hooks/bm-pdf-view/use-pdf-page-navigation.ts",
+          "type": "registry:hook",
+          "target": "hooks/bm-pdf-view/use-pdf-page-navigation.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-pdf-rotation",
+      "type": "registry:hook",
+      "title": "usePdfRotation",
+      "description": "The view rotation and rotateClockwise/rotateCounterClockwise/reset.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-stage.json"
+      ],
+      "files": [
+        {
+          "path": "build/hooks/bm-pdf-view/use-pdf-rotation.ts",
+          "type": "registry:hook",
+          "target": "hooks/bm-pdf-view/use-pdf-rotation.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-pdf-search",
+      "type": "registry:hook",
+      "title": "usePdfSearch",
+      "description": "Debounced text search: query, hit count, active hit, next/previous/clear.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-search.json"
+      ],
+      "files": [
+        {
+          "path": "build/hooks/bm-pdf-view/use-pdf-search.ts",
+          "type": "registry:hook",
+          "target": "hooks/bm-pdf-view/use-pdf-search.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-pdf-zoom",
+      "type": "registry:hook",
+      "title": "usePdfZoom",
+      "description": "Zoom level and actions (zoomIn, zoomOut, setZoom, fitWidth, fitPage) of the nearest Stage.",
+      "registryDependencies": [
+        "http://localhost:4545/r/pdf-stage.json"
+      ],
+      "files": [
+        {
+          "path": "build/hooks/bm-pdf-view/use-pdf-zoom.ts",
+          "type": "registry:hook",
+          "target": "hooks/bm-pdf-view/use-pdf-zoom.ts"
+        }
+      ]
+    }
+  ]
+}

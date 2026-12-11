@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@bm-pdf-view/react": "workspace:*",
     "bm-pdf-view": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
