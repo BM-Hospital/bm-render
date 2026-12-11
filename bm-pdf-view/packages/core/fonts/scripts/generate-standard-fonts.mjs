@@ -38,7 +38,8 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKAGE = resolve(HERE, '..');
-const RUNTIME_SRC = resolve(PACKAGE, '../../engine/runtime/runtime-src');
+// This fork keeps the PDFium source at the repo root (`pdfium/`), not in engine/runtime/runtime-src.
+const RUNTIME_SRC = resolve(PACKAGE, '../../../pdfium');
 const FONT_DATA = join(RUNTIME_SRC, 'core/fxge/fontdata/chromefontdata');
 const ENCODINGS = join(RUNTIME_SRC, 'core/fpdfapi/font/cpdf_fontencoding.cpp');
 const PS_TABLES = join(RUNTIME_SRC, 'third_party/freetype/src/src/psnames/pstables.h');

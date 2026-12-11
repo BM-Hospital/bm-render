@@ -23,17 +23,7 @@ import { chromium, type Browser, type Page } from 'playwright-core';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '..', 'dist');
-const samplePdf = resolve(
-  here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
-  'sample.pdf',
-);
+const samplePdf = resolve(here, 'fixtures', 'sample.pdf');
 
 /** The policy on the security page, directive by directive. */
 const STRICT_POLICY: Record<string, string[]> = {

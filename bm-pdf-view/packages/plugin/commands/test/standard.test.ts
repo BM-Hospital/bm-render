@@ -84,7 +84,7 @@ describe('the commands plugin', () => {
     const plugins = new Set<string>();
     for (const file of files(src)) {
       const text = fs.readFileSync(file, 'utf8');
-      for (const match of text.matchAll(/from '@embedpdf\/plugin-([a-z0-9-]+)/g))
+      for (const match of text.matchAll(/from '@bm-pdf-view\/plugin-([a-z0-9-]+)/g))
         plugins.add(match[1]!);
     }
     expect([...plugins].sort()).toEqual(['commands', 'i18n', 'shell']);

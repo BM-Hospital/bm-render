@@ -24,7 +24,8 @@ import {
 } from '../src';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const FONT_DATA = resolve(HERE, '../../../engine/runtime/runtime-src/core/fxge/fontdata');
+// The PDFium source: at the repo root in this fork.
+const FONT_DATA = resolve(HERE, '../../../../pdfium/core/fxge/fontdata');
 
 /** Just enough of an OpenType reader: the tables, a cmap lookup, the advances. */
 function readOpenType(bytes: Uint8Array) {

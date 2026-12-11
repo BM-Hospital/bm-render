@@ -69,10 +69,14 @@ describe('browserPrinter on iOS', () => {
     decodedImages();
     document.title = 'My app';
     const titles: string[] = [];
-    vi.spyOn(window, 'print').mockImplementation(() => {
-      titles.push(document.title);
-      window.dispatchEvent(new Event('afterprint'));
-    });
+    // happy-dom's window has no print(), and vi.spyOn() needs a function to spy on: stub one.
+    vi.stubGlobal(
+      'print',
+      vi.fn(() => {
+        titles.push(document.title);
+        window.dispatchEvent(new Event('afterprint'));
+      }),
+    );
 
     const staged = await browserPrinter().stage([sheet(595, 842), sheet(595, 842)], {
       name: 'Contract',

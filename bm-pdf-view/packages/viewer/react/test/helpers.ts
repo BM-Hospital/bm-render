@@ -14,7 +14,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 /** Where `global-setup.ts` builds the pages. */
 export const pagesDist = join(here, 'pages', 'dist');
-const samplePdf = resolve(here, '../../../../examples/engine-runtime-demo/public/sample.pdf');
+const samplePdf = resolve(here, '../../main/test/fixtures/sample.pdf');
 
 const TYPES: Record<string, string> = {
   '.js': 'text/javascript',

@@ -3,6 +3,36 @@
  "commit": "b1fa1db69bf0f5314b20e79a33c5383258f54ade",
  "files": [
   {
+   "path": "docs/content/headless/ui/theming.mdx",
+   "upstream": "docs/content/headless/ui/theming.mdx",
+   "sha256": "b3380e1200036cba356036f3d26991352221e24fd787f74475445f979730efa4"
+  },
+  {
+   "path": "docs/content/viewer/customize/commands.mdx",
+   "upstream": "docs/content/viewer/customize/commands.mdx",
+   "sha256": "71ee836601c348b99a794c2649f1d17821bed9d0f286d5f5a38cd9c0378377b4"
+  },
+  {
+   "path": "docs/content/viewer/customize/theming.mdx",
+   "upstream": "docs/content/viewer/customize/theming.mdx",
+   "sha256": "42882375f2fa64db3b04f383ae359e340d0f54a048537e5c749ca76a93aaa9ad"
+  },
+  {
+   "path": "docs/content/viewer/customize/translations.mdx",
+   "upstream": "docs/content/viewer/customize/translations.mdx",
+   "sha256": "cc075fec262a5937e09b9be682f38abc22d116a9206089d58803ab50b9322efb"
+  },
+  {
+   "path": "docs/content/viewer/features/index.mdx",
+   "upstream": "docs/content/viewer/features/index.mdx",
+   "sha256": "247c2309bc16038dae3df4d5fb0e9813d20d83e091d6108796b209ba34b35ff6"
+  },
+  {
+   "path": "docs/content/viewer/features/turning-off.mdx",
+   "upstream": "docs/content/viewer/features/turning-off.mdx",
+   "sha256": "327abc6df805382bff229f8db0cc337be735ea52d2ca3eafd76b7d3d0eb25b90"
+  },
+  {
    "path": "examples/react/public/DroidSansFallbackFull.ttf",
    "upstream": "examples/react/public/DroidSansFallbackFull.ttf",
    "sha256": "bb3370c999d2186b9d1c8e3f202e4e89bf700ab2b7eeb85f044067d22fae12c1"
@@ -391,6 +421,11 @@
    "path": "packages/viewer/main/public/fonts/Roboto-Regular.ttf",
    "upstream": "packages/viewer/main/public/fonts/Roboto-Regular.ttf",
    "sha256": "797e35f7f5d6020a5c6ea13b42ecd668bcfb3bbc4baa0e74773527e5b6cb3174"
+  },
+  {
+   "path": "packages/viewer/main/test/fixtures/sample.pdf",
+   "upstream": "examples/engine-runtime-demo/public/sample.pdf",
+   "sha256": "f11593968689de987f70ec751ca852269ec811993041ed408e51877924fbe198"
   }
  ]
 }

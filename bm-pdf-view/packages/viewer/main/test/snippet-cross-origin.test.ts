@@ -30,17 +30,7 @@ import { chromium, type Browser } from 'playwright-core';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '..', 'dist');
-const samplePdf = resolve(
-  here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
-  'sample.pdf',
-);
+const samplePdf = resolve(here, 'fixtures', 'sample.pdf');
 
 const TYPES: Record<string, string> = {
   '.js': 'text/javascript',

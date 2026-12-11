@@ -21,7 +21,7 @@ export const EVERY_FEATURE =
 
 /** The built artifact the tests load. */
 export const dist = resolve(here, '..', '..', 'dist');
-const samplePdf = resolve(here, '../../../../../examples/engine-runtime-demo/public/sample.pdf');
+const samplePdf = resolve(here, '../fixtures/sample.pdf');
 const fontFile = resolve(here, '..', '..', 'public', 'fonts', 'Roboto-Regular.ttf');
 
 const TYPES: Record<string, string> = {

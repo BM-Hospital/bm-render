@@ -97,7 +97,8 @@ try {
   );
 
   const dist = resolvePath(repo, 'packages/viewer/react/dist');
-  const directives = ['index.js', 'index.cjs', 'core.js', 'core.cjs'].map((file) => ({
+  // This fork publishes ES modules only: no `.cjs` entries.
+  const directives = ['index.js', 'core.js'].map((file) => ({
     file,
     first: readFileSync(resolvePath(dist, file), 'utf8').split('\n', 1)[0],
   }));

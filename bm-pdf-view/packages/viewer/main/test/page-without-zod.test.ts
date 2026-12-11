@@ -134,7 +134,7 @@ describe.skipIf(!existsSync(join(dist, 'index.js')))('zod in an npm app’s firs
         configFile: false,
         logLevel: 'silent',
         mode: 'production',
-        resolve: { alias: [{ find: /^@embedpdf\/viewer$/, replacement: join(dist, 'index.js') }] },
+        resolve: { alias: [{ find: /^@bm-pdf-view\/viewer$/, replacement: join(dist, 'index.js') }] },
         build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 100_000 },
       });
     } finally {
@@ -193,7 +193,7 @@ describe.skipIf(!existsSync(join(dist, 'index.js')))('zod in an npm app’s firs
 
 const samplePdf = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../../../../examples/engine-runtime-demo/public/sample.pdf',
+  'fixtures/sample.pdf',
 );
 const TYPES: Record<string, string> = {
   '.js': 'text/javascript',

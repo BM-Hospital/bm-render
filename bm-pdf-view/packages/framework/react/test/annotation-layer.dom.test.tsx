@@ -28,14 +28,7 @@ import type { PageContextValue } from '../src/runtime';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packages = resolve(here, '..', '..', '..');
-const fixturePath = resolve(
-  packages,
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
-  'annotations.pdf',
-);
+const fixturePath = resolve(here, 'fixtures', 'annotations.pdf');
 const wasmPath = resolve(packages, 'engine', 'runtime', 'npm', 'wasm32', 'lib', 'embedpdf.wasm');
 
 /** The first bytes of a PNG `width` × `height`: as much as a stamp's sniff reads. */

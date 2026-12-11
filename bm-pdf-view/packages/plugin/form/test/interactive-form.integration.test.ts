@@ -17,17 +17,7 @@ import { engineScripts } from './helpers/engine-scripts';
 import { standaloneRealm } from './helpers/standalone-realm';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const fixturePath = resolve(
-  here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'snippet-react',
-  'public',
-  'interactive_pdf_forms_javascript_demo.pdf',
-);
+const fixturePath = resolve(here, 'fixtures', 'interactive_pdf_forms_javascript_demo.pdf');
 
 async function activationFor(
   doc: DocumentHandle,

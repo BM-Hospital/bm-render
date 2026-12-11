@@ -12,13 +12,16 @@
     "build": "pnpm -r --workspace-concurrency=8 run build",
     "build:libs": "pnpm -r --workspace-concurrency=8 --filter '!./packages/engine/**' --filter '!./examples/**' run build",
     "typecheck": "pnpm -r --parallel run typecheck",
-    "test": "pnpm run fixtures && pnpm run build:libs && pnpm run test:libs",
-    "test:libs": "pnpm -r --workspace-concurrency=4 --reporter=append-only --filter '!./packages/engine/**' --filter '!./examples/**' run test",
-    "test:all": "pnpm run fixtures && pnpm run build && pnpm -r --workspace-concurrency=4 --reporter=append-only run test",
+    "test": "pnpm fixtures && pnpm run build && pnpm run test:libs && pnpm run test:engine",
+    "test:libs": "pnpm -r --workspace-concurrency=4 --filter '!./packages/engine/**' --filter '!./examples/**' run test",
+    "test:all": "pnpm -r --workspace-concurrency=4 run test",
     "clean": "pnpm -r --parallel run clean",
     "fixtures": "node scripts/fetch-fixtures.mjs",
     "check:plugin-boundaries": "node tooling/build/src/check-plugin-boundaries.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "registry:build": "node registry/scripts/build-registry.mjs && cd registry && npx --yes shadcn@latest build registry.json -o public/r",
+    "registry:serve": "npx --yes serve registry/public -l 4545 --cors",
+    "test:engine": "pnpm -r --workspace-concurrency=2 --filter \"./packages/engine/**\" run test"
   },
   "devDependencies": {
     "@types/node": "catalog:",

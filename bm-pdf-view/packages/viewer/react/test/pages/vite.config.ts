@@ -24,10 +24,10 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: [
-      { find: /^@embedpdf\/viewer$/, replacement: join(viewerDist, 'index.js') },
-      { find: /^@embedpdf\/viewer\/core$/, replacement: join(viewerDist, 'core.js') },
+      { find: /^@bm-pdf-view\/viewer$/, replacement: join(viewerDist, 'index.js') },
+      { find: /^@bm-pdf-view\/viewer\/core$/, replacement: join(viewerDist, 'core.js') },
       {
-        find: /^@embedpdf\/viewer-react$/,
+        find: /^@bm-pdf-view\/viewer-react$/,
         replacement: join(repo, 'packages/viewer/react/src/index.ts'),
       },
     ],
