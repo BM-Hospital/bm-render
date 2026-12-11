@@ -1,0 +1,52 @@
+SaveState
+SetBaseClip [0,0,612,792]
+SetClip_PathFill rule=winding matrix=none points=[move(0.0000,792.0000) line(0.0000,0.0000) line(612.0000,0.0000) line(612.0000,792.0000) line(0.0000,792.0000,close)]
+SaveState
+FillRect [0,0,612,792] color=0xffffffff
+FillRect [0,0,612,792] color=0xffffffff
+FillRect [0,0,612,792] color=0xffffffff
+FillRect [0,72,612,792] color=0xffffffff
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,72.0000,83.2500] glyphs=[(idx=55,u=U+0054,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,78.7145,83.2500] glyphs=[(idx=75,u=U+0068,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,84.8278,83.2500] glyphs=[(idx=76,u=U+0069,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,87.2699,83.2500] glyphs=[(idx=86,u=U+0073,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,92.7660,83.2500] glyphs=[(idx=3,u=U+00A0,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,95.8200,83.2500] glyphs=[(idx=76,u=U+0069,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,98.2621,83.2500] glyphs=[(idx=86,u=U+0073,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,103.7582,83.2500] glyphs=[(idx=3,u=U+00A0,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,106.8122,83.2500] glyphs=[(idx=68,u=U+0061,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,112.9255,83.2500] glyphs=[(idx=81,u=U+006E,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,119.0388,83.2500] glyphs=[(idx=3,u=U+00A0,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,122.0928,83.2500] glyphs=[(idx=76,u=U+0069,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,124.5349,83.2500] glyphs=[(idx=81,u=U+006E,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,130.6483,83.2500] glyphs=[(idx=78,u=U+006B,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,136.1443,83.2500] glyphs=[(idx=3,u=U+00A0,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,139.1983,83.2500] glyphs=[(idx=68,u=U+0061,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,145.3117,83.2500] glyphs=[(idx=81,u=U+006E,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,151.4250,83.2500] glyphs=[(idx=81,u=U+006E,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,157.5383,83.2500] glyphs=[(idx=82,u=U+006F,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,163.6517,83.2500] glyphs=[(idx=87,u=U+0074,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,166.7056,83.2500] glyphs=[(idx=68,u=U+0061,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,172.8190,83.2500] glyphs=[(idx=87,u=U+0074,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,175.8730,83.2500] glyphs=[(idx=76,u=U+0069,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,178.3151,83.2500] glyphs=[(idx=82,u=U+006F,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,184.4284,83.2500] glyphs=[(idx=81,u=U+006E,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,190.5417,83.2500] glyphs=[(idx=17,u=U+002E,origin=(0.0000,0.0000))]
+DrawDeviceText font="Arial" size=14.6667 color=0xff000000 matrix=[0.7500,0.0000,0.0000,-0.7500,193.5000,83.2500] glyphs=[(idx=3,u=U+00A0,origin=(0.0000,0.0000))]
+RestoreState
+SaveState
+RestoreState
+SetClip_PathFill rule=winding matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,792.0000] points=[move(85.8128,667.7352) line(85.8128,702.3976) line(135.8107,702.3976) line(135.8107,667.7352) line(85.8128,667.7352,close)]
+DrawPath fill=0x00000000 stroke=0xff00ff00 rule=no-fill stroke_state=[width=2.0000 cap=round join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,792.0000] points=[move(86.8128,676.1273) bezier(91.4113,676.1273) bezier(94.4391,687.1021) bezier(101.5896,683.5237) bezier(105.8004,681.4165) bezier(109.5933,677.6286) bezier(109.5933,673.0455) bezier(109.5933,672.0406) bezier(110.0509,669.8848) bezier(108.9776,669.3477) bezier(100.8691,665.2903) bezier(97.5077,682.5200) bezier(102.8209,687.8378) bezier(109.3378,694.3603) bezier(117.3941,685.7789) bezier(120.0603,680.4421) bezier(120.6332,679.2954) bezier(122.9470,674.0874) bezier(121.9073,673.0455) bezier(120.7124,671.8480) bezier(117.5035,673.8509) bezier(116.9820,674.8949) bezier(115.7752,677.3105) bezier(113.4472,683.2270) bezier(115.1349,686.6054) bezier(117.6036,691.5467) bezier(120.0672,692.1603) bezier(123.7544,695.8504) bezier(124.7388,696.8356) bezier(129.8655,695.2804) bezier(130.5274,694.6180) bezier(133.2588,691.8843) bezier(136.6629,685.9675) bezier(133.6057,682.9075) bezier(132.5842,681.8851) bezier(127.8942,686.3300) bezier(127.4484,687.2216) bezier(123.5521,695.0128) bezier(125.8928,701.3976) bezier(134.2214,701.3976)]
+RestoreState
+SaveState
+RestoreState
+SetClip_PathFill rule=winding matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,792.0000] points=[move(146.6938,557.3020) line(146.6938,635.9964) line(290.2734,635.9964) line(290.2734,557.3020) line(146.6938,557.3020,close)]
+DrawPath fill=0x00000000 stroke=0xffff0000 rule=no-fill stroke_state=[width=6.0000 cap=round join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,792.0000] points=[move(166.5466,560.3020) bezier(159.9053,573.5969) bezier(146.0085,587.5890) bezier(150.6095,604.1693) bezier(152.6516,611.5280) bezier(160.6363,614.8533) bezier(167.3441,616.5316) bezier(183.0008,620.4491) bezier(204.5477,617.8945) bezier(217.9454,608.9545) bezier(220.0870,607.5255) bezier(221.1327,601.7145) bezier(221.1327,599.3840) bezier(221.1327,589.5718) bezier(218.1850,581.5984) bezier(209.5782,575.8553) bezier(208.2582,574.9745) bezier(197.4461,569.6528) bezier(195.2341,571.8668) bezier(192.8162,574.2868) bezier(192.6351,580.6356) bezier(192.0468,583.4324) bezier(188.1972,601.7355) bezier(208.2405,615.3357) bezier(224.7191,615.3357) bezier(228.0560,615.3357) bezier(232.8178,615.8881) bezier(235.8752,614.1390) bezier(243.2536,609.9178) bezier(243.2649,592.7511) bezier(240.6561,586.2233) bezier(239.9791,584.5293) bezier(234.8666,577.0596) bezier(231.8905,579.0455) bezier(228.6614,581.2001) bezier(227.4781,592.4746) bezier(227.1095,595.7947) bezier(226.6156,600.2442) bezier(224.8181,607.2584) bezier(226.3127,611.7463) bezier(230.0790,623.0561) bezier(247.3134,630.7362) bezier(257.7891,632.4833) bezier(270.9365,634.6759) bezier(287.2734,630.0032) bezier(287.2734,615.3357)]
+RestoreState
+SaveState
+RestoreState
+SetClip_PathFill rule=winding matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,792.0000] points=[move(350.9152,582.9253) line(350.9152,682.4658) line(476.1988,682.4658) line(476.1988,582.9253) line(350.9152,582.9253,close)]
+DrawPath fill=0x00000000 stroke=0x4c0000ff rule=no-fill stroke_state=[width=3.0000 cap=round join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,792.0000] points=[move(414.3748,679.9399) bezier(398.5663,665.8717) bezier(383.8155,650.6469) bezier(367.7575,636.8702) bezier(363.7363,633.4202) bezier(359.9591,629.8619) bezier(356.2030,626.1029) bezier(354.8681,624.7669) bezier(351.5701,623.2878) bezier(352.6173,621.7161) bezier(355.3675,617.5883) bezier(365.9719,616.4236) bezier(370.5470,614.5381) bezier(392.4009,605.5317) bezier(418.1520,605.6300) bezier(441.4687,603.3718) bezier(451.4414,602.4059) bezier(461.3800,602.0903) bezier(471.3514,601.3775) bezier(472.4113,601.3017) bezier(473.7886,600.6254) bezier(474.5393,601.3775) bezier(475.2726,602.1121) bezier(473.2802,603.0359) bezier(472.5466,603.7701) bezier(468.5174,607.8029) bezier(464.2716,611.4006) bezier(459.7968,614.9365) bezier(437.1517,632.8302) bezier(413.9472,651.3481) bezier(389.2736,666.3809) bezier(385.4601,668.7043) bezier(381.5151,670.8085) bezier(377.7191,673.1604) bezier(375.9335,674.2667) bezier(374.3108,675.6206) bezier(372.5391,676.7490) bezier(371.6932,677.2877) bezier(364.0315,682.0516) bezier(363.3750,680.7375) bezier(361.9759,677.9368) bezier(367.9632,660.7072) bezier(368.1559,659.9998) bezier(372.2567,644.9514) bezier(376.7772,629.5925) bezier(382.1016,614.9365) bezier(384.4704,608.4162) bezier(387.5682,602.0136) bezier(389.6720,595.3955) bezier(392.3201,587.0653) bezier(388.4663,594.9449) bezier(391.6641,586.6225) bezier(391.9693,585.8282) bezier(393.2577,583.7773) bezier(393.2577,584.6282) bezier(393.2577,602.5329) bezier(401.3709,622.6469) bezier(406.0075,639.6620) bezier(408.9836,650.5833) bezier(415.5700,665.6674) bezier(415.5700,676.7490)]
+RestoreState
+RestoreState

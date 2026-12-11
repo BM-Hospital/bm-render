@@ -1,0 +1,51 @@
+// Copyright 2016 The PDFium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// Original code copyright 2014 Foxit Software Inc. http://www.foxitsoftware.com
+
+#include "core/fpdfapi/parser/cpdf_boolean.h"
+
+#include "core/fpdfapi/parser/cpdf_write_generation.h"
+#include "core/fxcrt/check.h"
+#include "core/fxcrt/fx_stream.h"
+
+CPDF_Boolean::CPDF_Boolean() = default;
+
+CPDF_Boolean::CPDF_Boolean(bool value) : value_(value) {}
+
+CPDF_Boolean::~CPDF_Boolean() = default;
+
+CPDF_Object::Type CPDF_Boolean::GetType() const {
+  return kBoolean;
+}
+
+RetainPtr<CPDF_Object> CPDF_Boolean::Clone() const {
+  return pdfium::MakeRetain<CPDF_Boolean>(value_);
+}
+
+ByteString CPDF_Boolean::GetString() const {
+  return value_ ? "true" : "false";
+}
+
+int CPDF_Boolean::GetInteger() const {
+  return value_;
+}
+
+void CPDF_Boolean::SetString(const ByteString& str) {
+  // EmbedPDF(write-generation): a write past the layer's door is a bug.
+  DCHECK_PDF_WRITABLE(this);
+  value_ = (str == "true");
+}
+
+CPDF_Boolean* CPDF_Boolean::AsMutableBoolean() {
+  return this;
+}
+
+// EmbedPDF(save-generations): writers carry the write context.
+bool CPDF_Boolean::WriteTo(IFX_ArchiveStream* archive,
+                           const CPDF_Encryptor* encryptor,
+                           const CPDF_WriteContext* context) const {
+  return archive->WriteString(" ") &&
+         archive->WriteString(GetString().AsStringView());
+}

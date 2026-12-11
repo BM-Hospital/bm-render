@@ -1,0 +1,368 @@
+# Copyright 2018 The PDFium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+import("../pdfium.gni")
+import("../testing/test.gni")
+
+source_set("fpdfsdk") {
+  sources = [
+    # EmbedPDF: detached, read-only PDF action models.
+    "epdf_action.cpp",
+    "epdf_action_helpers.h",
+    # EmbedPDF: action creators and the field/widget event setters.
+    "epdf_action_write.cpp",
+    # EmbedPDF: the annotation API (public/epdf_annot.h), and the annotation
+    # handle helpers our files share.
+    "epdf_annot.cpp",
+    "epdf_annot_helpers.cpp",
+    "epdf_annot_helpers.h",
+    # EmbedPDF: cross-document appearance Form XObject cloning (shared).
+    "epdf_appearance_exporter.h",
+    "epdf_base_document.cpp",
+    # EmbedPDF: captures of what a layer write loses (EPDF*_Export*Raw).
+    "epdf_capture.cpp",
+    # EmbedPDF: the catalog's metadata stream (public/epdf_catalog.h).
+    "epdf_catalog.cpp",
+    # EmbedPDF: implements EPDFFont_* runtime font registration APIs.
+    "epdf_font.cpp",
+    # EmbedPDF: session-free AcroForm model snapshot (EPDFForm_* APIs).
+    "epdf_form.cpp",
+    # EmbedPDF: layer-safe selective page and annotation flattening.
+    "epdf_flatten.cpp",
+    # EmbedPDF: copies objects across documents and in-memory stores.
+    "epdf_object_copier.cpp",
+    "epdf_object_copier.h",
+    "epdf_layer.cpp",
+    # EmbedPDF: destination, named destination and action creators
+    # (public/epdf_doc.h).
+    "epdf_doc.cpp",
+    # EmbedPDF: the document outline's writers (public/epdf_outline.h) and
+    # the mechanics its captures share.
+    "epdf_outline.cpp",
+    "epdf_outline_helpers.cpp",
+    "epdf_outline_helpers.h",
+    # EmbedPDF: the catalog's /Names /Pages and /Templates name trees, and
+    # the lookups page captures share.
+    "epdf_named_pages.cpp",
+    "epdf_named_pages_helpers.h",
+    # EmbedPDF: page label sections (public/epdf_doc.h).
+    "epdf_page_labels.cpp",
+    # EmbedPDF: digests (EPDF_DigestBuffer) and the hasher signatures share.
+    "epdf_digest.cpp",
+    "epdf_hasher.h",
+    # EmbedPDF: digital signatures - revisions, the signature model.
+    "epdf_signature.cpp",
+    # EmbedPDF: digital signatures - the document security store (/DSS).
+    "epdf_dss.cpp",
+    # EmbedPDF: digital signatures - the cross-revision object diff.
+    "epdf_revision_diff.cpp",
+    # EmbedPDF: digital signatures - the immutable loaded-bytes view that
+    # revision analysis reads (a layer's base + ingested delta).
+    "epdf_revision_view.cpp",
+    "epdf_revision_view.h",
+    # EmbedPDF: the reconciled-form lens shared by the form and signature models.
+    "epdf_form_helpers.cpp",
+    "epdf_form_helpers.h",
+    # EmbedPDF: object helpers every write path shares.
+    "epdf_object_helpers.cpp",
+    "epdf_object_helpers.h",
+    # EmbedPDF: buffers the caller releases with EPDF_FreeBuffer().
+    "epdf_owned_buffer.cpp",
+    "epdf_owned_buffer.h",
+    # EmbedPDF: generic namespace-scoped document/page /PieceInfo metadata.
+    "epdf_pieceinfo.cpp",
+    # EmbedPDF: measurement dictionaries and dimension appearance controls.
+    "epdf_measure.cpp",
+    "epdf_page_content_helpers.cpp",
+    "epdf_page_content_helpers.h",
+    # EmbedPDF: the time budget of sliced renders and page loads.
+    "epdf_budget_pause.h",
+    # EmbedPDF: what a parsed page costs, and whether it is still current.
+    "epdf_page_residency.cpp",
+    "epdf_png_shim.cpp",
+    # EmbedPDF: pages copied with their form fields (public/epdf_ppo.h).
+    "epdf_ppo.cpp",
+    "epdf_redact.cpp",
+    "epdf_threading.cpp",
+    "epdf_wrapped_appearance.cpp",
+    "epdf_wrapped_appearance.h",
+    "cpdfsdk_annot.cpp",
+    "cpdfsdk_annot.h",
+    "cpdfsdk_annotiteration.cpp",
+    "cpdfsdk_annotiteration.h",
+    "cpdfsdk_annotiterator.cpp",
+    "cpdfsdk_annotiterator.h",
+    "cpdfsdk_appstream.cpp",
+    "cpdfsdk_appstream.h",
+    "cpdfsdk_baannot.cpp",
+    "cpdfsdk_baannot.h",
+    "cpdfsdk_customaccess.cpp",
+    "cpdfsdk_customaccess.h",
+    "cpdfsdk_filewriteadapter.cpp",
+    "cpdfsdk_filewriteadapter.h",
+    "cpdfsdk_formfillenvironment.cpp",
+    "cpdfsdk_formfillenvironment.h",
+    "cpdfsdk_helpers.cpp",
+    "cpdfsdk_helpers.h",
+    "cpdfsdk_interactiveform.cpp",
+    "cpdfsdk_interactiveform.h",
+    "cpdfsdk_pageview.cpp",
+    "cpdfsdk_pageview.h",
+    "cpdfsdk_pauseadapter.cpp",
+    "cpdfsdk_pauseadapter.h",
+    "cpdfsdk_renderpage.cpp",
+    "cpdfsdk_renderpage.h",
+    "cpdfsdk_widget.cpp",
+    "cpdfsdk_widget.h",
+    "fpdf_annot.cpp",
+    "fpdf_attachment.cpp",
+    "fpdf_catalog.cpp",
+    "fpdf_dataavail.cpp",
+    "fpdf_doc.cpp",
+    "fpdf_editimg.cpp",
+    "fpdf_editpage.cpp",
+    "fpdf_editpath.cpp",
+    "fpdf_edittext.cpp",
+    "fpdf_ext.cpp",
+    "fpdf_flatten.cpp",
+    "fpdf_formfill.cpp",
+    "fpdf_javascript.cpp",
+    "fpdf_ppo.cpp",
+    "fpdf_progressive.cpp",
+    "fpdf_save.cpp",
+    "fpdf_searchex.cpp",
+    "fpdf_signature.cpp",
+    "fpdf_structtree.cpp",
+    "fpdf_sysfontinfo.cpp",
+    "fpdf_text.cpp",
+    "fpdf_thumbnail.cpp",
+    "fpdf_transformpage.cpp",
+    "fpdf_view.cpp",
+  ]
+
+  configs += [
+    "../:pdfium_strict_config",
+    "../:pdfium_noshorten_config",
+  ]
+  public_deps = [
+    "../:pdfium_public_headers",
+    "../core/fpdfapi/page",
+    "../core/fpdfapi/parser",
+    "../core/fpdfdoc",
+    "../core/fxcrt",
+    "../core/fxge",
+    "formfiller",
+    "pwl",
+  ]
+  deps = [
+    "../constants",
+    "../core/fdrm",
+    "../core/fpdfapi/edit",
+    "../core/fpdfapi/font",
+    "../core/fpdfapi/render",
+    "../core/fpdftext",
+    "../core/fxcodec",
+    "../fxjs",
+    "//third_party:png",
+  ]
+  allow_circular_includes_from = [
+    "../fxjs",
+    "formfiller",
+  ]
+  visibility = [ "../*" ]
+
+  if (pdf_enable_xfa) {
+    deps += [
+      "../xfa/fgas/font",
+      "../xfa/fxfa",
+      "../xfa/fxfa/parser",
+      "fpdfxfa",
+    ]
+    allow_circular_includes_from += [ "fpdfxfa" ]
+  }
+}
+
+source_set("test_support") {
+  testonly = true
+  sources = [
+    "display_list_renderer.cpp",
+    "display_list_renderer.h",
+  ]
+  configs += [
+    "../:pdfium_strict_config",
+    "../:pdfium_noshorten_config",
+  ]
+  deps = [
+    ":fpdfsdk",
+    "../:pdfium_public_headers",
+    "../core/fpdfapi/page",
+    "../core/fpdfapi/parser",
+    "../core/fpdfapi/render",
+    "../core/fxcrt",
+    "../core/fxge",
+    "../core/fxge:test_support",
+  ]
+  visibility = [ "../*" ]
+}
+
+pdfium_unittest_source_set("unittests") {
+  sources = [
+    "cpdfsdk_helpers_unittest.cpp",
+    "fpdf_catalog_unittest.cpp",
+    "fpdf_doc_unittest.cpp",
+    "fpdf_edit_unittest.cpp",
+    "fpdf_view_unittest.cpp",
+  ]
+  deps = [
+    ":fpdfsdk",
+    "../:pdfium_public_headers",
+    "../constants",
+    "../core/fpdfapi/page:unit_test_support",
+    "../core/fpdfapi/parser",
+    "../core/fpdfapi/parser:unit_test_support",
+    "../core/fpdfapi/render",
+    "../core/fpdfdoc",
+    "../testing:test_support",
+  ]
+  pdfium_root_dir = "../"
+}
+
+pdfium_embeddertest_source_set("embeddertests") {
+  sources = [
+    "cpdfsdk_annotiterator_embeddertest.cpp",
+    "cpdfsdk_baannot_embeddertest.cpp",
+    # EmbedPDF: covers detached action models and owner-specific readers.
+    "epdf_action_embeddertest.cpp",
+    # EmbedPDF: covers the EPDFForm_* session-free form APIs.
+    "epdf_form_embeddertest.cpp",
+    # EmbedPDF: covers the annotation API (public/epdf_annot.h).
+    "epdf_annot_embeddertest.cpp",
+    # EmbedPDF: covers ink appearances against Acrobat's (cpdf_ink_curves.h).
+    "epdf_ink_appearance_embeddertest.cpp",
+    # EmbedPDF: covers attachments (public/epdf_attachment.h).
+    "epdf_attachment_embeddertest.cpp",
+    # EmbedPDF: covers a document's fonts, the resolver read and the
+    # registry's program reads (public/epdf_font.h).
+    "epdf_font_embeddertest.cpp",
+    # EmbedPDF: covers the rich text layout with real fonts.
+    "epdf_richtextlayout_embeddertest.cpp",
+    # EmbedPDF: covers flattening and annotation export (public/epdf_flatten.h).
+    "epdf_flatten_embeddertest.cpp",
+    # EmbedPDF: covers base documents and layers (public/epdf_layer.h).
+    "epdf_layer_embeddertest.cpp",
+    # EmbedPDF: covers saves (public/epdf_save.h).
+    "epdf_save_embeddertest.cpp",
+    # EmbedPDF: covers text geometry and text maps (public/epdf_text.h).
+    "epdf_text_embeddertest.cpp",
+    # EmbedPDF: covers what we add to public/fpdfview.h (public/epdf_view.h).
+    "epdf_view_embeddertest.cpp",
+    # EmbedPDF: covers annotation calls that read a page's dictionaries
+    # without loading the page.
+    "epdf_annot_raw_embeddertest.cpp",
+    # EmbedPDF: covers drawings in widgets (public/epdf_annot.h): a push
+    # button's icons and the appearance drawn from the normal one, a mark a
+    # wrapper places, and one drawing shared with stamps.
+    "epdf_widget_drawing_embeddertest.cpp",
+    # EmbedPDF: helpers for tests that compare a document before and after
+    # writes.
+    "epdf_edit_test_util.cpp",
+    "epdf_edit_test_util.h",
+    # EmbedPDF: covers captures and their imports (EPDF*_Export*Raw).
+    "epdf_capture_embeddertest.cpp",
+    # EmbedPDF: covers the catalog's metadata stream (EPDFCatalog_*Metadata).
+    "epdf_catalog_embeddertest.cpp",
+    # EmbedPDF: covers appearance states and modes, widgets in page renders,
+    # and the check box and radio button symbols.
+    "epdf_appearance_state_embeddertest.cpp",
+    # EmbedPDF: covers the document outline's writers and captures.
+    "epdf_outline_embeddertest.cpp",
+    # EmbedPDF: covers layer transactions (EPDFLayer_BeginTransaction).
+    "epdf_transaction_embeddertest.cpp",
+    # EmbedPDF: covers annotation identity: handle lifetimes, promotion and
+    # the birth list (EPDFPage_PromoteInlineAnnotsRaw).
+    "epdf_annot_identity_embeddertest.cpp",
+    # EmbedPDF: covers objects at numbers the caller chooses
+    # (EPDFLayer_RaiseLastObjectNumber).
+    "epdf_object_number_embeddertest.cpp",
+    # EmbedPDF: covers text bounds that don't depend on what was rendered.
+    "epdf_text_bounds_embeddertest.cpp",
+    # EmbedPDF: covers what a parsed page costs and whether it is current
+    # (EPDFPage_GetParsedSize, EPDFPage_IsContentCurrent).
+    "epdf_page_residency_embeddertest.cpp",
+    # EmbedPDF: covers pages loaded in slices
+    # (EPDFDoc_StartLoadPageByObjectNumber, EPDFPage_ContinueLoad).
+    "epdf_sliced_load_embeddertest.cpp",
+    # EmbedPDF: covers the /Names /Pages and /Templates name-tree APIs.
+    "epdf_named_pages_embeddertest.cpp",
+    # EmbedPDF: covers page label sections (EPDFDoc_*PageLabelSection*).
+    "epdf_page_labels_embeddertest.cpp",
+    # EmbedPDF: covers pages copied with their form fields (public/epdf_ppo.h).
+    "epdf_ppo_embeddertest.cpp",
+    # EmbedPDF: a content rewrite keeps what it did not change.
+    "epdf_content_rewrite_embeddertest.cpp",
+    "epdf_redact_embeddertest.cpp",
+    # EmbedPDF: covers EPDF_DigestBuffer.
+    "epdf_digest_embeddertest.cpp",
+    # EmbedPDF: covers the document security store (EPDFDss_*).
+    "epdf_dss_embeddertest.cpp",
+    # EmbedPDF: covers the digital-signature APIs.
+    "epdf_signature_embeddertest.cpp",
+    # EmbedPDF: covers generic document/page /PieceInfo metadata APIs.
+    "epdf_pieceinfo_embeddertest.cpp",
+    "epdf_measure_embeddertest.cpp",
+    "fpdf_annot_embeddertest.cpp",
+    "fpdf_attachment_embeddertest.cpp",
+    "fpdf_catalog_embeddertest.cpp",
+    "fpdf_dataavail_embeddertest.cpp",
+    "fpdf_doc_embeddertest.cpp",
+    "fpdf_edit_embeddertest.cpp",
+    "fpdf_editimg_embeddertest.cpp",
+    "fpdf_editpage_embeddertest.cpp",
+    "fpdf_editpath_embeddertest.cpp",
+    "fpdf_ext_embeddertest.cpp",
+    "fpdf_flatten_embeddertest.cpp",
+    "fpdf_formfill_embeddertest.cpp",
+    "fpdf_javascript_embeddertest.cpp",
+    "fpdf_ppo_embeddertest.cpp",
+    "fpdf_save_embeddertest.cpp",
+    "fpdf_searchex_embeddertest.cpp",
+    "fpdf_signature_embeddertest.cpp",
+    "fpdf_structtree_embeddertest.cpp",
+    "fpdf_sysfontinfo_embeddertest.cpp",
+    "fpdf_text_embeddertest.cpp",
+    "fpdf_thumbnail_embeddertest.cpp",
+    "fpdf_transformpage_embeddertest.cpp",
+    "fpdf_view_c_api_test.c",
+    "fpdf_view_c_api_test.h",
+    # EmbedPDF: our public headers compile and link as C.
+    "epdf_c_api_test.c",
+    "epdf_c_api_test.h",
+    "fpdf_view_embeddertest.cpp",
+  ]
+  data = [
+    "../third_party/NotoSansBengali2/NotoSansBengali-Regular.subset.ttf",
+    "../third_party/NotoSansBengali3/NotoSansBengali-Regular.subset.ttf",
+    "../third_party/NotoSansCJK/NotoSansSC-Regular.subset.otf",
+  ]
+  deps = [
+    ":fpdfsdk",
+    "../constants",
+    "../core/fpdfapi/font",
+    "../core/fpdfapi/page",
+    "../core/fpdfapi/parser",
+    "../core/fxcrt:test_support",
+    "../core/fxge",
+    "../testing:path_service",
+    "../testing:test_support",
+  ]
+  pdfium_root_dir = "../"
+
+  if (pdf_use_skia) {
+    deps += [ "//skia" ]
+  }
+
+  # TODO(crbug.com/40031409): Fix code that adds exit-time destructors and
+  # enable the diagnostic by removing this line.
+  configs = [ "//build/config/compiler:no_exit_time_destructors" ]
+}
