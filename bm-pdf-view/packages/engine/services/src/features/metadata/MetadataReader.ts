@@ -11,9 +11,8 @@ import { pdfDateToIso } from '../../shared/pdf-date';
 /**
  * Synchronous, runtime-agnostic implementation of the metadata read.
  *
- * Lives in @bm-pdf-view/engine-services so it can be reused unchanged by:
- *   - @bm-pdf-view/engine (inside a browser Worker, WASM runtime)
- *   - @cloudpdf/server       (inside a Node worker_thread, native runtime)
+ * Lives in @bm-pdf-view/engine-services so it runs unchanged wherever the
+ * worker host runs (a browser Worker, or the inline transport in Node).
  *
  * Async-ness lives at the worker boundary, not here.
  */

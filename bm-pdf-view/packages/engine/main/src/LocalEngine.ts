@@ -52,8 +52,7 @@ export interface LocalEngineOptions {
 }
 
 /**
- * Local engine: speaks the same Engine interface as @cloudpdf/engine
- * but routes everything through a WorkerQueue + Transport (Web Worker or
+ * Local engine: implements the engine-core Engine interface and routes everything through a WorkerQueue + Transport (Web Worker or
  * inline) backed by a WASM PDFium runtime.
  */
 export class LocalEngine implements LocalEngineContract {

@@ -14,7 +14,7 @@ const { pages, marks, budgets } = JSON.parse(
   readFileSync(new URL('./budgets.json', import.meta.url), 'utf8'),
 );
 
-const runtime = await import('../../dist/index.node.js').catch(() => null);
+const runtime = await import('../../dist/index.js').catch(() => null);
 const wasm = runtime && (await runtime.createPdfRuntime({ prefer: 'wasm' }).catch(() => null));
 await wasm?.destroy();
 

@@ -18,13 +18,8 @@ import { createLocalEngine, type LocalEngine } from '../src/index';
 const here = dirname(fileURLToPath(import.meta.url));
 const pdfPath = resolve(
   here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
+  'fixtures',
+  'demo',
   'ebook-annotated.pdf',
 );
 

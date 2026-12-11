@@ -164,12 +164,12 @@ describe('the other sets with a catch-all', () => {
 });
 
 describe('the fixtures every generated SDK reads', () => {
-  // fern/scripts/check-tolerant-reading.mjs reads them with each SDK; reading
-  // them here keeps them valid responses from a newer server as the contract grows.
+  // Upstream's fern/tolerant-reading fixtures (read there by each generated SDK),
+  // copied here: reading them keeps them valid responses from a newer server.
   const fixture = (name: string): unknown =>
     JSON.parse(
       readFileSync(
-        new URL(`../../../../../fern/tolerant-reading/${name}`, import.meta.url),
+        new URL(`../fixtures/tolerant-reading/${name}`, import.meta.url),
         'utf8',
       ),
     );

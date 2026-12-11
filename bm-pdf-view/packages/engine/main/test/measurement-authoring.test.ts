@@ -9,7 +9,7 @@ import { fromDTO, shapeOf } from '../../../core/annotation/src/record';
 import { annotationKey } from '@bm-pdf-view/engine-core/runtime';
 import { annotationShell } from './helpers/annotation-shell';
 
-describe.each(['wasm', 'native'] as const)('distance authoring integration (%s)', (prefer) => {
+describe.each(['wasm'] as const)('distance authoring integration (%s)', (prefer) => {
   test('draw, edit, recalculate, save and reopen', async () => {
     const engine = await createLocalEngine({ runtime: { prefer } });
     const bytes = new Uint8Array(

@@ -11,8 +11,7 @@ export type TokenSource = string | (() => string | Promise<string>);
 /**
  * Local-engine open input. The caller hands the engine the full
  * PDF bytes and a stable id that doubles as the engine-side docId.
- * Rejected by `@cloudpdf/engine` (use `'id'` or `'token'`
- * instead).
+ * Rejected by remote (HTTP) engines, which open by `'id'` or `'token'`.
  */
 export interface OpenInputBytes {
   kind: 'bytes';
@@ -37,7 +36,7 @@ export type OpenInputLayerSource =
  * `baseKey` with different `id`s. The layer artifact is intentionally small
  * and memory-backed.
  *
- * Rejected by `@cloudpdf/engine`.
+ * Rejected by remote (HTTP) engines.
  */
 export interface OpenInputLayerBytes {
   kind: 'layerBytes';
@@ -146,7 +145,8 @@ export type OpenInputLayerFileSource =
  * held in memory. What a server does for every document; useful locally
  * for large files.
  *
- * Rejected by `@cloudpdf/engine` and by the wasm runtime.
+ * Rejected by remote (HTTP) engines and by the wasm runtime (the only
+ * runtime this build ships).
  */
 export interface OpenInputLayerFile {
   kind: 'layerFile';

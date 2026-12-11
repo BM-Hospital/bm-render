@@ -3,8 +3,8 @@ import type { OpenInput, OpenOptions } from '../dto/OpenInput';
 import { AbortablePromise } from '../promise/AbortablePromise';
 
 /**
- * Engine contract shared by `@bm-pdf-view/engine` and
- * `@cloudpdf/engine`. Both implementations expose the same
+ * Engine contract implemented by `@bm-pdf-view/engine` (and, upstream, by
+ * a remote HTTP engine). Both implementations expose the same
  * `open()` surface and return the same {@link DocumentHandle} shape;
  * the only observable difference is transport — local goes through a
  * Worker + WASM PDFium, cloud goes through HTTPS to a remote server. What

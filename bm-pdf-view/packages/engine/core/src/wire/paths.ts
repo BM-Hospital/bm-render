@@ -16,8 +16,8 @@ import type {
   OutlineToken,
 } from './tokens';
 /**
- * Single source of truth for cloud HTTP paths. Both @cloudpdf/engine and
- * @cloudpdf/server import these so they cannot drift.
+ * Single source of truth for the HTTP wire's paths (upstream EmbedPDF's
+ * remote engine and server). Not used by the local engine.
  *
  * **URL layout convention**
  *
@@ -105,7 +105,7 @@ export const wirePaths = {
    * against the token like every layer route — the grant is
    * layer-scoped in substance: CDN coverage, scopes, and the client's
    * binding all carry the layer). Path-addressed so the affinity tier —
-   * the `X-CloudPDF-Doc` header derivation and the chart's uri-mode
+   * the document-affinity header derivation and the chart's uri-mode
    * regex — pins the session bootstrap to the document's pod from the
    * very first request. Default-layer callers spell `layers/default/`,
    * same as every other layer route.
@@ -871,8 +871,7 @@ export const wirePaths = {
 
 /**
  * Fastify-style templates for the plain (unversioned) doc-plane routes —
- * the backend-callable subset that the `@cloudpdf/contract` contract
- * documents. The immutable `@{version}` variants above remain viewer
+ * the backend-callable subset that the HTTP contract documents. The immutable `@{version}` variants above remain viewer
  * protocol and are deliberately absent. These templates are the single
  * statement of those paths: the contract package imports them, and the
  * server's route table is pinned to them by the doc-plane registry

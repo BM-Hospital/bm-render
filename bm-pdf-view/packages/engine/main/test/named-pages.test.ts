@@ -13,13 +13,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 // `sample.pdf` is multi-page so delete-cleanup leaves survivors to assert on.
 const fixturePath = resolve(
   here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
+  'fixtures',
+  'demo',
   'sample.pdf',
 );
 

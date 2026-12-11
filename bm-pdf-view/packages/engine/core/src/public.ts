@@ -1,7 +1,7 @@
 /**
- * The developer-facing surface both engine packages re-export
- * (`@bm-pdf-view/engine` and `@cloudpdf/engine`), so an app imports everything
- * it names from its engine package and the two can't drift apart. Zod-free.
+ * The developer-facing surface an engine package re-exports
+ * (`@bm-pdf-view/engine`), so an app imports everything it names from its
+ * engine package. Zod-free.
  * Engine-specific additions (the factories, the local engine's font service)
  * stay in each package.
  */

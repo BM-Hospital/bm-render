@@ -68,7 +68,7 @@ export type DocResourceId =
   | 'page-geometry'
   // Plane-scope model: doc-level shared variants, one per plane-dependent
   // read family. Each resolves at the base view while the planes it depends
-  // on are inherited — see the RESOURCE_PLANES map in wire/cdn/coverage.ts.
+  // on are inherited.
   | 'page-annotations'
   // Whole-document bulk annotation listing, doc-level + layer twin. Its
   // own family: the path is not under the per-page `annotations/pages/`
@@ -921,9 +921,3 @@ export function checkResourceAccess(
       );
   }
 }
-
-// CDN-specific helpers (cdnCoverageForScope, CdnCoverageEntry,
-// applyCdnAccess, resolveResourceIdForPath) live under ./cdn/. They
-// build on DOC_RESOURCES + checkResourceAccess but are intentionally
-// segregated so cloud-only consumers don't accidentally pull general
-// route-guard code via the CDN module, and vice versa.

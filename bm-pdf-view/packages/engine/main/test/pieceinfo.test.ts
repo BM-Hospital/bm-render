@@ -12,13 +12,8 @@ import { createLocalEngine } from '../src/index';
 const here = dirname(fileURLToPath(import.meta.url));
 const fixturePath = resolve(
   here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
+  'fixtures',
+  'demo',
   'sample.pdf',
 );
 

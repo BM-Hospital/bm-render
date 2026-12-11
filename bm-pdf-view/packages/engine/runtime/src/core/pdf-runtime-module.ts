@@ -77,6 +77,7 @@ export interface PdfRuntimeFileWrite {
 }
 
 export interface PdfRuntimeModule {
+  /** Always `'wasm'` in this build; `'native'` stays in the type for API compatibility. */
   readonly kind: 'wasm' | 'native';
   readonly platform: string;
   readonly mem: PdfRuntimeMemory;
@@ -89,8 +90,8 @@ export interface PdfRuntimeModule {
 
 export interface CreatePdfRuntimeOptions {
   /**
-   * Runtime preference. Native is attempted first in Node by default, with
-   * WebAssembly as the fallback.
+   * Runtime preference. Only WebAssembly ships in this build: `'auto'` and
+   * `'wasm'` load it, `'native'` is rejected. Kept for API compatibility.
    */
   prefer?: 'auto' | 'native' | 'wasm';
   /**

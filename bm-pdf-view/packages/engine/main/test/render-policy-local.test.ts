@@ -14,13 +14,8 @@ import { createLocalEngine, type LocalEngine } from '../src/index';
 const here = dirname(fileURLToPath(import.meta.url));
 const annotatedPath = resolve(
   here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
+  'fixtures',
+  'demo',
   'ebook-annotated.pdf',
 );
 

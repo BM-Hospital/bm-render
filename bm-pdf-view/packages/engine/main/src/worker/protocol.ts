@@ -1,6 +1,6 @@
 /**
- * Worker protocol shapes are defined in @bm-pdf-view/engine-core so that
- * @cloudpdf/server can use the same wire format. This file re-exports the
+ * Worker protocol shapes are defined in @bm-pdf-view/engine-core, one
+ * wire format for every host. This file re-exports the
  * subset engine-local needs and adds local aliases so existing imports
  * continue to work.
  */

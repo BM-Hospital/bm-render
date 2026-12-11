@@ -13,7 +13,7 @@ const runner: ConformanceTestRunner = {
   afterAll,
   expect: expect as unknown as ConformanceTestRunner['expect'],
 };
-for (const prefer of ['wasm', 'native'] as const) {
+for (const prefer of ['wasm'] as const) {
   runMeasurementConformance(runner, {
     label: `local ${prefer}`,
     openKind: 'bytes',
@@ -24,7 +24,7 @@ for (const prefer of ['wasm', 'native'] as const) {
         new Uint8Array(
           await readFile(
             new URL(
-              '../../../../examples/engine-runtime-demo/public/annotations.pdf',
+              './fixtures/demo/annotations.pdf',
               import.meta.url,
             ),
           ),

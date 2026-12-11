@@ -45,8 +45,8 @@ import {
  * Per-fixture knowledge the mutation harness needs. The shared fixture
  * fields (id, bytes, etc.) come from `ConformanceFixture`; the bits below
  * pin the test page. The harness asserts behaviour, not exact wire
- * content, so the same fixture can run against both local (WASM) and
- * cloud (native via @cloudpdf/server) engines.
+ * content, so the same fixture can run against any engine (local WASM or
+ * remote).
  */
 export interface AnnotationMutationConformanceFixture extends ConformanceFixture {
   /** PDF object number of the page used by the mutation tests. */
@@ -136,8 +136,8 @@ const DEFAULT_INK_STROKES: InkDraft['inkList'] = [
 /**
  * Mutation conformance suite. Mirrors the read suite: tests are written
  * once and run against any engine that satisfies the public API
- * surface. Both local (worker host + WASM) and cloud (HTTP +
- * @cloudpdf/server) implementations must pass identically.
+ * surface. Every implementation (local worker host + WASM, or a remote
+ * HTTP engine) must pass identically.
  *
  * The locked rules being verified here:
  *   - `create` is append-only: the new annotation paints on top of the

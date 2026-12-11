@@ -13,13 +13,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 // exercise reorder permutations.
 const fixturePath = resolve(
   here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
+  'fixtures',
+  'demo',
   'sample.pdf',
 );
 

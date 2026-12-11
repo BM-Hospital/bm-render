@@ -34,7 +34,7 @@ function inlineAnnotationsPdf(): Uint8Array {
   return new TextEncoder().encode(pdf);
 }
 
-describe.each(['wasm', 'native'] as const)(
+describe.each(['wasm'] as const)(
   'inline annotations are promoted first (%s runtime)',
   (prefer) => {
     async function open(id: string) {

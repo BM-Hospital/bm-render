@@ -10,13 +10,8 @@ import { createLocalEngine, type LocalEngine } from '../src/index';
 const here = dirname(fileURLToPath(import.meta.url));
 const annotationsPdfPath = resolve(
   here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
+  'fixtures',
+  'demo',
   'annotations.pdf',
 );
 const robotoPath = resolve(here, 'fixtures', 'Roboto-Regular.ttf');

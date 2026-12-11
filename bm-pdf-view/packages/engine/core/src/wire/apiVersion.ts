@@ -1,5 +1,3 @@
-import { version } from '../../package.json';
-
 /** An API version: the major and minor of a release. */
 export interface ApiVersion {
   major: number;
@@ -24,11 +22,14 @@ export function apiVersionOf(packageVersion: string): string {
 
 /**
  * The API version this release speaks: what a client sends as
- * `EmbedPDF-Version` and a server answers as `EmbedPDF-Server-Version`
- * (`docs/conventions/api-evolution.md`). The engine, viewer, server and SDK
- * packages release together, so they all speak this one.
+ * `EmbedPDF-Version` and a server answers as `EmbedPDF-Server-Version`.
+ *
+ * Pinned to the upstream EmbedPDF release this fork was taken from
+ * (3.6.0): the wire vocabulary and every `*_SINCE` below are upstream's,
+ * while the fork's own package versions (0.x) follow a separate line and say
+ * nothing about the wire. Bump it only together with the protocol.
  */
-export const API_VERSION: string = apiVersionOf(version);
+export const API_VERSION: string = apiVersionOf('3.6.0');
 
 /**
  * The version long-term validation arrived in on the wire: the routes that

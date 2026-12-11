@@ -11,13 +11,8 @@ import { encodePng } from '../src/render/PortableImageEncoder';
 const here = dirname(fileURLToPath(import.meta.url));
 const annotationsPdfPath = resolve(
   here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
+  'fixtures',
+  'demo',
   'annotations.pdf',
 );
 

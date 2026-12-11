@@ -36,7 +36,7 @@ function largeForm(pages: number): Uint8Array {
   return pdfOf(objects);
 }
 
-describe.skipIf(!ENABLED).each(['wasm', 'native'] as const)('form read on %s', (prefer) => {
+describe.skipIf(!ENABLED).each(['wasm'] as const)('form read on %s', (prefer) => {
   test(`${PAGES} pages, one field and one comment each`, async () => {
     const engine = await createLocalEngine({ runtime: { prefer } });
     const doc = await engine.open({

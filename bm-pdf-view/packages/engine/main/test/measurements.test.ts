@@ -46,7 +46,7 @@ const line = (): LineDraft => ({
   leader: { length: 12, extension: 5 },
 });
 
-describe.each(['wasm', 'native'] as const)('measurement engine (%s)', (prefer) => {
+describe.each(['wasm'] as const)('measurement engine (%s)', (prefer) => {
   let engine: LocalEngine;
   beforeAll(async () => {
     engine = await createLocalEngine({ runtime: { prefer } });

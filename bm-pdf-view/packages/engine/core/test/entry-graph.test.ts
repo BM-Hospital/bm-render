@@ -4,8 +4,8 @@
  * every schema built with it are behind `validation`, which the engine's worker and the server
  * import, and `wire`, which HTTP clients and routes import.
  *
- * The graph is the one a bundler follows: each module's static imports once TypeScript has
- * dropped those only types use. An `import()` is not followed. The published `dist` is checked
+ * The graph is the one a bundler follows: each module's static imports once the TypeScript
+ * transform has dropped those only types use. An `import()` is not followed. The published `dist` is checked
  * the same way in `packages/engine/main/test/entry-graph.test.ts`, which runs after this
  * package is built.
  */
@@ -13,25 +13,25 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import ts from 'typescript';
+import { parseSync, transformSync } from 'rolldown/utils';
 import { describe, expect, it } from 'vitest';
 
 const src = resolve(dirname(fileURLToPath(import.meta.url)), '../src');
 
-/** The specifiers a module imports statically, as the JavaScript TypeScript emits for it. */
+/**
+ * The specifiers a module imports statically, as the JavaScript the TypeScript transform emits
+ * for it (oxc, through rolldown: imports only types use are dropped, as TypeScript drops them).
+ */
 function staticSpecifiers(file: string): string[] {
-  const emitted = ts.transpileModule(readFileSync(file, 'utf8'), {
-    fileName: file,
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  const source = ts.createSourceFile(file, emitted, ts.ScriptTarget.ES2022);
-  return source.statements.flatMap((statement) =>
-    (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
-    statement.moduleSpecifier &&
-    ts.isStringLiteral(statement.moduleSpecifier)
-      ? [statement.moduleSpecifier.text]
-      : [],
-  );
+  const { code, errors } = transformSync(file, readFileSync(file, 'utf8'), { target: 'es2022' });
+  if (errors.length > 0) throw new Error(`${relative(src, file)}: ${errors[0]!.message}`);
+  const { module } = parseSync(file.replace(/\.ts$/, '.js'), code);
+  return [
+    ...module.staticImports.map((entry) => entry.moduleRequest.value),
+    ...module.staticExports.flatMap((statement) =>
+      statement.entries.flatMap((entry) => (entry.moduleRequest ? [entry.moduleRequest.value] : [])),
+    ),
+  ];
 }
 
 function resolveModule(from: string, specifier: string): string {

@@ -1,19 +1,8 @@
 /**
- * Environment-neutral platform vocabulary. This module must stay importable
- * from every graph (browser, worker, node) — so it carries no Node imports.
- * The node-only target detection (detect-libc) lives in `platform.node.ts`;
- * the browser graph pins `wasm32` in `index.browser.ts`.
+ * Platform vocabulary. This build ships one runtime, PDFium as WebAssembly,
+ * so the only target is `wasm32`.
  */
-export type RuntimeTarget =
-  | 'wasm32'
-  | 'darwin-arm64'
-  | 'darwin-x64'
-  | 'linux-x64'
-  | 'linux-arm64'
-  | 'linuxmusl-x64'
-  | 'linuxmusl-arm64'
-  | 'win32-x64'
-  | 'win32-arm64';
+export type RuntimeTarget = 'wasm32';
 
 export function isNodeLike(): boolean {
   return (

@@ -11,13 +11,8 @@ import { createLocalEngine } from '../src/index';
 const here = dirname(fileURLToPath(import.meta.url));
 const samplePath = resolve(
   here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
+  'fixtures',
+  'demo',
   'sample.pdf',
 );
 

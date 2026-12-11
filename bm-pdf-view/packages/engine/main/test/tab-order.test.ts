@@ -15,7 +15,7 @@ import type { FormSnapshot, WidgetAnnotation } from '@bm-pdf-view/engine-core/ru
 import { createLocalEngine, tabOrderOf } from '../src/index';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const i140 = resolve(here, '../../../../examples/engine-runtime-demo/public/sample.pdf');
+const i140 = resolve(here, './fixtures/demo/sample.pdf');
 const fieldsWithoutTags = resolve(here, 'fixtures/embedpdf-forms.pdf');
 
 /** The last part of a box's field name: `Pt1Line1a_FamilyName[0]`. */
@@ -43,7 +43,7 @@ async function firstPageOf(file: string, prefer: 'wasm' | 'native') {
   return { doc, engine, page: pages[0]!, form, widgets };
 }
 
-describe.each(['wasm', 'native'] as const)('the Tab order of a tagged form (%s)', (prefer) => {
+describe.each(['wasm'] as const)('the Tab order of a tagged form (%s)', (prefer) => {
   test("reads where each field box sits in the tags, and Tab follows the tags' order", async () => {
     const { doc, engine, page, form, widgets } = await firstPageOf(i140, prefer);
     try {

@@ -25,8 +25,8 @@ import { EVERY_PERMISSION } from './fixtureScope';
  *      reject with `InvalidArg` / `NotFound`.
  *   5. Abort propagates as `AbortError`.
  *
- * Both local (worker host + WASM) and cloud (HTTP + @cloudpdf/server)
- * implementations must pass identically.
+ * Every implementation (local worker host + WASM, or a remote HTTP
+ * engine) must pass identically.
  */
 export function runPageRotateConformance(
   runner: ConformanceTestRunner,

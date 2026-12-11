@@ -4,20 +4,16 @@
   "private": false,
   "description": "The EmbedPDF engine: opens, renders, searches, edits and saves PDF files in the browser and in Node, with one typed API.",
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.cts",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "es2020": "./dist/portable.js",
       "development": "./src/index.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "default": "./dist/index.js"
     },
     "./portable": {
       "development": "./src/portable.ts",
-      "import": "./dist/portable.js",
-      "require": "./dist/portable.cjs"
+      "default": "./dist/portable.js"
     },
     "./package.json": "./package.json",
     "./worker-entry": "./src/worker/worker-entry.ts",
@@ -86,9 +82,9 @@
   "devDependencies": {
     "@bm-pdf-view/tooling-build": "workspace:*",
     "@swc/core": "1.16.2",
-    "esbuild": "^0.28.1",
     "harfbuzzjs": "1.6.2",
     "rimraf": "^5.0.0",
+    "rolldown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
@@ -97,13 +93,9 @@
     "exports": {
       ".": {
         "es2020": "./dist/portable.js",
-        "import": "./dist/index.js",
-        "require": "./dist/index.cjs"
+        "default": "./dist/index.js"
       },
-      "./portable": {
-        "import": "./dist/portable.js",
-        "require": "./dist/portable.cjs"
-      },
+      "./portable": "./dist/portable.js",
       "./package.json": "./package.json",
       "./worker-entry": "./src/worker/worker-entry.ts",
       "./worker-source": {

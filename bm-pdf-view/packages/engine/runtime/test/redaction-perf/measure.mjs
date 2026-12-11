@@ -28,7 +28,7 @@ const fixture = (name) => new URL(`./fixtures/${name}`, import.meta.url);
  * at the end is the run's peak).
  */
 export async function measureRedaction({ runtime: runtimeKind, kind, mode, pages, marks }) {
-  const { createPdfRuntime } = await import(new URL('../../dist/index.node.js', import.meta.url));
+  const { createPdfRuntime } = await import(new URL('../../dist/index.js', import.meta.url));
   let emscripten = null;
   const runtime = await createPdfRuntime({
     prefer: runtimeKind,

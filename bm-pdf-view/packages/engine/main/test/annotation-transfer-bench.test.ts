@@ -27,7 +27,7 @@ import {
 const ENABLED = !!process.env.EPDF_TRANSFER_BENCH;
 const LIMITS = !!process.env.EPDF_TRANSFER_BENCH_LIMITS;
 
-describe.skipIf(!ENABLED).each(['wasm', 'native'] as const)(
+describe.skipIf(!ENABLED).each(['wasm'] as const)(
   'E8 annotation transfer (%s)',
   (prefer) => {
     let opened = 0;

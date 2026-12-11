@@ -65,49 +65,6 @@ const drawing = (() => {
   return new TextEncoder().encode(text);
 })();
 
-describe('drawing bytes across runtimes', () => {
-  /** The drawings of a vector stamp made here and of the two Acrobat stamps. */
-  const drawingsOn = async (prefer: 'wasm' | 'native') => {
-    const engine = await createLocalEngine({ runtime: { prefer } });
-    try {
-      const doc = await engine.open(
-        {
-          kind: 'bytes',
-          id: `runtimes-${prefer}-${++opened}`,
-          bytes: new Uint8Array(await readFile(fixtures['acrobat-stamps'])),
-        },
-        { scope: ['*'] },
-      );
-      const { pages } = await doc.pages.list();
-      const page = doc.page(toPageRef(pages[0]!.ref.objectNumber));
-      const acrobat = (await page.annotations.list()).annotations.filter(
-        (annotation) => annotation.subtype === 'stamp',
-      );
-      const { annotation: created } = await page.annotations.create(
-        { subtype: 'stamp', box: { x: 20, y: 20, width: 100, height: 50 }, opacity: 0.5 },
-        { resources: { appearance: drawing } },
-      );
-      const drawings = [];
-      for (const stamp of [created, ...acrobat]) {
-        drawings.push(await page.annotations.downloadResource(stamp.ref, 'appearance'));
-      }
-      await doc.close();
-      return drawings;
-    } finally {
-      await engine.destroy();
-    }
-  };
-
-  test('wasm and native export the same drawings as the same bytes', async () => {
-    const wasm = await drawingsOn('wasm');
-    const native = await drawingsOn('native');
-    expect(wasm.length).toBe(3);
-    wasm.forEach((bytes, i) => {
-      expect(Buffer.from(bytes).equals(Buffer.from(native[i]!))).toBe(true);
-    });
-  });
-});
-
 /** 128 × 128 of noise: a PNG a file can't hide. */
 const noisePng = () => {
   let seed = 11;

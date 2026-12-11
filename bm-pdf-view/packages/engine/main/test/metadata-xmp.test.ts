@@ -256,7 +256,7 @@ describe('XMP edits for a metadata update', () => {
 
 const TOOL = 'Adobe Acrobat 26.2.21931';
 
-describe.each(['wasm', 'native'] as const)('XMP kept in step, %s runtime', (prefer) => {
+describe.each(['wasm'] as const)('XMP kept in step, %s runtime', (prefer) => {
   let engine: Engine;
   let runtime: PdfRuntimeModule;
   let opened = 0;

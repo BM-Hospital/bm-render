@@ -10,7 +10,7 @@ import { renderVariant, inspectPage } from './render.mjs';
 import { HEAVY_PAGE_OBJECTS, profileByName } from './variants.mjs';
 
 const { runtimeKind, wasmBinary, imageBudgetMb, sliceMs, highHeap } = JSON.parse(process.argv[2]);
-const { createPdfRuntime } = await import(new URL('../../dist/index.node.js', import.meta.url));
+const { createPdfRuntime } = await import(new URL('../../dist/index.js', import.meta.url));
 const runtime = await createPdfRuntime({
   prefer: runtimeKind,
   ...(wasmBinary ? { wasmBinary: readFileSync(wasmBinary) } : {}),

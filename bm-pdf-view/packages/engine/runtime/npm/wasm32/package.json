@@ -1,16 +1,15 @@
 {
-  "version": "0.1.0",
-  "description": "The EmbedPDF engine's PDF runtime as WebAssembly, for browsers, and for Node where no native build fits.",
-  "license": "Apache-2.0",
-  "publishConfig": {
-    "access": "public"
-  },
   "name": "@bm-pdf-view/engine-runtime-wasm32",
+  "version": "0.1.0",
+  "description": "The EmbedPDF engine's PDF runtime as WebAssembly (prebuilt PDFium + Emscripten glue), for browsers and Node.",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "./lib/embedpdf.node.cjs",
   "module": "./lib/embedpdf.browser.js",
+  "types": "./embedpdf.d.ts",
   "exports": {
     ".": {
+      "types": "./embedpdf.d.ts",
       "node": {
         "import": "./lib/embedpdf.node.js",
         "require": "./lib/embedpdf.node.cjs"
@@ -25,10 +24,15 @@
     "./wasm-inline": {
       "types": "./wasm-inline.d.ts",
       "default": "./lib/wasm-inline.js"
-    }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node ../../build/generate-wasm-inline.mjs"
   },
   "files": [
     "lib",
+    "embedpdf.d.ts",
     "wasm-url.js",
     "wasm-url.d.ts",
     "wasm-inline.d.ts",
@@ -40,5 +44,8 @@
     "type": "git",
     "url": "git+https://github.com/BM-Hospital/bm-render.git",
     "directory": "bm-pdf-view/packages/engine/runtime/npm/wasm32"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

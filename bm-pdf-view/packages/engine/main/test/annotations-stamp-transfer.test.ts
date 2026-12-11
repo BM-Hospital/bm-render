@@ -18,13 +18,8 @@ import { InlineTransport } from '../src/transport/InlineTransport';
 const here = dirname(fileURLToPath(import.meta.url));
 const fixturePath = resolve(
   here,
-  '..',
-  '..',
-  '..',
-  '..',
-  'examples',
-  'engine-runtime-demo',
-  'public',
+  'fixtures',
+  'demo',
   'annotations.pdf',
 );
 const PAGE_OBJECT_NUMBER = 3;

@@ -40,7 +40,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minify, transform } from '@swc/core';
-import esbuild from 'esbuild';
+import { build } from 'rolldown';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 const workersDir = path.join(packageRoot, 'workers');
@@ -57,31 +57,46 @@ for (const legacy of ['pdfium-worker.js', 'pdfium-worker.source.js', 'pdfium-wor
   fs.rmSync(path.join(workersDir, legacy), { force: true });
 }
 
-// ── self-contained bundles: esbuild bundles, swc minifies ───────────────────
+// ── bundling: rolldown ───────────────────────────────────────────────────────
+// One output file per entry: dynamic imports are inlined (`codeSplitting: false`).
+async function bundle(entry, { format, platform, target, define, external }) {
+  const { output } = await build({
+    input: path.join(packageRoot, 'src', entry),
+    platform,
+    external,
+    write: false,
+    logLevel: 'warn',
+    transform: { target, ...(define ? { define } : {}) },
+    output: { format, codeSplitting: false, comments: { legal: false } },
+  });
+  const chunks = output.filter((item) => item.type === 'chunk');
+  if (chunks.length !== 1) {
+    throw new Error(`[build-workers] ${entry} bundled into ${chunks.length} chunks, expected 1`);
+  }
+  return chunks[0].code;
+}
+
+// ── self-contained bundles: rolldown bundles, swc minifies ──────────────────
 // One file with every module in it, for a browser. swc's minifier leaves less
-// than esbuild's own: about 12 kB of the worker's gzipped size.
+// than a bundler's own: about 12 kB of the worker's gzipped size.
 async function selfContained(entry, format) {
-  const bundle = await esbuild.build({
-    entryPoints: [path.join(packageRoot, 'src', entry)],
-    bundle: true,
+  const code0 = await bundle(entry, {
     format,
     platform: 'browser',
     target: 'es2020',
-    legalComments: 'none',
     // The glue's `new URL('embedpdf.wasm', import.meta.url)` fallback stays, as
     // `self.location.href`: a copied worker with no wasm source configured finds
     // the wasm as its sibling. The bundled-file and blob deliveries always send
     // an explicit wasmUrl instead (see src/wasm-source.ts).
     define: { 'import.meta.url': 'self.location.href' },
-    write: false,
   });
-  const { code } = await minify(bundle.outputFiles[0].text, {
+  const { code } = await minify(code0, {
     // How the file runs: a script keeps its "use strict", which a module doesn't need.
     module: format === 'esm',
     ecma: 2020,
     compress: { ecma: 2020, passes: 2 },
     mangle: true,
-    // ASCII, as esbuild writes it: an app may inline the code in a page of any encoding.
+    // ASCII only: an app may inline the code in a page of any encoding.
     format: { ecma: 2020, comments: false, asciiOnly: true, inlineScript: true },
   });
   return code;
@@ -123,27 +138,27 @@ fs.writeFileSync(
   path.join(workersDir, 'inline-transport.js'),
   `${loadNodeBuild}\n${await selfContained('transport/inline-browser.ts', 'esm')}`,
 );
-await esbuild.build({
-  entryPoints: [path.join(packageRoot, 'src', 'transport', 'InlineTransport.ts')],
-  outfile: path.join(workersDir, 'inline-transport.node.js'),
-  bundle: true,
-  packages: 'external',
-  format: 'esm',
-  platform: 'node',
-  target: 'es2022',
-});
+// Bare specifiers (packages, `node:` builtins) stay imports; only this
+// package's own files are bundled.
+const isBareSpecifier = (id) => !id.startsWith('.') && !id.startsWith('\0') && !path.isAbsolute(id);
+fs.writeFileSync(
+  path.join(workersDir, 'inline-transport.node.js'),
+  await bundle('transport/InlineTransport.ts', {
+    format: 'esm',
+    platform: 'node',
+    target: 'es2022',
+    external: isBareSpecifier,
+  }),
+);
 
 // ── encoder worker: the shared source string, verbatim ──────────────────────
-const encoderBundle = await esbuild.build({
-  entryPoints: [path.join(packageRoot, 'src', 'render', 'encoder-worker-source.ts')],
-  bundle: true,
+const encoderBundle = await bundle('render/encoder-worker-source.ts', {
   format: 'esm',
   platform: 'neutral',
   target: 'es2020',
-  write: false,
 });
 const encoderModule = await import(
-  `data:text/javascript;base64,${Buffer.from(encoderBundle.outputFiles[0].text).toString('base64')}`
+  `data:text/javascript;base64,${Buffer.from(encoderBundle).toString('base64')}`
 );
 fs.writeFileSync(
   path.join(workersDir, 'encoder-worker.js'),

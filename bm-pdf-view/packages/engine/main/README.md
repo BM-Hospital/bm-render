@@ -75,9 +75,7 @@ page, and you pass the same `ref` to anything that works on pages.
 - **[Group edits into changes](https://www.embedpdf.com/docs/engine/documents/changes)** that apply all or none, and undo
   or redo any of them.
 
-Every call is async, can be cancelled, and fails with a typed error you can branch on. The same
-code runs on the local engine and on the CloudPDF engine: only how you create the engine and
-open a file differs.
+Every call is async, can be cancelled, and fails with a typed error you can branch on.
 
 ## Documentation
 

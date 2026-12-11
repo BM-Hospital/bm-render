@@ -33,8 +33,8 @@ const QUAD: HighlightDraft['quadPoints'] = [
  *      reaches subscribers before the mutation's promise settles, so a
  *      caller that awaits the mutation already sees state derived from it.
  *
- * Both local (worker host + WASM) and cloud (HTTP + @cloudpdf/server)
- * implementations must pass identically.
+ * Every implementation (local worker host + WASM, or a remote HTTP
+ * engine) must pass identically.
  */
 export function runDocumentEventsConformance(
   runner: ConformanceTestRunner,

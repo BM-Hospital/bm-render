@@ -4,7 +4,7 @@
   "private": false,
   "description": "The contract every EmbedPDF engine follows: its types, its errors and the shape of every call.",
   "type": "module",
-  "types": "./dist/index.d.cts",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "development": "./src/index.ts",
@@ -66,10 +66,11 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
+    "@bm-pdf-view/tooling-build": "workspace:*",
     "rimraf": "^5.0.0",
+    "rolldown": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "@bm-pdf-view/tooling-build": "workspace:*"
+    "vitest": "catalog:"
   },
   "publishConfig": {
     "access": "public",

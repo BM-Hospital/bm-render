@@ -40,7 +40,7 @@ function noisyPng(width: number, height: number, seed: number): Uint8Array {
   return png(width, height, () => [next(), next(), next()]);
 }
 
-describe.skipIf(!ENABLED).each(['wasm', 'native'] as const)('save point cost (%s)', (prefer) => {
+describe.skipIf(!ENABLED).each(['wasm'] as const)('save point cost (%s)', (prefer) => {
   test('as the layer grows', { timeout: 600_000 }, async () => {
     const engine = createLocalEngine({ runtime: { prefer } });
     const base = pages(20);

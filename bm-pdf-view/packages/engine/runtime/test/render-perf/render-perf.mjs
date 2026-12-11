@@ -25,7 +25,7 @@ if (args._.length === 0 || (mode !== 'fresh' && mode !== 'kept')) {
 }
 
 let emscriptenModule = null;
-const { createPdfRuntime } = await import(new URL('../../dist/index.node.js', import.meta.url));
+const { createPdfRuntime } = await import(new URL('../../dist/index.js', import.meta.url));
 const runtime = await createPdfRuntime({
   prefer: runtimeKind,
   ...(args['wasm-binary'] ? { wasmBinary: readFileSync(args['wasm-binary']) } : {}),

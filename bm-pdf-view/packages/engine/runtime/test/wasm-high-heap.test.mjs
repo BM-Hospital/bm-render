@@ -63,7 +63,7 @@ async function readDocuments(runtime, { highHeap }) {
 }
 
 test('wasm runtime reads, renders and writes above 2 GiB as it does below', async (t) => {
-  const runtime = await import('../dist/index.node.js').catch(() => null);
+  const runtime = await import('../dist/index.js').catch(() => null);
   if (!runtime || FIXTURES.some((file) => !existsSync(file))) {
     t.skip('the runtime dist or the PDFium fixtures are not built');
     return;

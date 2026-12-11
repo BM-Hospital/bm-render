@@ -1123,10 +1123,9 @@ export {
 } from './auth/scope';
 export { caps, collab, materializePdfPermissions, pdfPermissions } from './auth/scope';
 
-// Note: CDN-shaped surface (DOC_RESOURCES, cdnCoverageForScope, applyCdnAccess,
-// CdnCoverageEntry, etc.) is deliberately not re-exported here. It lives under
-// `@bm-pdf-view/engine-core/wire` only, because it is HTTP-wire territory: server
-// route guards and the cloud SDK consume it, and engine-local must not pull it
+// Note: the HTTP-wire resource catalogue (DOC_RESOURCES, checkResourceAccess,
+// etc.) is deliberately not re-exported here. It lives under
+// `@bm-pdf-view/engine-core/wire` only, so the local engine never pulls it
 // into its bundle.
 
 export * from './dto/Measure';

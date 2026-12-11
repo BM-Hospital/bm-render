@@ -171,7 +171,7 @@ describe("localEngine()'s worker", () => {
     const reported = vi.spyOn(console, 'error').mockImplementation(() => {});
     const engine = localEngine();
     const failure =
-      /did not start from https:\/\/app\.test\/assets\/embedpdf-worker-abc\.js.*@embedpdf\/engine\/portable/;
+      /did not start from https:\/\/app\.test\/assets\/embedpdf-worker-abc\.js.*@bm-pdf-view\/engine\/portable/;
     await expect(engine.fonts.clearFallbacks()).rejects.toThrow(failure);
 
     expect(reported).toHaveBeenCalledTimes(1);

@@ -3,9 +3,7 @@
 Most files in this directory are authored in-repo for specific suites. Thirteen
 are copies from the engine-runtime fork's test corpus, vendored so the
 conformance suites (`forms`, `actions`, `page-flatten`, `redaction-apply`,
-`text-divergence` —
-both the local-engine versions here and the cloud-parity versions in
-`cloudpdf/engine/test/`) run without the `packages/engine/runtime/runtime-src`
+`text-divergence`) run without the `packages/engine/runtime/runtime-src`
 submodule (a ~6.4 GB checkout that CI and most contributors never
 initialise). This directory is the single canonical copy — don't duplicate
 it per package:
@@ -173,3 +171,10 @@ pikepdf: a smooth three-channel sine pattern, `irreversible=True`,
 `num_resolutions=6`, `quality_layers=[60]`, the page content
 `q 300 0 0 300 0 0 cm /Im0 Do Q`, and annotations at `[20 20 140 140]` and
 `[160 160 280 280]` with 120 × 120 appearance forms.
+
+## demo/
+
+`sample.pdf`, `annotations.pdf`, `ebook-annotated.pdf` (upstream
+`examples/engine-runtime-demo/public/`) and `form.pdf` (upstream
+`examples/snippet-react/public/`): copied from upstream EmbedPDF when those
+examples were dropped from the fork, so the suites that open them keep running.

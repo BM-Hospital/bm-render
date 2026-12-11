@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { version } from '../../package.json';
 import { API_VERSION, apiVersionOf, parseApiVersion } from '../../src/wire';
 
 describe('API version', () => {
-  test('is the major and minor of the package version', () => {
-    const [major, minor] = version.split('.');
-    expect(API_VERSION).toBe(`${major}.${minor}`);
+  test('is the upstream protocol version the fork was taken from', () => {
+    expect(API_VERSION).toBe('3.6');
     expect(apiVersionOf('3.0.0-next.22')).toBe('3.0');
     expect(apiVersionOf('3.12.4')).toBe('3.12');
     expect(() => apiVersionOf('next')).toThrow();

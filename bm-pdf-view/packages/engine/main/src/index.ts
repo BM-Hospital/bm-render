@@ -54,8 +54,7 @@ import { findEngineWorkerFile, prebundledDevWasm } from './worker-files';
 
 // The developer-facing surface both engine packages share (errors, refs,
 // helpers, the document types), from one list in engine-core, so code names
-// everything from `@bm-pdf-view/engine` exactly as it would from
-// `@cloudpdf/engine`.
+// everything from `@bm-pdf-view/engine`.
 export * from '@bm-pdf-view/engine-core/public';
 export { LocalEngine } from './LocalEngine';
 export type { LocalEngineOptions } from './LocalEngine';

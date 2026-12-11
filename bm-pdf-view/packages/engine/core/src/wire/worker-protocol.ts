@@ -103,9 +103,8 @@ import type { AnnotationExportSelection } from '../transfer/exportSelection';
  * (browser Web Worker, Node worker_thread, inline). Cloud HTTP traffic
  * uses a different envelope; this is purely the worker boundary.
  *
- * Identical between @bm-pdf-view/engine and @cloudpdf/server because
- * the WorkerHost dispatch logic is the same on both sides — only the
- * underlying PdfRuntimeModule (WASM vs native) differs.
+ * Kept runtime-agnostic: the WorkerHost dispatch logic does not depend on
+ * the underlying PdfRuntimeModule.
  */
 export type WorkerJobId = number;
 

@@ -12,7 +12,7 @@ import { createLocalEngine } from '../src/index';
 import { annotationShell } from './helpers/annotation-shell';
 
 const FIXTURE = new URL(
-  '../../../../examples/engine-runtime-demo/public/annotations.pdf',
+  './fixtures/demo/annotations.pdf',
   import.meta.url,
 );
 

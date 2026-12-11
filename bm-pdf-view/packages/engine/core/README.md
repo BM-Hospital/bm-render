@@ -4,7 +4,7 @@
 
 The contract every EmbedPDF engine follows: its types, its errors and the shape of every call.
 
-Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/angular`, `@bm-pdf-view/core-signature`, `@bm-pdf-view/engine`, `@bm-pdf-view/react`, `@bm-pdf-view/svelte`, `@bm-pdf-view/viewer`, `@bm-pdf-view/vue`, `@cloudpdf/engine`, `@cloudpdf/plugin-protected-display`, `@cloudpdf/server`, `@cloudpdf/server-modules`.
+Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/core-signature`, `@bm-pdf-view/engine`, `@bm-pdf-view/react`, `@bm-pdf-view/viewer`.
 
 ## Documentation
 

@@ -2,9 +2,9 @@
 
 # @bm-pdf-view/engine-services
 
-The PDF logic of the EmbedPDF engine, the same code in the browser's worker and on a CloudPDF server.
+The PDF logic of the EmbedPDF engine, the same code in the browser's worker and in Node.
 
-Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/engine`, `@cloudpdf/engine`, `@cloudpdf/server`.
+Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/engine`.
 
 ## Documentation
 

@@ -80,7 +80,7 @@ const withFields = (bundle: FormBundle, change: Partial<FormField>): FormBundle 
 });
 const rect = (x: number) => ({ x, y: 40, width: 40, height: 30 });
 
-describe.each(['wasm', 'native'] as const)(
+describe.each(['wasm'] as const)(
   'every write is one transaction (%s runtime)',
   (prefer) => {
     async function open() {

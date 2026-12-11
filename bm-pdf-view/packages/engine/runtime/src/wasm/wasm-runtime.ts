@@ -185,13 +185,13 @@ function createWasmFileAccess(
       }
     },
     fromNodeFile() {
-      throw new Error('fromNodeFile() is only available on the native Node runtime');
+      throw new Error('fromNodeFile() is not available on the WebAssembly runtime (native runtimes are not shipped)');
     },
     readRange() {
-      throw new Error('readRange() is only available on the native Node runtime');
+      throw new Error('readRange() is not available on the WebAssembly runtime (native runtimes are not shipped)');
     },
     sizeOf() {
-      throw new Error('sizeOf() is only available on the native Node runtime');
+      throw new Error('sizeOf() is not available on the WebAssembly runtime (native runtimes are not shipped)');
     },
   };
 }
@@ -199,16 +199,16 @@ function createWasmFileAccess(
 function createWasmFileWrite(): PdfRuntimeFileWrite {
   return {
     toNodeFile() {
-      throw new Error('toNodeFile() is only available on the native Node runtime');
+      throw new Error('toNodeFile() is not available on the WebAssembly runtime (native runtimes are not shipped)');
     },
     writeRange() {
-      throw new Error('writeRange() is only available on the native Node runtime');
+      throw new Error('writeRange() is not available on the WebAssembly runtime (native runtimes are not shipped)');
     },
     appendBytes() {
-      throw new Error('appendBytes() is only available on the native Node runtime');
+      throw new Error('appendBytes() is not available on the WebAssembly runtime (native runtimes are not shipped)');
     },
     removeFile() {
-      throw new Error('removeFile() is only available on the native Node runtime');
+      throw new Error('removeFile() is not available on the WebAssembly runtime (native runtimes are not shipped)');
     },
   };
 }

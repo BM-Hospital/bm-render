@@ -11,7 +11,7 @@ const fixture = (name) => resolve('runtime-src/testing/resources', name);
 const FIXTURES = ['hello_world.pdf', 'encrypted.pdf'];
 
 test('wasm runtime fails a save without Web Crypto and keeps working', async (t) => {
-  const runtime = await import('../dist/index.node.js').catch(() => null);
+  const runtime = await import('../dist/index.js').catch(() => null);
   if (!runtime || FIXTURES.some((name) => !existsSync(fixture(name)))) {
     t.skip('the runtime dist or the PDFium fixtures are not built');
     return;

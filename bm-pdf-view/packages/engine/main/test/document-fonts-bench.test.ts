@@ -44,7 +44,7 @@ function largeDocument(pages: number): Uint8Array {
 const median = (times: readonly number[]) =>
   [...times].sort((left, right) => left - right)[Math.floor(times.length / 2)]!;
 
-describe.skipIf(!ENABLED).each(['wasm', 'native'] as const)('document fonts on %s', (prefer) => {
+describe.skipIf(!ENABLED).each(['wasm'] as const)('document fonts on %s', (prefer) => {
   test(`${PAGES} pages: the first list, then ${EDITS} edits in a row`, async () => {
     const engine = await createLocalEngine({ runtime: { prefer } });
     const doc = await engine.open({

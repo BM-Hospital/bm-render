@@ -1,14 +1,18 @@
-<!-- Generated from docs/content/viewer/self-hosting.mdx and packages/engine/runtime/npm/wasm32/NOTICE.md by docs/content/scripts/readmes.mjs. Edit there, then run `pnpm readme:sync`. -->
-
 # @bm-pdf-view/engine-runtime-wasm32
 
-The EmbedPDF engine's PDF runtime as WebAssembly, for browsers, and for Node where no native build fits.
+The engine's PDF runtime as WebAssembly, for browsers and Node.
 
-Part of [EmbedPDF](https://www.embedpdf.com). It comes with `@bm-pdf-view/engine`, `@cloudpdf/engine`, `@cloudpdf/server`.
+The files in `lib/` are prebuilt: taken unchanged from the upstream
+`@embedpdf/engine-runtime-wasm32@3.6.0` package (EmbedPDF, Apache-2.0).
+`lib/wasm-inline.js` is generated from `lib/embedpdf.wasm` at build time by
+`../../build/generate-wasm-inline.mjs`.
 
-## Documentation
+## Entries
 
-- [Self-hosting & air-gapped deployments](https://www.embedpdf.com/docs/viewer/self-hosting): Every URL EmbedPDF can request, the setting that controls each, and how to run it with no request leaving your origin.
+- `.` — the Emscripten module factory (Node or browser glue by export condition).
+- `./embedpdf.wasm` — the binary.
+- `./wasm-url` — the binary's URL, resolved by the consumer's bundler.
+- `./wasm-inline` — the binary gzipped and base64-encoded.
 
 ## License
 

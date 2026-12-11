@@ -281,7 +281,7 @@ function movedBy(annotation: Annotation, dx: number, dy: number): AnnotationPatc
   return patch as unknown as AnnotationPatch;
 }
 
-describe.each(['wasm', 'native'] as const)('annotation rect (%s)', (prefer) => {
+describe.each(['wasm'] as const)('annotation rect (%s)', (prefer) => {
   let engine: LocalEngine;
   let doc: LocalDocumentHandle;
   let page: LocalPageHandle;
@@ -391,7 +391,7 @@ function bareKindsPage(): Uint8Array {
   });
 }
 
-describe.each(['wasm', 'native'] as const)('annotation rect: from another app (%s)', (prefer) => {
+describe.each(['wasm'] as const)('annotation rect: from another app (%s)', (prefer) => {
   let engine: LocalEngine;
   let doc: LocalDocumentHandle;
   let page: LocalPageHandle;

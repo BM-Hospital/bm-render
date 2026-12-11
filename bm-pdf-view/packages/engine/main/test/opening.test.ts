@@ -38,7 +38,6 @@ async function rejection(call: Promise<unknown>): Promise<unknown> {
 const inputs: Array<[string, () => Promise<OpenInput>, 'wasm' | 'native']> = [
   ['bytes', async () => ({ kind: 'bytes', bytes: await encrypted() }), 'wasm'],
   ['layerBytes', async () => ({ kind: 'layerBytes', baseBytes: await encrypted() }), 'wasm'],
-  ['layerFile', async () => ({ kind: 'layerFile', basePath: fixture('encrypted.pdf') }), 'native'],
 ];
 
 describe.each(inputs)('a locked file opened as %s', (_kind, input, prefer) => {

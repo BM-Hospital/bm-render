@@ -17,7 +17,7 @@ import { measurementOf } from '../../../core/annotation/src/measurement';
 import { annotationKey } from '@bm-pdf-view/engine-core/runtime';
 import { annotationShell } from './helpers/annotation-shell';
 
-describe.each(['wasm', 'native'] as const)('shape authoring integration (%s)', (prefer) => {
+describe.each(['wasm'] as const)('shape authoring integration (%s)', (prefer) => {
   test.each(['area', 'perimeter'])(
     '%s: draw, move label, edit, rotate, reset, save and replay',
     async (tool) => {

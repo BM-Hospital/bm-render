@@ -31,7 +31,7 @@ const fixtures = {
   'acrobat-roundtrip-60': resolve(here, 'fixtures', 'stamp-roundtrip-acrobat-60.pdf'),
   'acrobat-roundtrip-100': resolve(here, 'fixtures', 'stamp-roundtrip-acrobat-100.pdf'),
   /** Annotations without a number or a name. */
-  weak: resolve(here, '../../../../examples/engine-runtime-demo/public/annotations.pdf'),
+  weak: resolve(here, './fixtures/demo/annotations.pdf'),
 };
 
 const runner: ConformanceTestRunner = {
@@ -222,7 +222,7 @@ function expectSameSaveBut(save: string, baseline: string, what?: string): void 
   );
 }
 
-describe.each(['wasm', 'native'] as const)(
+describe.each(['wasm'] as const)(
   'a failed import leaves the document as it was (%s runtime)',
   (prefer) => {
     test('at any pass, with every kind a create makes', async () => {
@@ -342,7 +342,7 @@ describe('an import into an open document', () => {
   });
 });
 
-describe.each(['wasm', 'native'] as const)('one create (%s runtime)', (prefer) => {
+describe.each(['wasm'] as const)('one create (%s runtime)', (prefer) => {
   /** A worker on hello_world.pdf with a note on its first page. */
   async function withNote() {
     const fault = withFault(await createPdfRuntime({ prefer }));

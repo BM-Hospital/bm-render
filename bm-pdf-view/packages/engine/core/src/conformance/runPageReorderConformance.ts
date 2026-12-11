@@ -50,8 +50,8 @@ export interface PageReorderConformanceOptions extends Omit<ConformanceOptions, 
  *      `NotFound`.
  *   5. Abort propagates as `AbortError`.
  *
- * Both local (worker host + WASM) and cloud (HTTP + @cloudpdf/server)
- * implementations must pass identically.
+ * Every implementation (local worker host + WASM, or a remote HTTP
+ * engine) must pass identically.
  */
 export function runPageReorderConformance(
   runner: ConformanceTestRunner,

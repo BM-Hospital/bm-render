@@ -12,7 +12,7 @@ vi.mock('@bm-pdf-view/engine-runtime-wasm32/wasm-url', () => {
 
 describe('resolveDefaultWasmSource without a usable wasm-url module', () => {
   test('fails with guidance instead of reaching for a CDN', async () => {
-    await expect(resolveDefaultWasmSource({})).rejects.toThrow(/@embedpdf\/engine\/portable/);
+    await expect(resolveDefaultWasmSource({})).rejects.toThrow(/@bm-pdf-view\/engine\/portable/);
     await expect(resolveDefaultWasmSource({})).rejects.toThrow(/assetsUrl/);
   });
 
