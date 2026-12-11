@@ -74,7 +74,13 @@ import {
 } from '@bm-pdf-view/web';
 import type { Orientation, RovingFocus } from '@bm-pdf-view/web';
 import { INERT } from './inert';
-import { useCapability, useDocumentId, useKernel, useKernelValue } from './runtime';
+import {
+  useCapability,
+  useDocumentId,
+  useKernel,
+  useKernelSubscribe,
+  useKernelValue,
+} from './runtime';
 
 // ── public render-prop contracts ─────────────────────────────────────────────
 
@@ -606,8 +612,10 @@ export function Toolbar({
   // so labels/active/visible (and thus the hidden layer's measurements) stay
   // live. The toolbar is small — a per-action render is the simple, correct
   // baseline.
+  // Coalesced per task (see useKernelSubscribe): one re-render for a burst of changes.
+  const subscribe = useKernelSubscribe();
   const [, force] = useReducer((x: number) => x + 1, 0);
-  useEffect(() => kernel.subscribe(force), [kernel]);
+  useEffect(() => subscribe(force), [subscribe]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerLength, setContainerLength] = useState(0);

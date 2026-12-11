@@ -67,6 +67,18 @@ export interface PageMirrorSpec<V> {
   predict?(value: V, op: PredictedOp, page: PageRef): V;
   /** Runs after every load of a page (even one that changed nothing) and every applied change. */
   readonly onChanged?: (change: PageMirrorChange<V>) => void;
+  /**
+   * Bound the loaded pages: past `max` ready pages, a landing read unloads the
+   * least recently used others (back to `idle`; `ensureLoaded` reads them
+   * again). A page `pinned` answers true for, one still loading, and one that
+   * still shows a pending change stay loaded, and so does the page just read.
+   * Without it every page ever loaded stays loaded, which on a long document
+   * grows without bound.
+   */
+  readonly retain?: {
+    readonly max: number;
+    readonly pinned?: (page: PageRef) => boolean;
+  };
 }
 
 export interface PageMirror<V> {
@@ -101,6 +113,13 @@ export function createPageMirror<V>(
    * every other page's entry.
    */
   const entries = new Map<string, PageEntry<V>>();
+  /** `spec.retain`'s recency order: least recently used first. */
+  const recency = new Set<string>();
+  const touch = (key: string): void => {
+    if (!spec.retain) return;
+    recency.delete(key);
+    recency.add(key);
+  };
   const cell = env.cell(`page-mirror/${spec.name}`, 0);
   const epochs = new Map<string, number>();
   const inFlight = new Map<string, Promise<void>>();
@@ -140,6 +159,7 @@ export function createPageMirror<V>(
   const view = (page: PageRef): V | undefined => {
     const key = encodePageKey(page);
     const value = entryOf(key)?.value;
+    if (value !== undefined) touch(key);
     if (value === undefined || !spec.predict) return value;
     const version = env.changes.version();
     const memo = views.get(key);
@@ -163,8 +183,37 @@ export function createPageMirror<V>(
   const setEntry = (key: string, entry: PageEntry<V> | null): boolean => {
     if (!cell.live) return false;
     if (entry) entries.set(key, entry);
-    else entries.delete(key);
+    else {
+      entries.delete(key);
+      recency.delete(key);
+    }
     return cell.write(cell.read() + 1);
+  };
+
+  /** Unload the least recently used pages past `spec.retain.max`, sparing `keep`. */
+  const trim = (keep: string): void => {
+    const retain = spec.retain;
+    if (!retain) return;
+    let ready = 0;
+    for (const entry of entries.values()) if (entry.status === 'ready') ready += 1;
+    if (ready <= retain.max) return;
+    let unloaded = false;
+    for (const key of [...recency]) {
+      if (ready <= retain.max) break;
+      const entry = entries.get(key);
+      if (!entry) {
+        recency.delete(key);
+        continue;
+      }
+      if (key === keep || entry.status !== 'ready' || inFlight.has(key) || kept.has(key)) continue;
+      if (retain.pinned?.(entry.page)) continue;
+      entries.delete(key);
+      views.delete(key);
+      recency.delete(key);
+      ready -= 1;
+      unloaded = true;
+    }
+    if (unloaded) cell.write(cell.read() + 1);
   };
 
   const announce = (change: PageMirrorChange<V>): void => {
@@ -217,6 +266,8 @@ export function createPageMirror<V>(
           }
           const previous = entryOf(key)?.value;
           setEntry(key, { page, status: 'ready', value });
+          touch(key);
+          trim(key);
           announce({ page, cause: 'load', event: null, previous, next: value });
           if (kept.has(key)) releasePage(key, epoch);
         },
@@ -299,14 +350,22 @@ export function createPageMirror<V>(
   }
 
   return {
-    get: (page) => entryOf(encodePageKey(page))?.value,
+    get: (page) => {
+      const key = encodePageKey(page);
+      const value = entryOf(key)?.value;
+      if (value !== undefined) touch(key);
+      return value;
+    },
     view,
     getStatus: (page) => entryOf(encodePageKey(page))?.status ?? IDLE,
     ensureLoaded(page) {
       const key = encodePageKey(page);
       const running = inFlight.get(key);
       if (running) return running;
-      if (entryOf(key)?.status === 'ready') return Promise.resolve();
+      if (entryOf(key)?.status === 'ready') {
+        touch(key);
+        return Promise.resolve();
+      }
       return load(page);
     },
     refresh(page) {

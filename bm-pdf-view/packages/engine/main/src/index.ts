@@ -99,6 +99,16 @@ export function createLocalEngine(options: CreateLocalEngineOptions = {}): Local
   });
 }
 
+/**
+ * How many jobs a worker-backed engine keeps sent ahead of the worker. With
+ * one, the worker idles for a whole round trip through the page's main thread
+ * between two jobs — under a busy main thread (a scrolling viewer) that idle
+ * time was as long as the renders. Two keeps the next job waiting in the
+ * worker, which still runs them one at a time in order; the queue still ranks
+ * what it has not sent, and preempts a sent read for a clearly more urgent one.
+ */
+const WORKER_PIPELINE_DEPTH = 2;
+
 export interface CreateLocalEngineWithWorkerOptions
   extends Omit<LocalEngineOptions, 'transport'>, WasmSourceOptions {
   worker: Worker | (() => Worker);
@@ -121,7 +131,7 @@ export function createLocalEngineWithWorker(
   const transport = new LazyTransport(boot.spawn, boot.lazyOptions);
   return LocalEngine.fromTransport({
     transport,
-    concurrency: options.concurrency,
+    concurrency: options.concurrency ?? WORKER_PIPELINE_DEPTH,
     imageEncoder: options.imageEncoder,
     renderPolicy: options.renderPolicy,
     signedDocumentPolicy: options.signedDocumentPolicy,
@@ -377,7 +387,7 @@ export interface LocalEngineRecipeOptions extends WasmSourceOptions {
    * `false` leaves them out. Default: `true`.
    */
   defaultFallbackFonts?: boolean;
-  /** WorkerQueue concurrency (default 1). */
+  /** Jobs kept sent ahead of the worker (default 2 with a worker, 1 in this thread). */
   concurrency?: number;
   /** Custom raster encoder (thumbnails / image export). */
   imageEncoder?: LocalImageEncoder;
@@ -428,7 +438,8 @@ export interface LocalEngineRecipeOptions extends WasmSourceOptions {
  * ```
  */
 export function localEngine(options: LocalEngineRecipeOptions = {}): LocalEngine {
-  const boot = runsInThisThread(options)
+  const inThisThread = runsInThisThread(options);
+  const boot = inThisThread
     ? { spawn: () => startInlineTransport(options.runtime, options), lazyOptions: {} }
     : workerBoot(options.worker, options);
   const transport = new LazyTransport(async () => {
@@ -455,7 +466,7 @@ export function localEngine(options: LocalEngineRecipeOptions = {}): LocalEngine
   }, boot.lazyOptions);
   const engine: LocalEngine = LocalEngine.fromTransport({
     transport,
-    concurrency: options.concurrency,
+    concurrency: options.concurrency ?? (inThisThread ? 1 : WORKER_PIPELINE_DEPTH),
     imageEncoder:
       options.imageEncoder ??
       (options.encoderWorker !== undefined

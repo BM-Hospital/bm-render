@@ -7,6 +7,7 @@ import {
   renderTransform,
   wirePack,
   type EngineRenderPolicy,
+  type PageImageBlobSource,
   type PageImageOptions,
   type PageRenderImage,
   type PageRenderOptions,
@@ -95,7 +96,15 @@ export class LocalPageRenderService implements RawPageRenderService {
       const onAbort = () => submission.abort(signal.reason);
       if (signal.aborted) onAbort();
       else signal.addEventListener('abort', onAbort, { once: true });
-      const payload = await submission;
+      // Detach once settled: a cached picture keeps its task (and so this
+      // signal) alive, and the listener would keep the submission and its raw
+      // pixels with it — a second, full-size copy of every cached page.
+      let payload: WorkerResultPayload;
+      try {
+        payload = await submission;
+      } finally {
+        signal.removeEventListener('abort', onAbort);
+      }
       if (payload.tag !== 'pages.render') {
         throw new EngineError(EngineErrorCode.WireFormat, `unexpected payload tag: ${payload.tag}`);
       }
@@ -114,7 +123,13 @@ export class LocalPageRenderService implements RawPageRenderService {
       const onAbort = () => raw.abort(signal.reason);
       if (signal.aborted) onAbort();
       else signal.addEventListener('abort', onAbort, { once: true });
-      const raster = await raw;
+      let raster: PageRenderRaster;
+      try {
+        raster = await raw;
+      } finally {
+        // As in raw(): the listener would keep the raw pixels alive with the picture.
+        signal.removeEventListener('abort', onAbort);
+      }
       if (signal.aborted)
         throw new EngineError(EngineErrorCode.Aborted, 'page image render aborted');
       const result = await this.encoder.encode(raster, options, signal);
@@ -124,20 +139,38 @@ export class LocalPageRenderService implements RawPageRenderService {
           'local page image handle expected a byte source',
         );
       }
-      const bytes = result.source.bytes;
-      const handle = createPageImageHandle(result, {
-        async blob() {
-          return new Blob([copyToExactArrayBuffer(bytes)], {
-            type: result.mimeType,
-          });
-        },
-      });
+      const handle = createPageImageHandle(
+        result,
+        blobSourceOf(result.source.bytes, result.mimeType),
+      );
       return { ...handle, transform: raster.transform };
     });
   }
 }
 
+/**
+ * The handle's blob source. Built out here, not inline in `image()`: a closure
+ * there would share that call's scope, and with it the raw raster, for as long
+ * as the picture is cached.
+ */
+function blobSourceOf(bytes: Uint8Array, mimeType: string): PageImageBlobSource {
+  return {
+    async blob() {
+      return new Blob([copyToExactArrayBuffer(bytes)], { type: mimeType });
+    },
+  };
+}
+
 function copyToExactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  // The encoders hand over a buffer of exactly the image (a Blob copies its
+  // parts anyway): take it as it is rather than copying the pixels twice.
+  if (
+    bytes.byteOffset === 0 &&
+    bytes.buffer instanceof ArrayBuffer &&
+    bytes.byteLength === bytes.buffer.byteLength
+  ) {
+    return bytes.buffer;
+  }
   const body = new ArrayBuffer(bytes.byteLength);
   new Uint8Array(body).set(bytes);
   return body;

@@ -47,8 +47,13 @@ export class ScopeGuard {
   private protection: DocumentProtection | null;
   /** The document's protection whatever the policy: what a signing still can't do. */
   private documentProtection: DocumentProtection | null;
+  /** Memoized `can`/`allows` answers; cleared whenever the inputs change. */
+  private declare readonly answers: Map<string, boolean>;
 
   constructor(private ctx: HandleScopeContext) {
+    // Assigned here, not as a field initializer: this build drops an
+    // initializer beside a parameter property.
+    this.answers = new Map();
     this.protection = ctx.signedDocumentPolicy === 'protect' ? ctx.protection : null;
     this.documentProtection = ctx.protection;
   }
@@ -61,6 +66,21 @@ export class ScopeGuard {
    */
   setPdfPermissions(pdfPermissionsBits: number | null): void {
     this.ctx = { ...this.ctx, permissionFlags: permissionFlagsOf(pdfPermissionsBits) };
+    this.answers.clear();
+  }
+
+  /**
+   * `compute()`'s answer for `key`, kept until the scope, the PDF bits or the
+   * protection change. For predicates that read nothing but those (and the
+   * identity, fixed for a guard's life).
+   */
+  memoized(key: string, compute: () => boolean): boolean {
+    let answer = this.answers.get(key);
+    if (answer === undefined) {
+      answer = compute();
+      this.answers.set(key, answer);
+    }
+    return answer;
   }
 
   /** The signature-derived restrictions this guard subtracts (`null` when none apply). */
@@ -76,6 +96,7 @@ export class ScopeGuard {
   setProtection(protection: DocumentProtection | null): void {
     this.protection = this.ctx.signedDocumentPolicy === 'protect' ? protection : null;
     this.documentProtection = protection;
+    this.answers.clear();
   }
 
   /**
@@ -117,7 +138,9 @@ export class ScopeGuard {
    * exactly what `assertCapability` would let through.
    */
   can(cap: DocCapability): boolean {
-    return checkCapability(cap, this.ctx.scope, this.ctx.permissionFlags, this.protection);
+    return this.memoized(cap, () =>
+      checkCapability(cap, this.ctx.scope, this.ctx.permissionFlags, this.protection),
+    );
   }
 
   /**

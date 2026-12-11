@@ -256,6 +256,15 @@ function pokeMatrix(mem: PdfRuntimeModule['mem'], ptr: Ptr, m: PageRenderMatrix)
 }
 
 function toExactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  // `readBytes` already copies out of the heap into a buffer of its own:
+  // take it as it is instead of copying the pixels a second time.
+  if (
+    bytes.byteOffset === 0 &&
+    bytes.buffer instanceof ArrayBuffer &&
+    bytes.byteLength === bytes.buffer.byteLength
+  ) {
+    return bytes.buffer;
+  }
   const out = new Uint8Array(bytes.byteLength);
   out.set(bytes);
   return out.buffer;

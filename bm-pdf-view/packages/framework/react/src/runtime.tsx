@@ -96,6 +96,66 @@ export function KernelProvider({ kernel, children }: KernelProviderProps) {
 export const shallowArray = <T,>(left: readonly T[], right: readonly T[]): boolean =>
   left === right || (left.length === right.length && left.every((item, i) => item === right[i]));
 
+/**
+ * The kernel's change stream as React subscribes to it: every change made in
+ * one task reaches the components' selectors once, at the end of that task
+ * (a microtask), instead of once per change. A camera move, the page layers'
+ * layout effects and the pictures they report each change the store, several
+ * times a frame while scrolling, and every change used to run every mounted
+ * selector — hundreds of them — synchronously. React reads the snapshot again
+ * when it renders, so a coalesced wake-up never shows stale state.
+ *
+ * Under `act()` (a test's React act environment) notification stays
+ * synchronous, as that scope expects to see every update it caused.
+ */
+const batchedSubscribers = new WeakMap<Kernel, (listener: () => void) => () => void>();
+function batchedSubscribe(kernel: Kernel): (listener: () => void) => () => void {
+  let subscribe = batchedSubscribers.get(kernel);
+  if (subscribe) return subscribe;
+  const listeners = new Set<() => void>();
+  let unsubscribeKernel: (() => void) | null = null;
+  let scheduled = false;
+  const flush = () => {
+    scheduled = false;
+    for (const listener of [...listeners]) {
+      // A listener unsubscribed by an earlier one in this pass is not called.
+      if (!listeners.has(listener)) continue;
+      try {
+        listener();
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  };
+  const onChange = () => {
+    if ((globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT) {
+      flush();
+      return;
+    }
+    if (scheduled) return;
+    scheduled = true;
+    queueMicrotask(flush);
+  };
+  subscribe = (listener) => {
+    listeners.add(listener);
+    unsubscribeKernel ??= kernel.subscribe(onChange);
+    return () => {
+      listeners.delete(listener);
+      if (listeners.size === 0 && unsubscribeKernel) {
+        unsubscribeKernel();
+        unsubscribeKernel = null;
+      }
+    };
+  };
+  batchedSubscribers.set(kernel, subscribe);
+  return subscribe;
+}
+
+/** {@link batchedSubscribe}, for hooks: the kernel's change stream, coalesced per task. */
+export function useKernelSubscribe(): (listener: () => void) => () => void {
+  return batchedSubscribe(useKernel());
+}
+
 /** Read a value derived from the kernel, cached by equality (no tearing loop). */
 export function useKernelValue<R>(
   select: (kernel: Kernel) => R,
@@ -109,7 +169,7 @@ export function useKernelValue<R>(
     last.current = { v: next };
     return next;
   };
-  return useSyncExternalStore(kernel.subscribe, get, get);
+  return useSyncExternalStore(batchedSubscribe(kernel), get, get);
 }
 
 export function useActiveDocumentId(): string | null {
@@ -224,7 +284,7 @@ export function useSelector<C, R>(
     last.current = { v: next };
     return next;
   };
-  return useSyncExternalStore(kernel.subscribe, get, get);
+  return useSyncExternalStore(batchedSubscribe(kernel), get, get);
 }
 
 /**
@@ -260,7 +320,7 @@ export function useOptionalSelector<C, R>(
     last.current = { v: next };
     return next;
   };
-  return useSyncExternalStore(kernel.subscribe, get, get);
+  return useSyncExternalStore(batchedSubscribe(kernel), get, get);
 }
 
 /**

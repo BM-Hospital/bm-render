@@ -48,6 +48,11 @@ const EMPTY_PAGES: readonly PageRef[] = Object.freeze([]);
 const EMPTY_RECTS: readonly Rect[] = Object.freeze([]);
 /** How many page-text reads a `readText` keeps in flight at once. */
 const TEXT_READ_CONCURRENCY = 8;
+/**
+ * Text layouts kept loaded besides the pages a selection spans: more than a
+ * zoomed-out view shows, a few megabytes each at most.
+ */
+const GEOMETRY_PAGES_KEPT = 32;
 /** An open-ended focus: settles to the page's real last character once its geometry loads. */
 const OPEN_END = Number.MAX_SAFE_INTEGER;
 
@@ -98,12 +103,24 @@ export function createSelectionController(ctx: PluginContext<SelectionModel, Sel
   // ── page addressing (the registry is the truth for order and layout) ──
   const pageIndexOf = (page: PageRef): number => ctx.getPage(page)?.index ?? -1;
   const pageAtIndex = (index: number): PageRef | undefined => ctx.document()?.pages[index]?.ref;
+  const inSelectionSpan = (page: PageRef): boolean => {
+    const selection = state().selection;
+    if (!selection) return false;
+    const index = pageIndexOf(page);
+    const a = pageIndexOf(selection.anchor.page);
+    const b = pageIndexOf(selection.focus.page);
+    return index >= Math.min(a, b) && index <= Math.max(a, b);
+  };
 
   // ── text geometry ──
   const geometry = ctx.pageMirror<TextLayout>({
     name: 'geometry',
     load: (doc, page) => doc.page(page).text.layout(),
     affected: contentChangedPagesOf,
+    // A page's layout holds an object per glyph (megabytes on a dense page):
+    // keep the recently used pages, not every page a long scroll went past.
+    // The pages a selection spans stay, so its segments can always be built.
+    retain: { max: GEOMETRY_PAGES_KEPT, pinned: (page) => inSelectionSpan(page) },
     onChanged: ({ cause }) => {
       // A page's geometry arrived: a boundary page's segments can fill in.
       if (cause !== 'load') return;

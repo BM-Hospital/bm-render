@@ -79,10 +79,14 @@ export class LocalDocumentSecurityService implements DocumentSecurityService {
    * here knows which plugins are installed, and the plugin checks its own.
    */
   allows(permission: DocCapability | PluginPermission): boolean {
-    if (!this.guard) return false;
-    return pluginOfPermission(permission) === null
-      ? this.guard.can(permission as DocCapability)
-      : checkPluginPermission(permission, this.guard.rawScope(), new Set([permission]));
+    const guard = this.guard;
+    if (!guard) return false;
+    // Kept per guard state: the viewer asks on every store change.
+    return guard.memoized(`allows:${permission}`, () =>
+      pluginOfPermission(permission) === null
+        ? guard.can(permission as DocCapability)
+        : checkPluginPermission(permission, guard.rawScope(), new Set([permission])),
+    );
   }
 
   /**
@@ -103,7 +107,9 @@ export class LocalDocumentSecurityService implements DocumentSecurityService {
     if (!guard) return false;
     switch (action) {
       case 'create':
-        return guard.canCollab('create', guard.targetForSelfCreate());
+        return guard.memoized('collab:create:self', () =>
+          guard.canCollab('create', guard.targetForSelfCreate()),
+        );
       case 'set-group':
         return guard.canSetGroup((target as { groupId: string }).groupId);
       default: {

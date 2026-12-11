@@ -55,6 +55,7 @@ import {
 import { Anchored, type AnchoredPlacement } from './anchored';
 import { devWarn } from './dev';
 import { usePaintedParts } from './page-layers';
+import { providePrefetcher } from './prefetch';
 import {
   useCapability,
   useCapabilityEvent,
@@ -121,6 +122,9 @@ export interface RenderLayerProps {
 }
 
 let warnedTileSize = false;
+
+/** The abort reason of a picture its page no longer wants: made once (a fresh `abort()` builds a DOMException each time). */
+const PICTURE_LEFT = new DOMException('the page no longer shows this picture', 'AbortError');
 
 export function RenderLayer(props: RenderLayerProps = {}) {
   const page = usePage();
@@ -222,6 +226,20 @@ function RasterLayer({
     };
   }, [render, page.view, page.ref]);
 
+  // Render-ahead (see ./prefetch): this view's Stage asks for the next pages'
+  // pictures exactly as this layer asks for its own, so a page scrolling in
+  // finds its picture in the raster store. Thumbnails keep their own pictures.
+  const prefetchLayers = useRef(layers);
+  prefetchLayers.current = layers;
+  useEffect(() => {
+    if (thumbnail) return;
+    return providePrefetcher(page.documentId, page.view, (pageRef, scale, signal) => {
+      render
+        .renderSource(pageRef, { scale, ...prefetchLayers.current, view: page.view, signal })
+        .catch(() => {});
+    });
+  }, [render, page.documentId, page.view, thumbnail]);
+
   useEffect(() => {
     // A layer that paints part of the page arrived in this commit, after this
     // render read the page's layers: the render it causes fetches instead.
@@ -257,7 +275,7 @@ function RasterLayer({
       }
     })();
     return () => {
-      controller.abort();
+      controller.abort(PICTURE_LEFT);
       revoke?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- sourceKey is the

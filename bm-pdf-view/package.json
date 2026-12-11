@@ -21,7 +21,10 @@
     "smoke": "node scripts/smoke.mjs",
     "registry:build": "node registry/scripts/build-registry.mjs && cd registry && npx --yes shadcn@latest build registry.json -o public/r",
     "registry:serve": "npx --yes serve registry/public -l 4545 --cors",
-    "test:engine": "pnpm -r --workspace-concurrency=2 --filter \"./packages/engine/**\" run test"
+    "test:engine": "pnpm -r --workspace-concurrency=2 --filter \"./packages/engine/**\" run test",
+    "bench": "node bench/node/bench.mjs",
+    "bench:browser": "node bench/browser/stress.mjs",
+    "bench:fixtures": "python3 bench/fixtures/gen.py"
   },
   "devDependencies": {
     "@types/node": "catalog:",

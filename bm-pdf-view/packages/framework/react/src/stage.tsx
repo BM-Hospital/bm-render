@@ -61,6 +61,7 @@ import {
   useViewerSettings,
 } from './runtime';
 import type { PageContextValue } from './runtime';
+import { prefetcherOf, prefetchIndexes } from './prefetch';
 import { StageScope, useStageToken } from './stage-scope';
 import type { StageTokenProp } from './stage-scope';
 
@@ -300,6 +301,9 @@ export function Stage({
     [shownKey],
   );
 
+  // Render-ahead: warm the pictures of the pages about to scroll in (see ./prefetch).
+  usePrefetchAhead(stage, docId, pages);
+
   useLayoutEffect(() => {
     const element = ref.current!;
     // The whole browser binding — viewport/DPR reporting, sample normalization,
@@ -366,6 +370,77 @@ export function Stage({
         </ShownPagesProvider>
       </StageScope>
     </div>
+  );
+}
+
+/**
+ * Ask this view's page layers' prefetcher (if one is provided) for the pages
+ * just past the view: more of them ahead in the direction of travel. A fetch
+ * still wanted keeps running; one for a page that left the window (or whose
+ * scale changed) is aborted — the raster store keeps it alive while a mounted
+ * page shares it, and keeps what resolved.
+ */
+/** The abort reason of a fetch ahead no longer wanted: made once (a fresh `abort()` builds a DOMException each time). */
+const PREFETCH_LEFT = new DOMException('the page left the render-ahead window', 'AbortError');
+
+function usePrefetchAhead(
+  stage: StageHostCapability,
+  documentId: string | null,
+  pages: readonly VisiblePage[],
+): void {
+  const active = useRef(new Map<string, AbortController>());
+  const lastFirst = useRef<number | null>(null);
+  const lastScale = useRef<number | null>(null);
+  const lastDirection = useRef<-1 | 0 | 1>(0);
+  useEffect(() => {
+    const running = active.current;
+    const prefetch = documentId ? prefetcherOf(documentId, stage.getLensId()) : undefined;
+    const scale = pages[0]?.transform.renderScale ?? null;
+    const zooming = lastScale.current !== null && scale !== lastScale.current;
+    lastScale.current = scale;
+    // Mid-zoom every frame has another scale: fetch ahead again once it holds still.
+    if (!prefetch || pages.length === 0 || zooming) {
+      for (const controller of running.values()) controller.abort(PREFETCH_LEFT);
+      running.clear();
+      return;
+    }
+    let first = Infinity;
+    let last = -Infinity;
+    for (const page of pages) {
+      first = Math.min(first, page.pageIndex);
+      last = Math.max(last, page.pageIndex);
+    }
+    // The direction of travel holds until the view moves the other way: frames
+    // that move within the same first page keep it (no window flapping).
+    const previous = lastFirst.current;
+    lastFirst.current = first;
+    if (previous !== null && previous !== first) lastDirection.current = first > previous ? 1 : -1;
+    const direction = lastDirection.current;
+    const wanted = new Set<string>();
+    for (const index of prefetchIndexes(first, last, Number.MAX_SAFE_INTEGER, direction)) {
+      const box = stage.getPageBox(index);
+      if (!box) continue;
+      const key = `${box.ref.objectNumber}@${box.transform.renderScale}`;
+      wanted.add(key);
+      if (running.has(key)) continue;
+      const controller = new AbortController();
+      running.set(key, controller);
+      prefetch(box.ref, box.transform.renderScale, controller.signal);
+    }
+    // A page now on screen keeps its fetch (its layer shares it).
+    for (const page of pages) wanted.add(`${page.ref.objectNumber}@${page.transform.renderScale}`);
+    for (const [key, controller] of running) {
+      if (wanted.has(key)) continue;
+      controller.abort(PREFETCH_LEFT);
+      running.delete(key);
+    }
+  }, [stage, documentId, pages]);
+  useEffect(
+    () => () => {
+      for (const controller of active.current.values()) controller.abort(PREFETCH_LEFT);
+      active.current.clear();
+    },
+    [],
   );
 }
 

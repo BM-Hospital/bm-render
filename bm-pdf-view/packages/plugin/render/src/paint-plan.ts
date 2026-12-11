@@ -142,6 +142,15 @@ export interface TilesSettings {
    * immediately. Default 150ms; 0 disables.
    */
   settleMs?: number;
+  /**
+   * Settle gate for a page's first engagement: a page that comes into view
+   * waits this long, still in view, before its first tiles are fetched; its
+   * base picture shows meanwhile. While scrolling, pages pass through the view
+   * faster than their tiles render (each tile is a render of its own), so
+   * without the gate the tiles of pages already gone take the renderer from
+   * the pages arriving. Default 0: tiles at once.
+   */
+  engageSettleMs?: number;
 }
 
 /** The default pixel budget of a whole-page picture, in device pixels. */
@@ -169,6 +178,7 @@ export interface ResolvedRenderOptions {
     prefetchMargin: number;
     velocityBias: boolean;
     settleMs: number;
+    engageSettleMs: number;
     /** Pyramid for lattice deployments that don't advertise tiles yet. */
     fallbackPyramid: readonly number[];
   };
@@ -208,6 +218,7 @@ export function resolveRenderOptions(options: {
       prefetchMargin: tiles?.prefetch?.margin ?? 0.5,
       velocityBias: tiles?.prefetch?.velocityBias ?? true,
       settleMs: tiles?.settleMs ?? 150,
+      engageSettleMs: tiles?.engageSettleMs ?? 0,
       fallbackPyramid: DEFAULT_TILE_PYRAMID,
     },
     format: options.format ?? undefined,

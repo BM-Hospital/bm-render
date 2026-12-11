@@ -376,6 +376,7 @@ export class TileManager {
         planCache: null,
         cancelSettle: null,
         pendingLevel: null,
+        engageSettling: false,
         lastVisible: null,
       };
       this.pages.set(stateKey(view, pageObjectNumber), state);
@@ -480,6 +481,24 @@ export class TileManager {
       });
       return;
     }
+    // First-engagement settle (`engageSettleMs`): the page must stay in view
+    // that long before its first tiles. Plans meanwhile change nothing; when
+    // the wait ends the page re-plans and, engaged by then, fetches what is
+    // visible at that moment.
+    if (firstEngage && options.tiles.engageSettleMs > 0) {
+      state.queue = null;
+      state.pendingLevel = wantWidth;
+      state.engageSettling = true;
+      state.cancelSettle?.();
+      state.cancelSettle = this.deps.after(options.tiles.engageSettleMs, () => {
+        state.cancelSettle = null;
+        state.engageSettling = false;
+        state.pendingLevel = null;
+        this.deps.onAdvance(pageObjectNumber);
+      });
+      return;
+    }
+    if (state.engageSettling) return;
     if (state.cancelSettle !== null && !levelChanged && !firstEngage) {
       // Same level again before the timer fired — the zoom came back;
       // cancel the pending level fetch.
@@ -686,6 +705,7 @@ export class TileManager {
     state.queue = null;
     state.cancelSettle?.();
     state.cancelSettle = null;
+    state.engageSettling = false;
     for (const entry of state.entries.values()) {
       if (!entry.resolved) {
         entry.abort?.abort();
@@ -768,6 +788,8 @@ interface PageTileState {
   planCache: { demandKey: string; version: number; plan: TilePaintPlan } | null;
   /** Cancels the level-change settle wait while it runs. */
   cancelSettle: (() => void) | null;
+  /** True while the first-engagement settle (`engageSettleMs`) waits. */
+  engageSettling: boolean;
   /** Pending level identity (wantWidth) while the settle gate runs. */
   pendingLevel: number | null;
   /** Last visible rect from plan() — the release rule's "on screen". */

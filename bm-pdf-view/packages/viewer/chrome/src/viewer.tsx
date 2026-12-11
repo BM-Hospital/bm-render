@@ -548,7 +548,18 @@ export function FullViewer({
       id: 'stage-thumbs',
       token: ThumbsStageToken,
     }),
-    renderPlugin(settings.render),
+    // Pictures as BMP unless the app picks a format: on a local engine that is
+    // the raw pixels behind a 66-byte header — no PNG encode in a worker, no
+    // PNG decode on the page — which cuts each page's time to its picture
+    // several-fold. A cloud deployment's lattice turns it into its own format.
+    // A page scrolling past waits 200ms in view before its sharp tiles: until
+    // then its base picture shows, and pages flying by cost no tile renders.
+    renderPlugin(
+      settingsOver<PluginSettings<'render'>>(
+        { format: 'bmp', tiles: { engageSettleMs: 200 } },
+        settings.render,
+      ),
+    ),
     pageEditPlugin(),
     // The document's title, author and your own fields, read the first time something asks
     // (`viewer.get('metadata').ensureLoaded()`, `useMetadataState()`), never as a document opens.
