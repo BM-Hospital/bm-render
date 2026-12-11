@@ -1,0 +1,211 @@
+import {
+  ANNOTATION_DEFAULTS,
+  EngineError,
+  EngineErrorCode,
+  type HighlightDraft,
+  type HighlightPatch,
+  type PdfQuad,
+  type SquigglyDraft,
+  type SquigglyPatch,
+  type StrikeoutDraft,
+  type StrikeoutPatch,
+  type UnderlineDraft,
+  type UnderlinePatch,
+  type PdfCoordinates,
+} from '@bm-pdf-view/engine-core/runtime';
+import type { PdfFunctions, PdfRuntimeMemory, Ptr } from '@bm-pdf-view/engine-runtime';
+
+import {
+  setAnnotColor,
+  setAnnotOpacity,
+  setAnnotRect,
+  setIntent,
+  setIntentOrClear,
+} from './annotationWritePrimitives';
+import { shiftAnnotRect, shiftBetween } from './shiftAnnotRect';
+import { applyAnnotationBaseDraft, applyAnnotationBasePatch } from './writeAnnotationBase';
+import { readQuadPoints } from '../read/annotationReadPrimitives';
+import { strikeoutIntentToName } from '../textEditIntent';
+
+export type TextMarkupDraft =
+  | HighlightDraft<PdfCoordinates>
+  | UnderlineDraft<PdfCoordinates>
+  | SquigglyDraft<PdfCoordinates>
+  | StrikeoutDraft<PdfCoordinates>;
+export type TextMarkupPatch =
+  | HighlightPatch<PdfCoordinates>
+  | UnderlinePatch<PdfCoordinates>
+  | SquigglyPatch<PdfCoordinates>
+  | StrikeoutPatch<PdfCoordinates>;
+
+/**
+ * Apply a text-markup draft to a freshly-created annotation. Caller is
+ * responsible for `EPDFPage_CreateAnnot`; this function only writes
+ * fields. Order:
+ *   1. base author-metadata (contents/author/nm)
+ *   2. quadPoints (required for text-markup; 0-length is a typed error)
+ *   3. rect (computed from quadPoints when not supplied — text-markup
+ *      annotations require /Rect to be the smallest enclosing box)
+ *   4. color (with subtype-aware fallback)
+ *   5. opacity (/CA)
+ */
+export function applyTextMarkupDraft(
+  fn: PdfFunctions,
+  mem: PdfRuntimeMemory,
+  annotPtr: Ptr,
+  draft: TextMarkupDraft,
+): void {
+  applyAnnotationBaseDraft(fn, mem, annotPtr, draft);
+
+  // The kind's schema requires at least one quad.
+  const quadPoints = draft.quadPoints;
+  appendQuadPoints(fn, mem, annotPtr, quadPoints);
+  setRectFromQuadPoints(fn, mem, annotPtr, quadPoints);
+
+  const defaults = ANNOTATION_DEFAULTS[draft.subtype];
+  setAnnotColor(fn, annotPtr, draft.color ?? defaults.color);
+  setAnnotOpacity(fn, annotPtr, draft.opacity ?? defaults.opacity);
+  if (draft.subtype === 'strikeout' && draft.intent != null) {
+    setIntent(fn, annotPtr, strikeoutIntentToName(draft.intent));
+  }
+}
+
+/**
+ * Apply a text-markup patch to an existing annotation. Order:
+ *   1. base author-metadata (contents/author; never /NM)
+ *   2. color (only if present)
+ *   3. opacity (only if present)
+ *   4. quadPoints (only if present; the schema requires at least one quad),
+ *      replacing the list whole.
+ *
+ * `rect` is recomputed only when quadPoints change, to keep /Rect in sync
+ * with the smallest enclosing box; quads that only moved move it instead.
+ */
+export function applyTextMarkupPatch(
+  fn: PdfFunctions,
+  mem: PdfRuntimeMemory,
+  annotPtr: Ptr,
+  patch: TextMarkupPatch,
+): void {
+  applyAnnotationBasePatch(fn, mem, annotPtr, patch);
+
+  if (patch.color !== undefined) {
+    setAnnotColor(fn, annotPtr, patch.color);
+  }
+  if (patch.opacity !== undefined) {
+    setAnnotOpacity(fn, annotPtr, patch.opacity);
+  }
+  if (patch.subtype === 'strikeout' && patch.intent !== undefined) {
+    setIntentOrClear(
+      fn,
+      annotPtr,
+      patch.intent === null ? null : strikeoutIntentToName(patch.intent),
+    );
+  }
+  if (patch.quadPoints !== undefined) {
+    const shift = shiftBetween(
+      readQuadPoints(fn, mem, annotPtr).flatMap(cornersOf),
+      patch.quadPoints.flatMap(cornersOf),
+    );
+    replaceQuadPoints(fn, mem, annotPtr, patch.quadPoints);
+    if (shift) shiftAnnotRect(fn, mem, annotPtr, shift);
+    else setRectFromQuadPoints(fn, mem, annotPtr, patch.quadPoints);
+  }
+}
+
+const cornersOf = (quad: PdfQuad) => [
+  quad.upperLeft,
+  quad.upperRight,
+  quad.lowerLeft,
+  quad.lowerRight,
+];
+
+/**
+ * Type-narrowing predicate. Mirrors the reader-side dispatch. Used by
+ * the writer registry to pick the right writer for a draft/patch's
+ * `subtype` discriminator.
+ */
+export function isTextMarkupSubtype(
+  subtype: string,
+): subtype is 'highlight' | 'underline' | 'squiggly' | 'strikeout' {
+  return (
+    subtype === 'highlight' ||
+    subtype === 'underline' ||
+    subtype === 'squiggly' ||
+    subtype === 'strikeout'
+  );
+}
+
+export function appendQuadPoints(
+  fn: PdfFunctions,
+  mem: PdfRuntimeMemory,
+  annotPtr: Ptr,
+  quadPoints: PdfQuad[],
+): void {
+  const buf = mem.alloc(32);
+  try {
+    for (const qp of quadPoints) {
+      writeQuadPointStruct(mem, buf, qp);
+      const ok = fn.FPDFAnnot_AppendAttachmentPoints(annotPtr, buf);
+      if (!ok) {
+        throw new EngineError(
+          EngineErrorCode.Unknown,
+          'FPDFAnnot_AppendAttachmentPoints returned false',
+        );
+      }
+    }
+  } finally {
+    mem.free(buf);
+  }
+}
+
+/**
+ * Replace the quadPoints with the supplied list, whole: PDFium can append to
+ * the attachment-point list but not shrink it, so the list is removed and
+ * written again.
+ */
+export function replaceQuadPoints(
+  fn: PdfFunctions,
+  mem: PdfRuntimeMemory,
+  annotPtr: Ptr,
+  quadPoints: PdfQuad[],
+): void {
+  fn.EPDFAnnot_RemoveKey(annotPtr, 'QuadPoints');
+  appendQuadPoints(fn, mem, annotPtr, quadPoints);
+}
+
+function writeQuadPointStruct(mem: PdfRuntimeMemory, buf: Ptr, qp: PdfQuad): void {
+  // FS_QUADPOINTSF holds { x1,y1, x2,y2, x3,y3, x4,y4 }: the corners go in the
+  // order Acrobat reads (see PdfQuad).
+  mem.poke(buf, 'f32', qp.upperLeft.x, 0);
+  mem.poke(buf, 'f32', qp.upperLeft.y, 4);
+  mem.poke(buf, 'f32', qp.upperRight.x, 8);
+  mem.poke(buf, 'f32', qp.upperRight.y, 12);
+  mem.poke(buf, 'f32', qp.lowerLeft.x, 16);
+  mem.poke(buf, 'f32', qp.lowerLeft.y, 20);
+  mem.poke(buf, 'f32', qp.lowerRight.x, 24);
+  mem.poke(buf, 'f32', qp.lowerRight.y, 28);
+}
+
+export function setRectFromQuadPoints(
+  fn: PdfFunctions,
+  mem: PdfRuntimeMemory,
+  annotPtr: Ptr,
+  quadPoints: PdfQuad[],
+): void {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const qp of quadPoints) {
+    for (const p of [qp.upperLeft, qp.upperRight, qp.lowerLeft, qp.lowerRight]) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+  }
+
+  // /Rect must be the smallest box enclosing every quad.
+  setAnnotRect(fn, mem, annotPtr, { left: minX, top: maxY, right: maxX, bottom: minY });
+}

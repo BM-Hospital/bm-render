@@ -1,0 +1,74 @@
+{
+  "name": "@bm-pdf-view/viewer-chrome",
+  "version": "0.1.0",
+  "private": false,
+  "description": "The interface of the EmbedPDF viewer as one React component: its toolbars, panels, document tabs and theme.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./chrome": {
+      "development": "./src/config/chrome.ts",
+      "default": "./dist/chrome.js"
+    },
+    "./commands": {
+      "development": "./src/config/commands.ts",
+      "default": "./dist/commands.js"
+    },
+    "./package.json": "./package.json",
+    "./styles.css": "./src/styles.css"
+  },
+  "epdf": {
+    "rawExports": [
+      "./styles.css"
+    ],
+    "devExports": "development"
+  },
+  "files": [
+    "dist",
+    "src/styles.css"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core-fonts": "workspace:*",
+    "@bm-pdf-view/core-ui": "workspace:*",
+    "@bm-pdf-view/default-signature-fonts": "workspace:*",
+    "@bm-pdf-view/default-stamps": "workspace:*",
+    "@bm-pdf-view/react": "workspace:*",
+    "@bm-pdf-view/web": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*",
+    "tailwindcss": "^4.1.18"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.js",
+      "./chrome": "./dist/chrome.js",
+      "./commands": "./dist/commands.js",
+      "./package.json": "./package.json",
+      "./styles.css": "./src/styles.css"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/viewer/chrome"
+  }
+}

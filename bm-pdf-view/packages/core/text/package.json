@@ -1,0 +1,54 @@
+{
+  "name": "@bm-pdf-view/core-text",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Lays text out as the EmbedPDF engine does: the font of each character, right-to-left order, and a form field's lines. No DOM.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": "./dist/index.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "generate": "node scripts/generate-joining-types.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core-fonts": "workspace:*",
+    "@bm-pdf-view/engine-core": "workspace:*",
+    "bidi-js": "1.1.0"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "epdf": {
+    "devExports": "development"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/core/text"
+  }
+}

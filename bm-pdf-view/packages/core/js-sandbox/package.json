@@ -1,0 +1,63 @@
+{
+  "name": "@bm-pdf-view/core-js-sandbox",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Runs a PDF's JavaScript for EmbedPDF inside QuickJS, within limits on time and memory.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#quickjs-variant": {
+      "types": "./quickjs-variant/index.d.ts",
+      "browser": "./quickjs-variant/browser.js",
+      "default": "./quickjs-variant/wasmfile.js"
+    }
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": "./dist/index.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist",
+    "quickjs-variant"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm --dir ../acrojs build && vitest run"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core-acrojs": "workspace:*",
+    "@jitl/quickjs-singlefile-browser-release-sync": "0.31.0",
+    "@jitl/quickjs-wasmfile-release-sync": "0.31.0",
+    "quickjs-emscripten-core": "0.31.0"
+  },
+  "devDependencies": {
+    "@bm-pdf-view/engine": "workspace:*",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "epdf": {
+    "neverBundle": [
+      "#quickjs-variant"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/core/js-sandbox"
+  }
+}

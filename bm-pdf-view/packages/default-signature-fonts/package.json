@@ -1,0 +1,43 @@
+{
+  "name": "@bm-pdf-view/default-signature-fonts",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Three handwriting fonts for typed signatures and initials in EmbedPDF: Allura, Great Vibes and Caveat.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "fonts",
+    "licenses",
+    "modules",
+    "library.js",
+    "library.d.ts",
+    "README.md",
+    "NOTICE.md"
+  ],
+  "exports": {
+    "./fonts/Allura-Regular.ttf": "./fonts/Allura-Regular.ttf",
+    "./fonts/GreatVibes-Regular.ttf": "./fonts/GreatVibes-Regular.ttf",
+    "./fonts/Caveat-Regular.ttf": "./fonts/Caveat-Regular.ttf",
+    "./library": {
+      "types": "./library.d.ts",
+      "default": "./library.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/default-signature-fonts"
+  },
+  "license": "(Apache-2.0 AND OFL-1.1)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "clean": "rimraf modules"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.0"
+  }
+}

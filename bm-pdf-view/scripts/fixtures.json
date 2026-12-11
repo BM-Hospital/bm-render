@@ -1,0 +1,396 @@
+{
+ "upstreamRepo": "embedpdf/embed-pdf-viewer",
+ "commit": "b1fa1db69bf0f5314b20e79a33c5383258f54ade",
+ "files": [
+  {
+   "path": "examples/react/public/DroidSansFallbackFull.ttf",
+   "upstream": "examples/react/public/DroidSansFallbackFull.ttf",
+   "sha256": "bb3370c999d2186b9d1c8e3f202e4e89bf700ab2b7eeb85f044067d22fae12c1"
+  },
+  {
+   "path": "examples/react/public/ebook-rotated.pdf",
+   "upstream": "examples/react/public/ebook-rotated.pdf",
+   "sha256": "4f39bff621da2fed11a188d1f1006bddb65ffa9ae6368076c61b5a42693176f9"
+  },
+  {
+   "path": "examples/react/public/ebook.pdf",
+   "upstream": "examples/react/public/ebook.pdf",
+   "sha256": "495c3bc003ea94ea0f7884bfa8fd20ac69da5f9403c221a0dbb911a991d5b63a"
+  },
+  {
+   "path": "examples/react/public/manual.pdf",
+   "upstream": "examples/react/public/manual.pdf",
+   "sha256": "d01f5e4f25d7057585f889c32b17ec32ffad8058a126dbe552afcccab4bbd1a9"
+  },
+  {
+   "path": "examples/react/public/report.pdf",
+   "upstream": "examples/react/public/report.pdf",
+   "sha256": "3662ff519e485810520552bf301d8c3b2b917fd2f83303f4965d7abed367e113"
+  },
+  {
+   "path": "examples/viewer-react/public/ebook.pdf",
+   "upstream": "examples/viewer-react/public/ebook.pdf",
+   "sha256": "2e539f62b5fa605fc33b038ff31f019c94123342115a0c1e52d741ca2f737997"
+  },
+  {
+   "path": "packages/core/annotation/test/annotation-core.test.ts",
+   "upstream": "packages/core/annotation/test/annotation-core.test.ts",
+   "sha256": "2b250c6b2ea8d78118b2a3896dae3041e27bc65d70c304fb1a61732339fba308"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/Roboto-Regular.ttf",
+   "upstream": "packages/engine/main/test/fixtures/Roboto-Regular.ttf",
+   "sha256": "797e35f7f5d6020a5c6ea13b42ecd668bcfb3bbc4baa0e74773527e5b6cb3174"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-B2-page-only-corpus-append.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-B2-page-only-corpus-append.pdf",
+   "sha256": "25770114ea575d9e068ce7fd98761f2be2f61141d298c3c6948c49eeba69e44d"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-C2-widget-only-corpus-append.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-C2-widget-only-corpus-append.pdf",
+   "sha256": "345dff7fca8c460eb1b41b95fdfa6764b407298020230626787462d837a95d6a"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-D2-page-and-widget-corpus-append.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-D2-page-and-widget-corpus-append.pdf",
+   "sha256": "7d857fd01eb6d158b4ee69f1a0bedd2671eb2b76c9aeddbf2737b7900efcf785"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-E2-font-dict-only-corpus-append.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-E2-font-dict-only-corpus-append.pdf",
+   "sha256": "877fff34479f214476cd7e26da06e1ae9bc72aae53ed29943dd24532409f5bc8"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-F2-orphan-object-corpus-append-style.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-F2-orphan-object-corpus-append-style.pdf",
+   "sha256": "ed93a47c1473c76f0e0a670680cd5cabe760a0a471cc8158e2ad8f1d08937154"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-H-ebook-signed-with-corpus-key.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-H-ebook-signed-with-corpus-key.pdf",
+   "sha256": "99de7179d0deab496efa0e076bbafe1324c0678fe013a82c3f56d238e944529c"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-I2-corpus-key-signed-plus-orphan-corpus-append.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-2/morning-I2-corpus-key-signed-plus-orphan-corpus-append.pdf",
+   "sha256": "ab4a80a3259dd608f0b6ef1b06674d15e2dee6598568ca66a17d6bd5292eea8c"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S1-dense-xref-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S1-dense-xref-signed-plus-orphan.pdf",
+   "sha256": "0ce928f818374ad84d7f5f6d2d62a3b9a9095fb4feb25174ecdae3fddfbf91c8"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S2-16-byte-id-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S2-16-byte-id-signed-plus-orphan.pdf",
+   "sha256": "c44167daf3cde63f7918f64818431381872ec224deaeef017b09dcf04163644a"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S3-info-in-trailer-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S3-info-in-trailer-signed-plus-orphan.pdf",
+   "sha256": "78f26a34661398e297c5b94ee1c7547cece59b5a4033c56295ce376dd11e266e"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S4-header-lf-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S4-header-lf-signed-plus-orphan.pdf",
+   "sha256": "270ef049f5f25412a80bb9111ae9369d5e7bbd9f5e3c2d940fcec4c6361b0445"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S5-qpdf-rewrite-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S5-qpdf-rewrite-signed-plus-orphan.pdf",
+   "sha256": "1a5ca892f968d3a9ddf7a28f50d279599935ac9370c6a32efdc9d4df9c6d8f03"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S6-dense-id-info-lf-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-3/morning-S6-dense-id-info-lf-signed-plus-orphan.pdf",
+   "sha256": "2a4df57424f6cef55378a722625a16d3f6dce181484f279be55f1719c7de7aec"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T1-dense+lf-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T1-dense+lf-signed-plus-orphan.pdf",
+   "sha256": "f62044c320a9f46f5a233adade99d3fe489141e495f3f13aebe7113a7acdcca7"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T2-id+info+lf-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T2-id+info+lf-signed-plus-orphan.pdf",
+   "sha256": "29d205eac8563a464abbf6adf34c1fafc4c8687a4ac4f8622ec9830f78b68f2f"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T3-dense+id+info-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T3-dense+id+info-signed-plus-orphan.pdf",
+   "sha256": "5efc895aa24f99fdbcfec8b83d26f9dde8ff87b8d7e187ddeff4fa3496b59558"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T4-dense+id-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T4-dense+id-signed-plus-orphan.pdf",
+   "sha256": "47563a4189e29ca764d8a88bfe783ab01541cfac336abffa7b194c03010d2989"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T5-dense+info-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T5-dense+info-signed-plus-orphan.pdf",
+   "sha256": "31b8ee089761ba0fb2259e9d5aac096e9bf75688906fe99165870eac8a0426e2"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T6-id+lf-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T6-id+lf-signed-plus-orphan.pdf",
+   "sha256": "3f00770ca2c376cd293b943ed9b160808ee98abe4d2cd0ac410b060aeaa5f80a"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T7-info+lf-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T7-info+lf-signed-plus-orphan.pdf",
+   "sha256": "55e04793f812825dfabf34b439bd507528499c062fd855633b86825b6e01b82b"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T8-dense+true-lf-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-4/morning-T8-dense+true-lf-signed-plus-orphan.pdf",
+   "sha256": "6fcfcaa3dc3c79593fc3ba3a86d6d2ac276618f9c0ba3c78a31bd1093d2d0a05"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-5/morning-U1-dense+977-fixed-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-5/morning-U1-dense+977-fixed-signed-plus-orphan.pdf",
+   "sha256": "896ecbc91dc088050c246d73c5619ed86f390c8777413bfba2d3c05e1e9819c1"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-5/morning-U2-dense+catalog-info-removed-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-5/morning-U2-dense+catalog-info-removed-signed-plus-orphan.pdf",
+   "sha256": "1e097ee935efae3422069f653af41748251558d4bb5ecd684245cce4bd3c4769"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-5/morning-U3-sparse+977-fixed-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-5/morning-U3-sparse+977-fixed-signed-plus-orphan.pdf",
+   "sha256": "cdac3ae4c5b33c642c02251cf8f0db41acaa25fa048a7022f4cca698cbee12e4"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-5/morning-U4-sparse+catalog-info-removed-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-5/morning-U4-sparse+catalog-info-removed-signed-plus-orphan.pdf",
+   "sha256": "70e9eb1526513900d05320ce79287dfc908b2ed4a538c3266cd7ae719ff7a8c4"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants-5/morning-U5-sparse-rebuilt-control-signed-plus-orphan.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants-5/morning-U5-sparse-rebuilt-control-signed-plus-orphan.pdf",
+   "sha256": "21bc94b570bd821dd429e337acc490efa3318f1f9a98d3747785672f44b632a1"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-A-original-rejected.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-A-original-rejected.pdf",
+   "sha256": "7ee5dad113f2a8844286a890a3b4409538bf586f7a7430e5a4e05c69d896e8e5"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-B-page-only.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-B-page-only.pdf",
+   "sha256": "0508a97cf1981855960203d9e038b9922464db815e4ae2368e5f31616e44ac37"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-C-widget-only.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-C-widget-only.pdf",
+   "sha256": "33daaa50d3006883568d6937e4de645aa8e518a1180fc8e904b80e7cb2a7ea94"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-D-page-and-widget-same-size-and-id.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-D-page-and-widget-same-size-and-id.pdf",
+   "sha256": "9680d1a99be597c097b9a86932ae49a600e4d65b97da59dba24ef2aea3a5f742"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-E-font-dict-only.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-E-font-dict-only.pdf",
+   "sha256": "25462b52b12138ab0726c5cd2fcec34c2b23263a3baef980532cf3fd8fa8a846"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-F-new-orphan-object-only.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-F-new-orphan-object-only.pdf",
+   "sha256": "3ed6e0ebb94de43d43d4d9470b16343bcf86c72f11e4a7c151b42b17cf3bbff3"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-G-valid-control.pdf",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/morning-variants/morning-G-valid-control.pdf",
+   "sha256": "5037574407fdf7c778a69f5dbf9c33316f87866b5c8cc7035accd12889e2de35"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S01-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S01-SignatureOne.png",
+   "sha256": "3686d561d191d5269e86a3a438aabe1a6448c2398bea916dde44d5f7d1709413"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S02-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S02-SignatureOne.png",
+   "sha256": "00756584f01db0878c822006beaf77a92375db279ad2498ebefd6e502711c970"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S03-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S03-SignatureOne.png",
+   "sha256": "5c61f18e0ea3bd8625e74a17582c55af1b6f6780b73dd3c98b5a3bfdce58327b"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S04-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S04-SignatureOne.png",
+   "sha256": "af435bef82452f0a37cff117f5658e601c6bb6a80339a5605d26ce5df19229b2"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S05-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S05-SignatureOne.png",
+   "sha256": "9d28ca26ecc075d33802d10ce1c33d8b25d811be56f158fd8c73b6dbffd85595"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S06-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S06-SignatureOne.png",
+   "sha256": "fc3c0380e4b10a3e704bc3fb746bd50ebee18fc5d54e3facbf047cb188f96907"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S07-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S07-SignatureOne.png",
+   "sha256": "12b69bb6b41cb448978f300b3b00ca7c30a2e880764a38aaf3feca3c60ec89bb"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S07-SignatureTwo.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S07-SignatureTwo.png",
+   "sha256": "8a11f5b7298b8c1912211bf828945070e319f2217b313b7f2579c50b04100923"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S08-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S08-SignatureOne.png",
+   "sha256": "efb77db4827a71988865710707b42c24e16cefcb5a533f547e77a6a6f8424e88"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S08-SignatureThree.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S08-SignatureThree.png",
+   "sha256": "cef1b0e1621a29c7d686ca1360a6a440d14e02e08e6ad97e736e01aa73b33601"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S09-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S09-SignatureOne.png",
+   "sha256": "fe0ddaceaeed1eb7fe4a680f9908c4630dfeb11d535421355796663c82828266"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S10-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S10-SignatureOne.png",
+   "sha256": "57c65ad8ce1a7e7eba5a8b602c7e652ca988fc856fce9f91fbfe1c27128dcbd6"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S11-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S11-SignatureOne.png",
+   "sha256": "6a4013d439219dab65226e49ab71c58608b13403e4a625c8bee0300e74a596e6"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S12-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S12-SignatureOne.png",
+   "sha256": "b9f9d33ed1ccb3a950f3c2c1d4bcf7bea849e3354814b0bdf94e63a365549d03"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S13-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S13-SignatureOne.png",
+   "sha256": "9282d86b657b1fb83b1d783c49e0a1f5f833161e45e471255bc3423c9dc9fc48"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S14-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S14-SignatureOne.png",
+   "sha256": "397d7d8a45e67eff08f4b1de84ddc480a6974f9d899f0a4116c3b00a7bf13bb7"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S15-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S15-SignatureOne.png",
+   "sha256": "3baa68852aca636d2d13e9e58605c5626d2709da3bb32797937733a1b2c5d8a3"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S16-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S16-SignatureOne.png",
+   "sha256": "88d48da1b29a0eda1147c981982dd1440a5f1b9125379a14e4b5f58caec16dca"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S17-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S17-SignatureOne.png",
+   "sha256": "42313752093df5fd9e4f43688ce296695eebbbb018f7b9650d48bd10e3bf2890"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S18-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S18-SignatureOne.png",
+   "sha256": "efc6fdf694d88e619bc2ad58e39ac05168857d9e8456c12277c6895139a54a37"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S19-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S19-SignatureOne.png",
+   "sha256": "78bd9238c39db2b018c068b202179fb8d6837951c22cc01e5915b82718348cf0"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S20-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/S20-SignatureOne.png",
+   "sha256": "e2491736eabe996c96cf35f18be769995b9e001cc69433275fbee6ebaf4d652e"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/X01-SignatureOne.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/signed-inline-pages/v1/acrobat-screenshots/X01-SignatureOne.png",
+   "sha256": "169752ada26eba6a0d913537ceb25195d2fe1d36b483be6808b8b11e5e250cee"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/weak-annotations/acrobat-evidence/approval-indirect-annotations-rewrite-reference-writer.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/weak-annotations/acrobat-evidence/approval-indirect-annotations-rewrite-reference-writer.png",
+   "sha256": "507ed34d418c2ce70e0823dd89e6706a59d19595d3076ce1a3b7c2daa82a3732"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/weak-annotations/acrobat-evidence/approval-inline-control.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/weak-annotations/acrobat-evidence/approval-inline-control.png",
+   "sha256": "dfd31a088bdaa1c1df580c4576dc5b657e923a276229eeccf54f305d37059e67"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/weak-annotations/acrobat-evidence/approval-inline-rewrite-size-preserved.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/weak-annotations/acrobat-evidence/approval-inline-rewrite-size-preserved.png",
+   "sha256": "60e552eeb7d7754d51f5e21df2adcbbd0131ff3b83f55770af47ab720290447d"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/weak-annotations/acrobat-evidence/corpus-v3-54.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/weak-annotations/acrobat-evidence/corpus-v3-54.png",
+   "sha256": "1d4fd525852f12bb9943440523ed8946999463de4d65b6a9fd565a6eab0f3b6e"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/signature-compat/weak-annotations/acrobat-evidence/p3-indirect-rewrite.png",
+   "upstream": "packages/engine/main/test/fixtures/signature-compat/weak-annotations/acrobat-evidence/p3-indirect-rewrite.png",
+   "sha256": "36d059e64afc6ce73d2d4b0a794bb7568aa59c6b879e96f18c5ff05ec97d7c73"
+  },
+  {
+   "path": "packages/engine/main/test/fixtures/uscis-i-140-protected.pdf",
+   "upstream": "packages/engine/main/test/fixtures/uscis-i-140-protected.pdf",
+   "sha256": "d01f5e4f25d7057585f889c32b17ec32ffad8058a126dbe552afcccab4bbd1a9"
+  },
+  {
+   "path": "packages/engine/runtime/test/redaction-perf/fixtures/color-jpeg.pdf",
+   "upstream": "packages/engine/runtime/test/redaction-perf/fixtures/color-jpeg.pdf",
+   "sha256": "7b31a8d88ace867828a69bdef48f4ffb324ae9f053ecdbf0a269be36ebbee74d"
+  },
+  {
+   "path": "packages/engine/runtime/test/redaction-perf/fixtures/color-jpx.pdf",
+   "upstream": "packages/engine/runtime/test/redaction-perf/fixtures/color-jpx.pdf",
+   "sha256": "097b9267f11474397d699fa4e836315650a6dbb4fb0042362610097b5e27f248"
+  },
+  {
+   "path": "packages/engine/runtime/test/redaction-perf/fixtures/gray-jpeg.pdf",
+   "upstream": "packages/engine/runtime/test/redaction-perf/fixtures/gray-jpeg.pdf",
+   "sha256": "6ace05101e3bfb5c9e3738dbb801a897dcb99bc58b90274fae22546a3d07fe13"
+  },
+  {
+   "path": "packages/engine/runtime/test/redaction-perf/fixtures/gray-jpx.pdf",
+   "upstream": "packages/engine/runtime/test/redaction-perf/fixtures/gray-jpx.pdf",
+   "sha256": "eb454c715a2ba755c6979c04c2d8894826ef6f954ea73e1186d37f131ea643c5"
+  },
+  {
+   "path": "packages/engine/runtime/test/render-baseline/fixtures/image-masks.pdf",
+   "upstream": "packages/engine/runtime/test/render-baseline/fixtures/image-masks.pdf",
+   "sha256": "268dc5f234b7cd0e7bca4dc6a416bdfc5975f958aaf9f7412f58588f55ff3d2f"
+  },
+  {
+   "path": "packages/plugin/form/test/fixtures/i-140.pdf",
+   "upstream": "packages/plugin/form/test/fixtures/i-140.pdf",
+   "sha256": "d01f5e4f25d7057585f889c32b17ec32ffad8058a126dbe552afcccab4bbd1a9"
+  },
+  {
+   "path": "packages/viewer/main/public/ebook.pdf",
+   "upstream": "packages/viewer/main/public/ebook.pdf",
+   "sha256": "2e539f62b5fa605fc33b038ff31f019c94123342115a0c1e52d741ca2f737997"
+  },
+  {
+   "path": "packages/viewer/main/public/fonts/Roboto-Regular.ttf",
+   "upstream": "packages/viewer/main/public/fonts/Roboto-Regular.ttf",
+   "sha256": "797e35f7f5d6020a5c6ea13b42ecd668bcfb3bbc4baa0e74773527e5b6cb3174"
+  }
+ ]
+}

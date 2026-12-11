@@ -1,0 +1,50 @@
+{
+  "name": "@bm-pdf-view/plugin-page-edit",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Page editing for EmbedPDF: rotates, reorders, inserts and deletes pages.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": "./dist/index.js",
+      "./contract": "./dist/contract.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*",
+    "@bm-pdf-view/engine": "workspace:*",
+    "@bm-pdf-view/engine-core": "workspace:*",
+    "@bm-pdf-view/plugin-history": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/plugin/page-edit"
+  }
+}

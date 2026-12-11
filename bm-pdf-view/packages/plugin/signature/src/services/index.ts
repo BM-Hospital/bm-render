@@ -1,0 +1,32 @@
+/**
+ * Plugin-private services every area is built on (not the kernel): the
+ * events, the busy bracket and engine doors, authority, the sibling plugins
+ * and mark resolution.
+ */
+import { createAuthority, type SignatureAuthority } from './authority';
+import type { SignatureContext } from './context';
+import { createEvents, type SignatureEvents } from './events';
+import { createMarks, type SignatureMarks } from './marks';
+import { resolveSiblings, type SignatureSiblings } from './siblings';
+import { createStore, type SignatureStore } from './store';
+
+export type { SignatureContext } from './context';
+
+export interface SignatureServices {
+  readonly events: SignatureEvents;
+  readonly store: SignatureStore;
+  readonly authority: SignatureAuthority;
+  readonly siblings: SignatureSiblings;
+  readonly marks: SignatureMarks;
+}
+
+export function createServices(ctx: SignatureContext): SignatureServices {
+  const siblings = resolveSiblings(ctx);
+  return {
+    events: createEvents(ctx),
+    store: createStore(ctx),
+    authority: createAuthority(ctx, siblings),
+    siblings,
+    marks: createMarks(siblings),
+  };
+}

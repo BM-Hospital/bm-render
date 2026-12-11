@@ -1,0 +1,88 @@
+import type { PdfDestination } from '@bm-pdf-view/engine-core/runtime';
+import { toPageRef } from '@bm-pdf-view/engine-core/runtime';
+import type { PdfFunctions, PdfRuntimeMemory, Ptr } from '@bm-pdf-view/engine-runtime';
+
+import { withScratchN } from '../../runtime/memory/scratch';
+import { F32_BYTES, readF32, readI32 } from '../../runtime/memory/structs';
+import { U64_BYTES } from '../../runtime/memory/u64';
+import { DEST_VIEW } from './destinationViewCodes';
+
+const MAX_VIEW_PARAMS = 4; // /FitR carries the most: left, bottom, right, top
+
+/**
+ * Materialise one explicit `PdfDestination` from a live `destPtr`. PDFium
+ * already resolved named destinations before handing us the pointer, so
+ * only explicit arrays arrive here (the rule `PdfDestination` documents).
+ *
+ * Returns `null` when the destination is unreadable: no visible indirect page
+ * in the document, or an unknown fit type. Coordinates stay raw PDF user
+ * space — no conversion at this layer.
+ *
+ * Shared by the link reader, `goto` action-node payloads, and the document
+ * `openDestination`; the outline/bookmark port reuses it too.
+ */
+export function readDestination(
+  fn: PdfFunctions,
+  mem: PdfRuntimeMemory,
+  docPtr: Ptr,
+  destPtr: Ptr,
+): PdfDestination | null {
+  const pageObjectNumber = fn.EPDFDest_GetPageObjectNumber(docPtr, destPtr);
+  if (pageObjectNumber === 0) return null;
+  const page = toPageRef(pageObjectNumber);
+
+  const view = withScratchN(
+    mem,
+    // `unsigned long* pNumParams`: 8 bytes on native, 4 on wasm32.
+    [U64_BYTES, MAX_VIEW_PARAMS * F32_BYTES],
+    ([countPtr, paramsPtr]) => {
+      const code = fn.FPDFDest_GetView(destPtr, countPtr, paramsPtr);
+      const count = Math.min(readI32(mem, countPtr), MAX_VIEW_PARAMS);
+      const params: number[] = [];
+      for (let i = 0; i < count; i++) params.push(readF32(mem, paramsPtr, i * F32_BYTES));
+      return { code, params };
+    },
+  );
+  // A null param (the viewer keeps its value) reads as `null`, not the 0
+  // `FPDFDest_GetView` reports for it.
+  const nulls = fn.EPDFDest_GetViewNullParams(destPtr);
+  const at = (i: number): number | null =>
+    i < view.params.length && (nulls & (1 << i)) === 0 ? view.params[i]! : null;
+
+  switch (view.code) {
+    case DEST_VIEW.xyz: {
+      // `/XYZ left top zoom`, read like every other view, so a short array
+      // keeps the params it has. A zoom of 0 means the same as null and reads
+      // as null, the one form `createDestination` writes.
+      const zoom = at(2);
+      return { kind: 'xyz', page, left: at(0), top: at(1), zoom: zoom === 0 ? null : zoom };
+    }
+    case DEST_VIEW.fit:
+      return { kind: 'fit', page };
+    case DEST_VIEW.fitH:
+      return { kind: 'fitH', page, top: at(0) };
+    case DEST_VIEW.fitV:
+      return { kind: 'fitV', page, left: at(0) };
+    case DEST_VIEW.fitR: {
+      // /FitR is only meaningful with the full rect; a malformed one
+      // degrades to the whole page rather than inventing coordinates.
+      if (view.params.length < 4) return { kind: 'fit', page };
+      return {
+        kind: 'fitR',
+        page,
+        left: view.params[0]!,
+        bottom: view.params[1]!,
+        right: view.params[2]!,
+        top: view.params[3]!,
+      };
+    }
+    case DEST_VIEW.fitB:
+      return { kind: 'fitB', page };
+    case DEST_VIEW.fitBH:
+      return { kind: 'fitBH', page, top: at(0) };
+    case DEST_VIEW.fitBV:
+      return { kind: 'fitBV', page, left: at(0) };
+    default:
+      return null;
+  }
+}

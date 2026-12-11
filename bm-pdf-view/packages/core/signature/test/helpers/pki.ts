@@ -1,0 +1,170 @@
+import * as asn1js from 'asn1js';
+import * as pkijs from 'pkijs';
+
+import { ensureEngine, randomPositiveInteger, toArrayBuffer } from '../../src/cms/engine';
+import { OID } from '../../src/cms/oids';
+import { x509Time } from '../../src/cms/time';
+import { generateSigningKeyPair, webCryptoSigner, type RawSigner } from '../../src/index';
+
+/** A key pair and its certificate, for building the small hierarchies a trust test needs. */
+export interface TestIdentity {
+  /** DER of the identity's certificate. */
+  certificate: Uint8Array;
+  keys: CryptoKeyPair;
+  /** Signs with the identity's key; its chain is its certificate, then its issuers'. */
+  signer: RawSigner;
+}
+
+const DAY = 24 * 3600 * 1000;
+
+/** A key a test identity signs with. */
+export type TestKey =
+  | { name: 'RSA'; bits: 2048 | 4096 }
+  | { name: 'ECDSA'; curve: 'P-256' | 'P-384' };
+
+/** A private extension under the enterprise number RFC 5612 sets aside for examples. */
+const FILLER_EXTENSION = '1.3.6.1.4.1.32473.1';
+
+async function keysFor(key: TestKey = { name: 'RSA', bits: 2048 }): Promise<CryptoKeyPair> {
+  if (key.name === 'RSA' && key.bits === 2048) {
+    return generateSigningKeyPair('RSA-PKCS1-v1_5', 'sha256', true);
+  }
+  return (await globalThis.crypto.subtle.generateKey(
+    key.name === 'ECDSA'
+      ? { name: 'ECDSA', namedCurve: key.curve }
+      : {
+          name: 'RSASSA-PKCS1-v1_5',
+          modulusLength: key.bits,
+          publicExponent: new Uint8Array([1, 0, 1]),
+          hash: 'SHA-256',
+        },
+    true,
+    ['sign', 'verify'],
+  )) as CryptoKeyPair;
+}
+
+/**
+ * Make a certificate: self-signed, or issued by `issuer`. `ca` makes it a certificate authority
+ * (key usage `digitalSignature | keyCertSign`); otherwise its key usage is `digitalSignature`
+ * alone. `purposes` adds an extended key usage, critical unless `purposesCritical` is false.
+ */
+export async function createIdentity(input: {
+  commonName: string;
+  issuer?: TestIdentity;
+  ca?: boolean;
+  purposes?: string[];
+  purposesCritical?: boolean;
+  notBefore?: Date;
+  notAfter?: Date;
+  /** The identity's key. Default RSA 2048. */
+  key?: TestKey;
+  /**
+   * Bytes of filler in a private extension, which readers ignore: the room a real certificate's
+   * policies and statements take.
+   */
+  padding?: number;
+}): Promise<TestIdentity> {
+  ensureEngine();
+  const keys = await keysFor(input.key);
+  const cert = new pkijs.Certificate();
+  cert.version = 2;
+  cert.serialNumber = new asn1js.Integer({ valueHex: toArrayBuffer(randomPositiveInteger()) });
+  cert.subject.typesAndValues.push(
+    new pkijs.AttributeTypeAndValue({
+      type: OID.commonName,
+      value: new asn1js.Utf8String({ value: input.commonName }),
+    }),
+  );
+  cert.issuer = input.issuer
+    ? pkijs.Certificate.fromBER(toArrayBuffer(input.issuer.certificate)).subject
+    : cert.subject;
+  cert.notBefore = x509Time(input.notBefore ?? new Date(Date.now() - DAY));
+  cert.notAfter = x509Time(input.notAfter ?? new Date(Date.now() + 365 * DAY));
+
+  const basicConstraints = new pkijs.BasicConstraints({ cA: input.ca === true });
+  const keyUsage = input.ca
+    ? new asn1js.BitString({ valueHex: new Uint8Array([0x84]).buffer, unusedBits: 2 })
+    : new asn1js.BitString({ valueHex: new Uint8Array([0x80]).buffer, unusedBits: 7 });
+  cert.extensions = [
+    new pkijs.Extension({
+      extnID: OID.basicConstraints,
+      critical: true,
+      extnValue: basicConstraints.toSchema().toBER(false),
+      parsedValue: basicConstraints,
+    }),
+    new pkijs.Extension({ extnID: OID.keyUsage, critical: true, extnValue: keyUsage.toBER(false) }),
+  ];
+  if (input.padding) {
+    cert.extensions.push(
+      new pkijs.Extension({
+        extnID: FILLER_EXTENSION,
+        critical: false,
+        extnValue: new asn1js.OctetString({
+          valueHex: new Uint8Array(input.padding).buffer,
+        }).toBER(false),
+      }),
+    );
+  }
+  if (input.purposes) {
+    const extendedKeyUsage = new pkijs.ExtKeyUsage({ keyPurposes: input.purposes });
+    cert.extensions.push(
+      new pkijs.Extension({
+        extnID: OID.extendedKeyUsage,
+        critical: input.purposesCritical !== false,
+        extnValue: extendedKeyUsage.toSchema().toBER(false),
+        parsedValue: extendedKeyUsage,
+      }),
+    );
+  }
+  await cert.subjectPublicKeyInfo.importKey(keys.publicKey);
+  await cert.sign(input.issuer?.keys.privateKey ?? keys.privateKey, 'SHA-256');
+  const certificate = new Uint8Array(cert.toSchema(true).toBER(false));
+  return {
+    certificate,
+    keys,
+    signer: webCryptoSigner({
+      privateKey: keys.privateKey,
+      certificateChain: [certificate, ...(input.issuer?.signer.certificateChain ?? [])],
+      hash: 'sha256',
+    }),
+  };
+}
+
+/**
+ * `identity`'s certificate issued again by `issuer`: the same subject, key, validity and
+ * extensions, under another issuer and serial number. With a root as `identity` this is a
+ * cross-signed root; with a root of the same name as `issuer`, it rolls that root over to a new key.
+ */
+export async function reissued(identity: TestIdentity, issuer: TestIdentity): Promise<Uint8Array> {
+  ensureEngine();
+  const original = pkijs.Certificate.fromBER(toArrayBuffer(identity.certificate));
+  const cert = new pkijs.Certificate();
+  cert.version = 2;
+  cert.serialNumber = new asn1js.Integer({ valueHex: toArrayBuffer(randomPositiveInteger()) });
+  cert.subject = original.subject;
+  cert.issuer = pkijs.Certificate.fromBER(toArrayBuffer(issuer.certificate)).subject;
+  cert.notBefore = original.notBefore;
+  cert.notAfter = original.notAfter;
+  cert.extensions = original.extensions;
+  cert.subjectPublicKeyInfo = original.subjectPublicKeyInfo;
+  await cert.sign(issuer.keys.privateKey, 'SHA-256');
+  return new Uint8Array(cert.toSchema(true).toBER(false));
+}
+
+/** A certificate authority: self-signed, or issued by another one. */
+export function createAuthorityRoot(
+  commonName: string,
+  issuer?: TestIdentity,
+  validity: { notBefore?: Date; notAfter?: Date } = {},
+) {
+  return createIdentity({ commonName, issuer, ca: true, ...validity });
+}
+
+/** A timestamp authority's certificate: timestamping is its only purpose, marked critical. */
+export function createTimestampAuthorityIdentity(
+  commonName: string,
+  issuer?: TestIdentity,
+  validity: { notBefore?: Date; notAfter?: Date } = {},
+) {
+  return createIdentity({ commonName, issuer, purposes: [OID.timeStamping], ...validity });
+}

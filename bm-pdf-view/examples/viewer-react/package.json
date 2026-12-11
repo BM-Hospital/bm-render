@@ -1,0 +1,25 @@
+{
+  "name": "@bm-pdf-view/example-viewer-react",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The React viewer with two components of the app inside it: a status picker in the toolbar and a tab bar of its own.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bm-pdf-view/react": "workspace:*",
+    "@bm-pdf-view/viewer-react": "workspace:*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

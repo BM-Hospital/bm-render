@@ -1,0 +1,24 @@
+{
+  "name": "@bm-pdf-view/tooling-build",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The one build preset for bm-pdf-view packages: epdf-build derives entries from package.json exports and produces ESM plus TypeScript 7 (tsgo) declarations via tsdown + rolldown.",
+  "bin": {
+    "epdf-build": "./src/epdf-build.ts"
+  },
+  "exports": {
+    ".": "./src/preset.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@arethetypeswrong/core": "^0.18.5",
+    "publint": "^0.3.21",
+    "tsdown": "catalog:",
+    "typescript": "catalog:"
+  },
+  "license": "Apache-2.0"
+}

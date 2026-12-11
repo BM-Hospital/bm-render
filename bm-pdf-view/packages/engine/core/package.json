@@ -1,0 +1,90 @@
+{
+  "name": "@bm-pdf-view/engine-core",
+  "version": "0.1.0",
+  "private": false,
+  "description": "The contract every EmbedPDF engine follows: its types, its errors and the shape of every call.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./conformance": {
+      "development": "./src/conformance.ts",
+      "default": "./dist/conformance.js"
+    },
+    "./public": {
+      "development": "./src/public.ts",
+      "default": "./dist/public.js"
+    },
+    "./runtime": {
+      "development": "./src/runtime.ts",
+      "default": "./dist/runtime.js"
+    },
+    "./validation": {
+      "development": "./src/validation.ts",
+      "default": "./dist/validation.js"
+    },
+    "./wire": {
+      "development": "./src/wire.ts",
+      "default": "./dist/wire.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "generate": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/register-source.mjs scripts/generate-kind-facts.ts",
+    "lint": "eslint src --color",
+    "lint:fix": "eslint src --color --fix",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/engine/core"
+  },
+  "homepage": "https://github.com/BM-Hospital/bm-render/tree/main/bm-pdf-view",
+  "bugs": {
+    "url": "https://github.com/BM-Hospital/bm-render/issues"
+  },
+  "keywords": [
+    "pdf",
+    "embedpdf",
+    "engine",
+    "engine-core"
+  ],
+  "license": "Apache-2.0",
+  "dependencies": {
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": "./dist/index.js",
+      "./conformance": "./dist/conformance.js",
+      "./public": "./dist/public.js",
+      "./runtime": "./dist/runtime.js",
+      "./validation": "./dist/validation.js",
+      "./wire": "./dist/wire.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "sideEffects": false,
+  "epdf": {
+    "devExports": "development"
+  }
+}

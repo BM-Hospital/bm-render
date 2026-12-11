@@ -1,0 +1,16 @@
+bm-pdf-view
+Copyright 2026 hunghg255
+
+This product is derived from EmbedPDF (https://github.com/embedpdf/embed-pdf-viewer),
+commit b1fa1db69bf0f5314b20e79a33c5383258f54ade, Copyright 2026 CloudPDF LTD,
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Changes from upstream: the Vue, Svelte and Angular bindings, the CloudPDF
+client/server code, the websites and native (non-WebAssembly) runtimes were
+removed; packages were renamed from @embedpdf/* to @bm-pdf-view/*; the build was
+moved to TypeScript 7, tsdown, Rolldown and Vite 8. Individual files keep their
+upstream notices.
+
+The PDF runtime (packages/engine/runtime/npm/wasm32/lib) is a prebuilt
+WebAssembly build of PDFium, taken from @embedpdf/engine-runtime-wasm32@3.6.0;
+its licenses are listed in packages/engine/runtime/npm/wasm32/NOTICE.md.

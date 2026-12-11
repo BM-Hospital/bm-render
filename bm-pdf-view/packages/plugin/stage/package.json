@@ -1,0 +1,56 @@
+{
+  "name": "@bm-pdf-view/plugin-stage",
+  "version": "0.1.0",
+  "private": false,
+  "description": "The Stage plugin: one coordinate core (scroll + viewport + zoom + pan + spread) built on @bm-pdf-view/core-stage. Pure intents & selectors; no DOM.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./commands": "./src/commands.ts",
+    "./contract": "./src/contract.ts",
+    "./contract/host": "./src/host-contract.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": "./dist/index.js",
+      "./commands": "./dist/commands.js",
+      "./contract": "./dist/contract.js",
+      "./contract/host": "./dist/contract/host.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core-geometry": "workspace:*",
+    "@bm-pdf-view/core": "workspace:*",
+    "@bm-pdf-view/plugin-interaction": "workspace:*",
+    "@bm-pdf-view/core-stage": "workspace:*",
+    "@bm-pdf-view/plugin-actions": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*",
+    "@bm-pdf-view/engine": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/plugin/stage"
+  }
+}

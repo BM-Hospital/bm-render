@@ -1,0 +1,80 @@
+{
+  "name": "@bm-pdf-view/plugin-annotation",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Annotation feature plugin: the pure annotation-core wired to the engine repository (optimistic create/patch/delete) + the interaction hub (ambient edit + draw tools). Behaviors (forms) plug in here.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./authoring": "./src/authoring.ts",
+    "./commands": "./src/commands.ts",
+    "./contract": "./src/contract.ts",
+    "./contract/host": "./src/host-contract.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "import": "./dist/index.js",
+        "require": "./dist/index.cjs"
+      },
+      "./authoring": {
+        "import": "./dist/authoring.js",
+        "require": "./dist/authoring.cjs"
+      },
+      "./commands": {
+        "import": "./dist/commands.js",
+        "require": "./dist/commands.cjs"
+      },
+      "./contract": {
+        "import": "./dist/contract.js",
+        "require": "./dist/contract.cjs"
+      },
+      "./contract/host": {
+        "import": "./dist/contract/host.js",
+        "require": "./dist/contract/host.cjs"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p test/tools/plain-js/tsconfig.json && tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core": "workspace:*",
+    "@bm-pdf-view/core-annotation": "workspace:*",
+    "@bm-pdf-view/core-fonts": "workspace:*",
+    "@bm-pdf-view/core-geometry": "workspace:*",
+    "@bm-pdf-view/plugin-interaction": "workspace:*",
+    "@bm-pdf-view/plugin-selection": "workspace:*",
+    "@bm-pdf-view/plugin-render": "workspace:*",
+    "@bm-pdf-view/engine-core": "workspace:*",
+    "@bm-pdf-view/plugin-actions": "workspace:*",
+    "@bm-pdf-view/core-acrojs": "workspace:*",
+    "@bm-pdf-view/plugin-fonts": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/plugin/annotation"
+  }
+}

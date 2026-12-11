@@ -1,0 +1,59 @@
+{
+  "name": "@bm-pdf-view/core-signature",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Digital signatures for EmbedPDF: signs a PDF and validates the signatures it has. No DOM.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": "./dist/index.js",
+      "./server": "./dist/server.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bm-pdf-view/engine-core": "workspace:*",
+    "asn1js": "^4.0.0",
+    "pkijs": "^4.0.1"
+  },
+  "devDependencies": {
+    "@bm-pdf-view/engine": "workspace:*",
+    "@bm-pdf-view/tooling-build": "workspace:*",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "epdf": {
+    "bundleInCjs": [
+      "pkijs",
+      "asn1js",
+      "bytestreamjs",
+      "@peculiar/utils",
+      "@noble/hashes"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/core/signature"
+  }
+}

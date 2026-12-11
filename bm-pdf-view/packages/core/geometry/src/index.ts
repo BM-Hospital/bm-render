@@ -1,0 +1,684 @@
+/**
+ * @bm-pdf-view/core-geometry — the viewer's pure 2D coordinate primitives.
+ *
+ * The bottom of the pyramid: stage-core (layout), plugin-stage (`pageToWorld`),
+ * and every framework adapter (`toPagePoint` hit-testing) all sit on these.
+ * Zero dependencies, DOM-free, serializable — Rust-portable.
+ *
+ * The page-rotation transforms are the reason this package exists: the same
+ * quarter-turn maps content↔box in both directions, and that one rule must not
+ * be hand-written (and drift, or be bug-fixed in only one of four adapters).
+ */
+
+export interface Point {
+  x: number;
+  y: number;
+}
+export interface Size {
+  width: number;
+  height: number;
+}
+/**
+ * A rectangle in page space: top-left origin, y-down, in points. What every
+ * viewer and engine API speaks — annotation rects, `stage.reveal`, selection
+ * and search rects, render boxes.
+ */
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * The bounding box of a set of rects (null for the empty set). Space-
+ * agnostic: works on any y-down `{x,y,width,height}` rects — search hit
+ * bounds, selection line-merge unions, multi-quad annotation extents.
+ */
+export function boundsOfRects(rects: readonly Rect[]): Rect | null {
+  if (rects.length === 0) return null;
+  let x1 = Infinity;
+  let y1 = Infinity;
+  let x2 = -Infinity;
+  let y2 = -Infinity;
+  for (const rect of rects) {
+    x1 = Math.min(x1, rect.x);
+    y1 = Math.min(y1, rect.y);
+    x2 = Math.max(x2, rect.x + rect.width);
+    y2 = Math.max(y2, rect.y + rect.height);
+  }
+  return { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
+}
+
+/**
+ * Intersection of two y-down rects — zero-sized (width/height 0, origin at
+ * the would-be corner) when disjoint, so callers can test `width > 0`
+ * without a null branch. Space-agnostic like {@link boundsOfRects}: view-px
+ * viewport ∩ footprint, page-point visibility ∩ tile footprints, ….
+ */
+export function intersectRects(left: Rect, right: Rect): Rect {
+  const x = Math.max(left.x, right.x);
+  const y = Math.max(left.y, right.y);
+  return {
+    x,
+    y,
+    width: Math.max(0, Math.min(left.x + left.width, right.x + right.width) - x),
+    height: Math.max(0, Math.min(left.y + left.height, right.y + right.height) - y),
+  };
+}
+
+/** The axis-aligned rect spanned by two corners, in any order — a drag box. */
+export function rectFromCorners(from: Point, to: Point): Rect {
+  return {
+    x: Math.min(from.x, to.x),
+    y: Math.min(from.y, to.y),
+    width: Math.abs(to.x - from.x),
+    height: Math.abs(to.y - from.y),
+  };
+}
+
+/** Whether a rect contains a point, edges inclusive. Space-agnostic. */
+export function rectContains(rect: Rect, point: Point): boolean {
+  return (
+    point.x >= rect.x &&
+    point.x <= rect.x + rect.width &&
+    point.y >= rect.y &&
+    point.y <= rect.y + rect.height
+  );
+}
+
+/** Positive-area overlap of two rects — touching edges do not count. */
+export function rectsOverlap(left: Rect, right: Rect): boolean {
+  const overlap = intersectRects(left, right);
+  return overlap.width > 0 && overlap.height > 0;
+}
+
+/**
+ * The largest rect of `content`'s proportions inside `box`, centred in it:
+ * CSS `object-fit: contain`. `box` itself when `content` has no area.
+ */
+export function containedRect(content: Size, box: Rect): Rect {
+  if (content.width <= 0 || content.height <= 0) return box;
+  const scale = Math.min(box.width / content.width, box.height / content.height);
+  const width = content.width * scale;
+  const height = content.height * scale;
+  return {
+    x: box.x + (box.width - width) / 2,
+    y: box.y + (box.height - height) / 2,
+    width,
+    height,
+  };
+}
+
+/**
+ * Quarter-turn display rotation, degrees clockwise. The viewer-side notion of a
+ * page's on-screen rotation — the total = (document /Rotate + any view
+ * rotation), resolved by the shell. Structurally identical to the engine's
+ * `Rotation`, so the two interoperate without this package depending on the
+ * engine.
+ */
+export type Rotation = 0 | 90 | 180 | 270;
+
+/**
+ * Reserved chrome real estate around a page, one thickness per side (screen px
+ * in the shell; world units in the pure layout). The page content sits inset
+ * by these; the bands hold box-space chrome (labels, buttons, rails) that does
+ * not rotate. The layout reserves the matching space so nothing overlaps.
+ */
+export interface PageFrame {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+export const NO_FRAME: PageFrame = { top: 0, right: 0, bottom: 0, left: 0 };
+
+/** True for the quarter-turns that swap a page's width and height. */
+export function isQuarterTurn(rotation: Rotation): boolean {
+  return rotation === 90 || rotation === 270;
+}
+
+/**
+ * Compose two quarter-turn rotations (mod 360). The way the shell resolves a
+ * page's total display rotation — `addRotations(page /Rotate, view rotation)`
+ * — so the wrap arithmetic is never hand-written (and drift) per call site.
+ */
+export function addRotations(left: Rotation, right: Rotation): Rotation {
+  return ((left + right) % 360) as Rotation;
+}
+
+/**
+ * Snap a view-px value to the device pixel grid: round to a whole device pixel,
+ * back to view px. Used for a page's screen position so a CSS-rotated page lands
+ * on the grid (no sub-pixel anti-aliased fringe). The shell never hand-rounds.
+ */
+export function snapToDevice(value: number, dpr: number): number {
+  return Math.round(value * dpr) / dpr;
+}
+
+/** A page's on-screen footprint: width and height swapped for quarter-turns. */
+export function displaySize(content: Size, rotation: Rotation): Size {
+  return isQuarterTurn(rotation)
+    ? { width: content.height, height: content.width }
+    : { width: content.width, height: content.height };
+}
+
+/**
+ * The engine's `kind:'width'` height rule, replicated exactly so the viewer can
+ * predict the rendered bitmap's height up front — the page box is sized to it,
+ * so the box matches the bitmap with no reflow and no 1px seam.
+ *
+ * Mirrors `PageRenderReader.resolveDeviceSize` (engine-services): we render the
+ * page un-rotated (CSS applies the rotation), so there is no width/height swap
+ * here — `pageSize` is the page's own points. Must stay in lockstep with that
+ * function; the round-trip test in the render plugin asserts they agree.
+ */
+export function deviceHeightForWidth(pageSize: Size, deviceWidth: number): number {
+  return Math.max(1, Math.round((deviceWidth * pageSize.height) / pageSize.width));
+}
+
+/**
+ * The single per-page bridge between the viewer's three coordinate spaces, all
+ * top-left origin, y-down. Page space is the engine's own, so engine values
+ * need no hop of their own.
+ *
+ *   page space     page-local points, top-left, y-down — un-rotated page frame
+ *   view space     platform logical px (web: CSS px) — layout, DOM, pointer events
+ *   device space   physical pixels — the rendered bitmap
+ *
+ * Page-local by design: it knows this page's own box, not where the page sits in
+ * the scene. Placement (camera/layout) stays on `VisiblePage.{x,y}` and positions
+ * the page container; the transform converts everything inside that container. So
+ * it is camera/pan-invariant — it only changes on zoom / rotation / contentScale
+ * / dpr, which makes it cheap to memoize.
+ *
+ * Every plugin and framework adapter consumes this — never `x * scale`, never
+ * `pageToWorld()∘toScreen()`, never `* dpr`. New plugins (annotations, search,
+ * forms) do no coordinate math; new platforms (iOS/Android) inject a different
+ * `scale` and reuse all of it.
+ */
+export interface PageTransform {
+  /**
+   * The page's total display rotation (document /Rotate + any view rotation) —
+   * the same value the transform's matrices were built from, exposed so
+   * consumers that need the quarter-turn itself (an upright-placement rule, a
+   * pointer sample) read it here instead of re-deriving it from the matrix.
+   */
+  readonly rotation: Rotation;
+  /** Display footprint in view px (device-snapped) — the page container's size.
+   *  Width↔height already swapped for quarter-turns. */
+  readonly viewWidth: number;
+  readonly viewHeight: number;
+  /** The un-rotated content box in view px — the size of the wrapper the bitmap
+   *  and page-space overlays live in (before the wrapper's CSS rotation). */
+  readonly contentWidth: number;
+  readonly contentHeight: number;
+  /** Render the (un-rotated) bitmap at exactly this — `viewport: {kind:'width', width: deviceWidth}`.
+   *  Integer device px; `deviceHeight` is the engine's exact derived height. */
+  readonly deviceWidth: number;
+  readonly deviceHeight: number;
+  /** Device px per PDF point (uniform). */
+  readonly renderScale: number;
+  /** View px per PDF point (uniform, device-snapped) — the one factor for
+   *  screen-constant chrome: content units = CSS px ÷ `viewScale`. */
+  readonly viewScale: number;
+  /**
+   * View px per PDF point at 100% zoom — the page's physical baseline:
+   * `viewUnitsPerPoint × userUnit` (web: 96/72 × `/UserUnit`, so 100% maps to
+   * inches on screen, Acrobat-style). What "100%" means for this page.
+   */
+  readonly baseScale: number;
+  /**
+   * The page's zoom relative to its 100% baseline (`viewScale / baseScale`,
+   * dimensionless; exactly 1 at 100% for any `userUnit`). The number
+   * zoom-relative policies consume — e.g. the `/F` NoZoom exemption clamps
+   * its body to `zoom ≤ 1`. Distinct from `viewScale` (a units conversion).
+   */
+  readonly zoom: number;
+  /**
+   * Content point → this page's pixels (the un-rotated content wrapper's local
+   * px). The overlay author's converter: elements inside the wrapper ride its
+   * rotation, so they place in page points and only scale here. Convert at
+   * the last moment — pixels are never stored.
+   */
+  toPixels(point: Point): Point;
+  /** Inverse of {@link toPixels}: wrapper-local px → page point (a pointer
+   *  event inside the wrapper back to the viewer's coordinates). */
+  fromPixels(point: Point): Point;
+  /** Content point → page-local view px in the display box (rotation applied). For
+   *  footprint-space layers (outside the wrapper). */
+  pageToView(point: Point): Point;
+  /** Content rect → its axis-aligned view-px rect (exact for quarter-turns). */
+  pageToViewRect(rect: Rect): Rect;
+  /** Inverse — display-box view px (box-local) → page point. Hit-testing. */
+  viewToPage(point: Point): Point;
+  /** Inverse of {@link pageToViewRect}: display-box view-px rect → its content
+   *  AABB (exact for quarter-turns). The visibility primitive — projecting a
+   *  viewport rect into page points is this, never per-adapter corner math. */
+  viewToPageRect(rect: Rect): Rect;
+  /** CSS `matrix()` mapping page space → this page's display box. Drop it on
+   *  a footprint-space layer (`transform`, `transform-origin: 0 0`) and place
+   *  children in page points — rotation + scale handled for free. */
+  readonly cssMatrix: string;
+}
+
+/**
+ * Build a page's transform from its intrinsic size + the platform/view scale.
+ * `scale` is view px per PDF point (the shell composes it: `viewUnitsPerPoint ×
+ * contentScale × zoom`); `dpr` is device px per view px. Device dimensions snap
+ * to the grid (crisp, no rotation fringe) and follow the engine's width rule
+ * (box == bitmap, no reflow).
+ */
+export function pageTransform(input: {
+  /** Un-rotated page size in PDF points. */
+  pageSize: Size;
+  rotation: Rotation;
+  /** View px per PDF point = viewUnitsPerPoint × contentScale × zoom. */
+  scale: number;
+  /**
+   * View px per PDF point at 100% zoom (`viewUnitsPerPoint × userUnit`) — the
+   * page's physical baseline, so `zoom = viewScale / baseScale` reads as
+   * "percent of Acrobat's 100%". Default = `scale`, i.e. zoom ≈ 1: headless /
+   * standalone callers stay neutral unless they declare a baseline.
+   */
+  baseScale?: number;
+  /** Device px per view px (web: devicePixelRatio). */
+  dpr: number;
+}): PageTransform {
+  const { pageSize, rotation, scale, dpr } = input;
+
+  // Raster: pin the width (snapped to the device grid), derive the height with
+  // the engine's exact rule → uniform scale, integer device px, box == bitmap.
+  const deviceWidth = Math.max(1, Math.round(pageSize.width * scale * dpr));
+  const deviceHeight = deviceHeightForWidth(pageSize, deviceWidth);
+  const renderScale = deviceWidth / pageSize.width;
+
+  // The un-rotated content box in view px, taken from the snapped device dims so
+  // every edge lands on a whole device pixel. The effective view scale is derived
+  // from it (not the raw `scale`) so `pageToView(pageWidth) === content edge`.
+  const content: Size = { width: deviceWidth / dpr, height: deviceHeight / dpr };
+  const viewScale = content.width / pageSize.width;
+  const baseScale = input.baseScale ?? scale;
+  const zoom = baseScale > 0 ? viewScale / baseScale : 1;
+
+  const footprint = displaySize(content, rotation);
+
+  // The two affines this page needs, as Mat2D — the matrix is the source of
+  // truth; the methods and `cssMatrix` below are sugar over it (so they can
+  // never drift).
+  // page point (top-left, y-down) → content view px: pure isotropic scale.
+  const contentMat = [viewScale, 0, 0, viewScale, 0, 0] as Mat2D;
+  // page point → display-box view px: scale + the page's quarter-turn, from
+  // the shared builder (the one quarter-turn encoding).
+  const viewMat = rotateScaleMatrix(viewScale, content.width, content.height, rotation);
+  const invMat = invert(viewMat);
+
+  const toPixels = (point: Point): Point => applyPoint(contentMat, point);
+  const contentInv = invert(contentMat);
+  const fromPixels = (point: Point): Point => applyPoint(contentInv, point);
+  const pageToView = (point: Point): Point => applyPoint(viewMat, point);
+  const viewToPage = (point: Point): Point => applyPoint(invMat, point);
+  const pageToViewRect = (rect: Rect): Rect => applyRect(viewMat, rect);
+  const viewToPageRect = (rect: Rect): Rect => applyRect(invMat, rect);
+  const cssMatrix = matrixToCss(viewMat);
+
+  return {
+    rotation,
+    viewWidth: footprint.width,
+    viewHeight: footprint.height,
+    contentWidth: content.width,
+    contentHeight: content.height,
+    deviceWidth,
+    deviceHeight,
+    renderScale,
+    viewScale,
+    baseScale,
+    zoom,
+    toPixels,
+    fromPixels,
+    pageToView,
+    pageToViewRect,
+    viewToPage,
+    viewToPageRect,
+    cssMatrix,
+  };
+}
+
+/**
+ * Whether two transforms place things on the page the same: the same scale, zoom and turn, and
+ * the same content box. A Stage builds a new transform on every frame, also for a plain scroll,
+ * which moves the page but changes nothing inside it; a layer that compares with this redraws
+ * only when what it draws in the page's pixels moved.
+ */
+export function samePagePlacement(
+  left: Pick<PageTransform, 'viewScale' | 'zoom' | 'rotation' | 'contentWidth' | 'contentHeight'>,
+  right: Pick<PageTransform, 'viewScale' | 'zoom' | 'rotation' | 'contentWidth' | 'contentHeight'>,
+): boolean {
+  return (
+    left.viewScale === right.viewScale &&
+    left.zoom === right.zoom &&
+    left.rotation === right.rotation &&
+    left.contentWidth === right.contentWidth &&
+    left.contentHeight === right.contentHeight
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * Matrix-native geometry — the composable primitive under every space hop.
+ *
+ * A coordinate-space conversion is a 2D affine `Mat2D = [a,b,c,d,e,f]` (the same
+ * six numbers as CSS `matrix()`, `CGAffineTransform`, and Android `Matrix`):
+ *
+ *     x' = a·x + c·y + e
+ *     y' = b·x + d·y + f
+ *
+ * Three generic appliers + `compose` + `invert` are the entire runtime — they
+ * never grow as spaces/shapes/directions multiply, and they port 1:1 to Rust /
+ * Swift / Kotlin (every target has a native affine). Inverses (hit-testing) and
+ * screen composition fall out for free; there is no per-space hand-rolled y-flip
+ * to drift between adapters.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The coordinate spaces a viewer touches, all y-down. `content` is the
+ * engine's page space: points from the top-left of the visible page.
+ */
+export type Space = 'page' | 'view' | 'screen';
+
+/**
+ * Phantom space brand. It is optional so plain `{ x, y }` / `{ x, y, w, h }`
+ * literals stay assignable day-to-day (terse), but a value explicitly tagged
+ * with the wrong space is rejected — and `Mat2D<From, To>` enforces the hop at
+ * the matrix, so you cannot `applyRect` a `view` rect with a `content→view`
+ * matrix. The brand is type-only; it carries no runtime field.
+ */
+interface SpaceBrand<S extends Space> {
+  readonly __space?: S;
+}
+
+/** A point tagged with its coordinate space. */
+export type PointIn<S extends Space> = Point & SpaceBrand<S>;
+/**
+ * An axis-aligned rect tagged with its space, as min-corner + positive extent:
+ * `(x, y)` is the corner with the smallest coordinates and `(x+width, y+height)`
+ * the largest: in every space here, the top-left.
+ */
+export type RectIn<S extends Space> = Rect & SpaceBrand<S>;
+
+/**
+ * A quad: four corners named in the text's own upright frame, the viewer twin
+ * of the engine's `PageQuad`. `upper` is the ascent side and `lower` the
+ * baseline side; `left` to `right` runs along the frame's x axis. The names
+ * are neither screen directions nor reading order: text turned 180° has its
+ * `upperLeft` at the bottom right, and right-to-left text still runs from
+ * `left` to `right`. In y-down page space an upright quad has `upper*` at the
+ * smaller y. Use it (via {@link applyQuad}) for text and any content that can
+ * turn or skew, where an axis-aligned rect would lie.
+ */
+export interface Quad {
+  upperLeft: Point;
+  upperRight: Point;
+  lowerLeft: Point;
+  lowerRight: Point;
+}
+/** A quad tagged with its coordinate space. */
+export type QuadIn<S extends Space> = Quad & SpaceBrand<S>;
+
+/** Four points as a polygon ring, for `<polygon>`, fills and hit tests. */
+export type QuadRing = [Point, Point, Point, Point];
+
+/**
+ * A 2D affine transform from space `From` to space `To`, stored as the six
+ * numbers `[a, b, c, d, e, f]`. The phantom `From`/`To` make the compiler track
+ * which spaces a matrix bridges, so composition and application can only be
+ * wired up in the one correct order.
+ */
+export type Mat2D<From extends Space = Space, To extends Space = Space> = readonly [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+] & {
+  readonly __from?: From;
+  readonly __to?: To;
+};
+
+/** The identity transform within a single space. */
+export function identity<S extends Space>(): Mat2D<S, S> {
+  return [1, 0, 0, 1, 0, 0] as Mat2D<S, S>;
+}
+
+/**
+ * Compose two matrices: `compose(matrix, inner)` applies `inner` first, then
+ * `matrix` (matrix product `matrix · inner`). The shared middle space `B` must
+ * line up, so the type system rejects composing mismatched hops.
+ */
+export function compose<A extends Space, B extends Space, C extends Space>(
+  matrix: Mat2D<B, C>,
+  inner: Mat2D<A, B>,
+): Mat2D<A, C> {
+  const [a, b, c, d, e, f] = matrix;
+  const [a2, b2, c2, d2, e2, f2] = inner;
+  return [
+    a * a2 + c * b2,
+    b * a2 + d * b2,
+    a * c2 + c * d2,
+    b * c2 + d * d2,
+    a * e2 + c * f2 + e,
+    b * e2 + d * f2 + f,
+  ] as Mat2D<A, C>;
+}
+
+/** Invert a transform — `invert(pageToView)` is `viewToPage`, i.e. hit-testing for free. */
+export function invert<F extends Space, T extends Space>(matrix: Mat2D<F, T>): Mat2D<T, F> {
+  const [a, b, c, d, e, f] = matrix;
+  const det = a * d - b * c;
+  if (det === 0) throw new Error('Mat2D.invert: non-invertible matrix (det = 0)');
+  const ia = d / det;
+  const ib = -b / det;
+  const ic = -c / det;
+  const id = a / det;
+  return [ia, ib, ic, id, -(ia * e + ic * f), -(ib * e + id * f)] as Mat2D<T, F>;
+}
+
+/** Apply a transform to a point. */
+export function applyPoint<F extends Space, T extends Space>(
+  matrix: Mat2D<F, T>,
+  point: PointIn<F>,
+): PointIn<T> {
+  const [a, b, c, d, e, f] = matrix;
+  return { x: a * point.x + c * point.y + e, y: b * point.x + d * point.y + f } as PointIn<T>;
+}
+
+/**
+ * Apply a transform to a rect, returning the axis-aligned bounding box of the
+ * four transformed corners. Exact for translate/scale/quarter-turn (every page
+ * transform `pageGeometry` produces); lossy under skew — use {@link applyQuad}
+ * for content that can be rotated off-axis.
+ */
+export function applyRect<F extends Space, T extends Space>(
+  matrix: Mat2D<F, T>,
+  rect: RectIn<F>,
+): RectIn<T> {
+  const c0 = applyPoint(matrix, { x: rect.x, y: rect.y } as PointIn<F>);
+  const c1 = applyPoint(matrix, { x: rect.x + rect.width, y: rect.y } as PointIn<F>);
+  const c2 = applyPoint(matrix, { x: rect.x, y: rect.y + rect.height } as PointIn<F>);
+  const c3 = applyPoint(matrix, { x: rect.x + rect.width, y: rect.y + rect.height } as PointIn<F>);
+  const xs = [c0.x, c1.x, c2.x, c3.x];
+  const ys = [c0.y, c1.y, c2.y, c3.y];
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  return {
+    x: minX,
+    y: minY,
+    width: Math.max(...xs) - minX,
+    height: Math.max(...ys) - minY,
+  } as RectIn<T>;
+}
+
+/** Apply a transform to a quad: each corner moves and keeps its name. */
+export function applyQuad<F extends Space, T extends Space>(
+  matrix: Mat2D<F, T>,
+  quad: QuadIn<F>,
+): QuadIn<T> {
+  return {
+    upperLeft: applyPoint(matrix, quad.upperLeft as PointIn<F>),
+    upperRight: applyPoint(matrix, quad.upperRight as PointIn<F>),
+    lowerLeft: applyPoint(matrix, quad.lowerLeft as PointIn<F>),
+    lowerRight: applyPoint(matrix, quad.lowerRight as PointIn<F>),
+  } as QuadIn<T>;
+}
+
+/**
+ * A `Mat2D` is a CSS `matrix()` — the six numbers are identical. Drop the result
+ * on a footprint-space layer (`transform`, `transform-origin: 0 0`) and place
+ * children in the source space; the rotation + scale are handled for free.
+ */
+export function matrixToCss(matrix: Mat2D): string {
+  const [a, b, c, d, e, f] = matrix;
+  return `matrix(${a}, ${b}, ${c}, ${d}, ${e}, ${f})`;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * Same-space affine builders — generic, free-angle transforms within one space
+ * (`Mat2D<S, S>`). The `rotateScaleMatrix` above is a quarter-turn, cross-space
+ * builder for page layout; these are the arbitrary-angle primitives content
+ * editing (annotation rotation/scale, future stamps/skew) composes from. They
+ * never know about annotations — they are the bottom-of-the-pyramid matrix math,
+ * so it isn't hand-rolled (and drift) in every plugin.
+ *
+ * Convention: a viewer page space is y-down, so `rotate(rad)` —
+ * `[cos, sin, -sin, cos, 0, 0]` — turns clockwise on screen (matching the
+ * viewer's page-rotation direction). The engine works in the same frame.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/** Translate within a space. */
+export function translate<S extends Space>(tx: number, ty: number): Mat2D<S, S> {
+  return [1, 0, 0, 1, tx, ty] as Mat2D<S, S>;
+}
+
+/** Scale about the space origin. */
+export function scale<S extends Space>(sx: number, sy: number): Mat2D<S, S> {
+  return [sx, 0, 0, sy, 0, 0] as Mat2D<S, S>;
+}
+
+/** Rotate about the space origin (radians; clockwise in y-down page space). */
+export function rotate<S extends Space>(rad: number): Mat2D<S, S> {
+  const cosine = Math.cos(rad);
+  const sine = Math.sin(rad);
+  return [cosine, sine, -sine, cosine, 0, 0] as Mat2D<S, S>;
+}
+
+/** Rotate about an arbitrary pivot: `T(c) · R(rad) · T(-c)`. */
+export function rotateAbout<S extends Space>(point: PointIn<S>, rad: number): Mat2D<S, S> {
+  return compose(
+    translate<S>(point.x, point.y),
+    compose(rotate<S>(rad), translate<S>(-point.x, -point.y)),
+  );
+}
+
+/** Scale about an arbitrary anchor: `T(a) · S(sx, sy) · T(-a)`. */
+export function scaleAbout<S extends Space>(
+  point: PointIn<S>,
+  sx: number,
+  sy: number,
+): Mat2D<S, S> {
+  return compose(
+    translate<S>(point.x, point.y),
+    compose(scale<S>(sx, sy), translate<S>(-point.x, -point.y)),
+  );
+}
+
+/** The rotation angle (radians) encoded in a matrix — `atan2(b, a)`. Positive is
+ *  clockwise in y-down page space (the inverse of {@link rotate}). */
+export function angleOf(matrix: Mat2D): number {
+  return Math.atan2(matrix[1], matrix[0]);
+}
+
+/**
+ * The page's scale + integer quarter-turn as a `Mat2D`: a page point maps to
+ * its place in the rotated display box. `scale` is output units per content
+ * point; `boxW`/`boxH` are the un-rotated content's extents in those same output
+ * units, and the offsets keep the footprint in the box's positive quadrant
+ * (origin at the box top-left).
+ *
+ * The single encoding of the quarter-turn — `pageTransform` (view px),
+ * `pageGeometry` (the `content→view` hop), and `pageToWorld` (world units) all
+ * build on this one function, so the rotation can never drift between them.
+ */
+export function rotateScaleMatrix(
+  scale: number,
+  boxW: number,
+  boxH: number,
+  rotation: Rotation,
+): Mat2D {
+  switch (rotation) {
+    case 90:
+      return [0, scale, -scale, 0, boxH, 0] as Mat2D;
+    case 180:
+      return [-scale, 0, 0, -scale, boxW, boxH] as Mat2D;
+    case 270:
+      return [0, -scale, scale, 0, 0, boxW] as Mat2D;
+    default:
+      return [scale, 0, 0, scale, 0, 0] as Mat2D;
+  }
+}
+
+/* ── Quad helpers ─────────────────────────────────────────────────────── */
+
+/** An upright quad over a rect (y-down: upper = smaller y). */
+export function quadFromRect(rect: Rect): Quad {
+  return {
+    upperLeft: { x: rect.x, y: rect.y },
+    upperRight: { x: rect.x + rect.width, y: rect.y },
+    lowerLeft: { x: rect.x, y: rect.y + rect.height },
+    lowerRight: { x: rect.x + rect.width, y: rect.y + rect.height },
+  };
+}
+
+/** The four corners: upper-left, upper-right, lower-left, lower-right. */
+export function quadCorners(quad: Quad): [Point, Point, Point, Point] {
+  return [quad.upperLeft, quad.upperRight, quad.lowerLeft, quad.lowerRight];
+}
+
+/** The corners as a polygon ring: upper-left, upper-right, lower-right, lower-left. */
+export function quadRing(quad: Quad): QuadRing {
+  return [quad.upperLeft, quad.upperRight, quad.lowerRight, quad.lowerLeft];
+}
+
+/**
+ * One side edge of the cell, the left (`UL → LL`) or right (`UR → LR`) one,
+ * ascent corner first. This is the segment a caret or a selection handle
+ * occupies: its length is the glyph's ink height in the text's own frame (not
+ * the AABB height, which grows with tilt), and its direction carries the
+ * text's rotation. Which side is the selection's leading edge is a reading
+ * -order question — decide it with `advance`, not with geometry.
+ */
+export function quadEdge(quad: Quad, side: 'left' | 'right'): [Point, Point] {
+  return side === 'left' ? [quad.upperLeft, quad.lowerLeft] : [quad.upperRight, quad.lowerRight];
+}
+
+/** Corner-wise equality — an AABB comparison would call a quad that rotated
+ *  in place "unchanged"; corners cannot. (Change-detection for quad consumers.) */
+export function quadEquals(left: Quad, right: Quad): boolean {
+  const eq = (point: Point, other: Point) => point.x === other.x && point.y === other.y;
+  return (
+    eq(left.upperLeft, right.upperLeft) &&
+    eq(left.upperRight, right.upperRight) &&
+    eq(left.lowerLeft, right.lowerLeft) &&
+    eq(left.lowerRight, right.lowerRight)
+  );
+}
+
+/** Axis-aligned bounds of a quad. */
+export function quadBounds(quad: Quad): Rect {
+  const xs = [quad.upperLeft.x, quad.upperRight.x, quad.lowerLeft.x, quad.lowerRight.x];
+  const ys = [quad.upperLeft.y, quad.upperRight.y, quad.lowerLeft.y, quad.lowerRight.y];
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  return { x: minX, y: minY, width: Math.max(...xs) - minX, height: Math.max(...ys) - minY };
+}
+
+export * from './page-space';

@@ -1,0 +1,485 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createEventHook, type PageInfo } from '@bm-pdf-view/core';
+import { createTestContext } from '@bm-pdf-view/core/testing';
+import { measureFromRatio, toPageRef, viewportsWithScale } from '@bm-pdf-view/engine-core/runtime';
+import type { ChangeOp, PageMeasurementViewport, PdfMeasure } from '@bm-pdf-view/engine-core/runtime';
+import {
+  AnnotationToken,
+  type CapturedAnnotationDraft,
+} from '@bm-pdf-view/plugin-annotation/contract/host';
+import { InteractionToken } from '@bm-pdf-view/plugin-interaction/contract';
+
+import { createMeasurementController } from '../src/controller';
+import { MEASUREMENT_DEFAULTS, NO_READOUT, type MeasurementConfig } from '../src/contract';
+import { initialMeasurementModel } from '../src/model';
+import { measurementState } from '../src/state';
+
+const PAGE = toPageRef(1);
+const PAGE_SIZE = { width: 600, height: 800 };
+const PAGE_BOX = { x: 0, y: 0, ...PAGE_SIZE };
+const LOCAL_ORIGIN = {
+  kind: 'local',
+  sessionId: 'session-a',
+  subject: null,
+  at: new Date(0).toISOString(),
+  serverSequence: null,
+};
+const REMOTE_ORIGIN = {
+  kind: 'remote',
+  sessionId: 'session-b',
+  subject: 'user-b',
+  at: new Date(0).toISOString(),
+  serverSequence: 3,
+};
+const ONE_TO_HUNDRED = measureFromRatio(1, 100, 'm');
+
+const owned = (measure: PdfMeasure): PageMeasurementViewport => ({
+  bbox: PAGE_BOX,
+  name: 'EmbedPDF',
+  owned: true,
+  measure,
+});
+
+/**
+ * A controller over one 600 × 800 page. With `engine: true` the page has a
+ * measure service, and the engine applies a change's `pages.setScale` ops
+ * and publishes `pages.scaleSet` with the new layout before it answers, like
+ * the real engines; without it scales are session-only.
+ */
+function harness(
+  options: {
+    allowed?: boolean;
+    canCreate?: boolean;
+    engine?: boolean;
+    viewports?: PageMeasurementViewport[];
+    /** The engine refuses every change. */
+    refuse?: boolean;
+    config?: MeasurementConfig;
+  } = {},
+) {
+  const draftCaptured = createEventHook<CapturedAnnotationDraft>();
+  const annotation = {
+    setPageViewports: vi.fn(),
+    whenRemeasurable: vi.fn(async () => {}),
+    stageRemeasure: vi.fn((page: unknown, scale: unknown) => ({
+      page,
+      scale,
+      updated: [],
+      skipped: [],
+      failed: [],
+    })),
+    onDraftCaptured: draftCaptured.on,
+    get: vi.fn((_ref: unknown): unknown => null),
+    tools: {
+      getDefaults: () => ({
+        color: '#ef4444',
+        interiorColor: null,
+        strokeWidth: 1,
+        opacity: 1,
+        lineEndings: { start: 'closed-arrow', end: 'closed-arrow' },
+        captionEnabled: true,
+        captionPosition: 'inline',
+        leader: { length: 12, extension: 5, offset: 0 },
+      }),
+    },
+    create: vi.fn(async () => ({
+      annotation: { ref: { kind: 'objectNumber', objectNumber: 9, page: PAGE } },
+    })),
+  };
+  const interaction = { activateTool: vi.fn() };
+  let engineViewports: PageMeasurementViewport[] = options.viewports ?? [];
+  const apply = vi.fn(async (change: { ops: readonly ChangeOp[] }) => {
+    if (options.refuse) throw new Error('scale refused');
+    const items = change.ops.flatMap((op) => {
+      if (op.type !== 'pages.setScale') return [];
+      engineViewports = viewportsWithScale(engineViewports, PAGE_SIZE, op.measure);
+      const item = {
+        page: op.pages[0],
+        pages: [...op.pages],
+        measure: op.measure,
+        layout: layoutWith(engineViewports),
+        meta: { affectedPages: [], cacheDelta: null, opId: 'scale', undoable: true },
+      };
+      // Published before the answer, as the engines do.
+      ctx.emitDocumentEvent({ type: 'pages.scaleSet', ...item, origin: LOCAL_ORIGIN } as never);
+      return [{ type: 'pages.setScale', ...item }];
+    });
+    return { items, meta: { opId: 'scale', undoable: true } } as never;
+  });
+  /** The engine's page list: the one page, with these viewports. */
+  const layoutWith = (viewports: readonly PageMeasurementViewport[]) => {
+    const { viewports: _shown, ...page } = ctx.document()!.pages[0]!;
+    return {
+      pageCount: 1,
+      pages: [viewports.length ? { ...page, viewports: [...viewports] } : page],
+      labels: [],
+      namedPages: [],
+    };
+  };
+  const ctx = createTestContext({
+    id: 'measurement',
+    state: initialMeasurementModel(),
+    settings: {
+      defaults: MEASUREMENT_DEFAULTS,
+      registered: options.config,
+      whole: ['defaultScale'],
+    },
+    pages: [
+      {
+        ref: PAGE,
+        size: PAGE_SIZE,
+        ...(options.engine && options.viewports ? { viewports: options.viewports } : {}),
+      },
+    ],
+    capabilities: [
+      [AnnotationToken, annotation],
+      [InteractionToken, interaction],
+    ],
+    doc: {
+      security: {
+        allows: () => options.allowed ?? true,
+        allowsAnnotation: (action: string) => action !== 'create' || (options.canCreate ?? true),
+      },
+      page: () => ({ measure: options.engine ? {} : undefined }),
+      apply,
+    } as never,
+  });
+  const measurement = ctx.connect(createMeasurementController(ctx));
+  return { ctx, measurement, annotation, interaction, apply, draftCaptured, layoutWith };
+}
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+describe('measurement', () => {
+  it('reads the page scale once loaded and measures in page space', async () => {
+    const { measurement } = harness();
+    await settle();
+    expect(measurement.getPageScale(PAGE).ready).toBe(true);
+    expect(measurement.getPageScale(PAGE).persistent).toBe(false);
+    expect(measurement.getPageScale(PAGE)).toBe(measurement.getPageScale(PAGE));
+    expect(measurement.canMeasure(PAGE)).toBe(true);
+    const readout = measurement.measureDistance(PAGE, { x: 0, y: 0 }, { x: 72, y: 0 });
+    expect('unavailable' in readout).toBe(false);
+    if (!('unavailable' in readout)) expect(readout.kind).toBe('distance');
+  });
+
+  it('reads a measurement the same object until its annotation changes', () => {
+    const { measurement, annotation } = harness();
+    const line = (end: number) => ({
+      subtype: 'line',
+      intent: 'line-dimension',
+      measure: ONE_TO_HUNDRED,
+      linePoints: { start: { x: 0, y: 0 }, end: { x: end, y: 0 } },
+    });
+    let current: unknown = line(72);
+    annotation.get.mockImplementation(() => current);
+    const ref = { kind: 'objectNumber', objectNumber: 9, page: PAGE } as never;
+
+    const first = measurement.getReadout(ref);
+    expect(first).toMatchObject({ kind: 'distance' });
+    expect(measurement.getReadout(ref)).toBe(first);
+
+    current = line(144);
+    const moved = measurement.getReadout(ref);
+    expect(moved).not.toBe(first);
+    expect((moved as { value: number }).value).toBeCloseTo(2 * (first as { value: number }).value);
+
+    current = null;
+    expect(measurement.getReadout(ref)).toBe(NO_READOUT);
+  });
+
+  it('calibrates from two page points, reports, and announces the change', async () => {
+    const { measurement, annotation } = harness();
+    await settle();
+    const changes: unknown[] = [];
+    measurement.onScaleChanged((event) => changes.push(event.page));
+    const completed: unknown[] = [];
+    measurement.onCalibrationCompleted((event) => completed.push(event.page));
+    const reports = await measurement.calibrate({
+      page: PAGE,
+      from: { x: 0, y: 10 },
+      to: { x: 72, y: 10 },
+      distance: { value: 1, unit: 'm' },
+    });
+    expect(reports).toHaveLength(1);
+    expect(measurement.listLastReports()).toBe(reports);
+    expect(annotation.stageRemeasure).toHaveBeenCalledOnce();
+    expect(changes).toEqual([PAGE]);
+    expect(completed).toEqual([PAGE]);
+    expect(measurement.getPageScale(PAGE).source).toBe('owned');
+    expect(measurement.isBusy()).toBe(false);
+  });
+
+  it('refuses scale writes without authority and unknown presets', async () => {
+    const denied = harness({ allowed: false });
+    await settle();
+    await expect(denied.measurement.clearScale(PAGE)).rejects.toMatchObject({
+      code: 'permission-denied',
+      permission: 'doc.annotate.modify',
+    });
+    const { measurement } = harness();
+    await settle();
+    await expect(measurement.setPreset(PAGE, 'nope')).rejects.toMatchObject({
+      code: 'not-found',
+    });
+  });
+
+  it('refuses to measure without permission to create annotations', async () => {
+    const { measurement, annotation } = harness({
+      canCreate: false,
+      viewports: [owned(ONE_TO_HUNDRED)],
+    });
+    await settle();
+    expect(measurement.canMeasure(PAGE)).toBe(false);
+    await expect(
+      measurement.createMeasurement({
+        kind: 'distance',
+        page: PAGE,
+        points: [
+          { x: 0, y: 0 },
+          { x: 10, y: 0 },
+        ],
+      }),
+    ).rejects.toMatchObject({ code: 'permission-denied', permission: 'annotations:create' });
+    expect(annotation.create).not.toHaveBeenCalled();
+  });
+
+  it('creates a measurement annotation through the annotation plugin, with the page’s scale', async () => {
+    const { measurement, annotation } = harness({ viewports: [owned(ONE_TO_HUNDRED)] });
+    await settle();
+    const { annotation: created } = await measurement.createMeasurement({
+      kind: 'distance',
+      page: 0,
+      points: [
+        { x: 0, y: 0 },
+        { x: 10, y: 0 },
+      ],
+    });
+    expect(created.ref).toMatchObject({ objectNumber: 9 });
+    // A dimension line: the tool's style, caption and leader, and the page's scale.
+    expect(annotation.create).toHaveBeenCalledWith(
+      PAGE,
+      expect.objectContaining({
+        subtype: 'line',
+        intent: 'line-dimension',
+        linePoints: { start: { x: 0, y: 0 }, end: { x: 10, y: 0 } },
+        lineEndings: { start: 'closed-arrow', end: 'closed-arrow' },
+        interiorColor: '#ef4444',
+        captionEnabled: true,
+        captionPosition: 'inline',
+        leader: { length: 12, extension: 5, offset: 0 },
+        measure: expect.objectContaining({ subtype: 'rectilinear' }),
+      }),
+      undefined,
+      { signal: undefined },
+    );
+    await expect(
+      measurement.createMeasurement({ kind: 'distance', page: PAGE, points: [{ x: 0, y: 0 }] }),
+    ).rejects.toMatchObject({ code: 'invalid-input' });
+  });
+
+  it('arms and dismisses the calibrate flow', async () => {
+    const { measurement, interaction } = harness();
+    measurement.startCalibration();
+    expect(interaction.activateTool).toHaveBeenCalledWith('calibrate');
+    const dismissed: unknown[] = [];
+    measurement.onCalibrationDismissed(() => dismissed.push(1));
+    measurement.dismissCalibration(); // nothing pending: silent
+    expect(dismissed).toEqual([]);
+  });
+
+  it('turns a captured calibrate draft into a pending request', async () => {
+    const { measurement, interaction, draftCaptured } = harness();
+    const requested: unknown[] = [];
+    measurement.onCalibrationRequested((event) => requested.push(event.request));
+    const dismissed: unknown[] = [];
+    measurement.onCalibrationDismissed(() => dismissed.push(1));
+
+    draftCaptured.emit({
+      tool: 'calibrate',
+      page: PAGE,
+      from: { x: 0, y: 100 },
+      to: { x: 72, y: 100 },
+    });
+
+    const request = measurement.getCalibrationRequest();
+    expect(request).toMatchObject({ page: PAGE, from: { x: 0, y: 100 }, to: { x: 72, y: 100 } });
+    expect(requested).toEqual([request]);
+    expect(interaction.activateTool).toHaveBeenCalledWith('pointer');
+    measurement.dismissCalibration();
+    expect(measurement.getCalibrationRequest()).toBeNull();
+    expect(dismissed).toEqual([1]);
+  });
+});
+
+describe('page viewports on the layout', () => {
+  it("has every page's scale at connect, and hands its viewports to the annotation plugin", () => {
+    const { measurement, annotation, apply } = harness({
+      engine: true,
+      viewports: [owned(ONE_TO_HUNDRED)],
+    });
+    expect(measurement.getPageScale(PAGE)).toMatchObject({
+      source: 'owned',
+      ready: true,
+      persistent: true,
+    });
+    expect(annotation.setPageViewports).toHaveBeenCalledOnce();
+    expect(annotation.setPageViewports).toHaveBeenCalledWith(
+      PAGE,
+      [owned(ONE_TO_HUNDRED)],
+      expect.objectContaining({ subtype: 'rectilinear' }),
+    );
+    expect(apply).not.toHaveBeenCalled();
+  });
+
+  it('sets a scale and re-measures in one change, and has the scale the engine answers', async () => {
+    const { measurement, annotation, apply } = harness({ engine: true });
+
+    const [report] = await measurement.setScale(PAGE, ONE_TO_HUNDRED);
+
+    expect(apply).toHaveBeenCalledOnce();
+    expect(apply.mock.calls[0]![0].ops).toEqual([
+      { type: 'pages.setScale', pages: [PAGE], measure: ONE_TO_HUNDRED },
+    ]);
+    expect(annotation.stageRemeasure).toHaveBeenCalledWith(PAGE, ONE_TO_HUNDRED);
+    expect(report).toMatchObject({ page: PAGE, scale: ONE_TO_HUNDRED });
+    expect(measurement.getPageScale(PAGE)).toMatchObject({ source: 'owned', ready: true });
+    expect(annotation.setPageViewports).toHaveBeenLastCalledWith(
+      PAGE,
+      [owned(ONE_TO_HUNDRED)],
+      expect.anything(),
+    );
+  });
+
+  it('follows a scale change made in another session', async () => {
+    const { ctx, measurement, annotation, layoutWith } = harness({ engine: true });
+    expect(measurement.getPageScale(PAGE).source).toBe('default');
+
+    ctx.emitDocumentEvent({
+      type: 'pages.scaleSet',
+      page: PAGE,
+      pages: [PAGE],
+      measure: ONE_TO_HUNDRED,
+      layout: layoutWith([owned(ONE_TO_HUNDRED)]),
+      meta: { affectedPages: [], cacheDelta: null },
+      origin: REMOTE_ORIGIN,
+    } as never);
+
+    expect(measurement.getPageScale(PAGE).source).toBe('owned');
+    await settle();
+    expect(annotation.setPageViewports).toHaveBeenLastCalledWith(
+      PAGE,
+      [owned(ONE_TO_HUNDRED)],
+      expect.anything(),
+    );
+  });
+
+  it('fails every page of a refused change, and keeps the scale the page had', async () => {
+    const { measurement } = harness({ engine: true, refuse: true });
+    await expect(measurement.setScale(PAGE, ONE_TO_HUNDRED)).rejects.toThrow('scale refused');
+    const [report] = await measurement.setScale('all', ONE_TO_HUNDRED);
+    expect(report?.scaleError?.message).toContain('scale refused');
+    expect(measurement.getPageScale(PAGE).source).toBe('default');
+  });
+
+  it('rejects loading a page that is not in the document', async () => {
+    const { measurement } = harness({ engine: true });
+    await expect(measurement.ensureLoaded(PAGE)).resolves.toBeUndefined();
+    await expect(measurement.ensureLoaded(toPageRef(99))).rejects.toMatchObject({
+      code: 'not-found',
+    });
+  });
+
+  it('tells the annotation plugin about pages inserted after connect', () => {
+    const { ctx, measurement, annotation } = harness({ engine: true });
+
+    // Grow the test document's page registry, then wake the registry readers.
+    const inserted = toPageRef(2);
+    const pages = ctx.document()!.pages as PageInfo[];
+    pages.push({ ...pages[0]!, index: 1, ref: inserted });
+    (ctx.document() as { pages: readonly PageInfo[] }).pages = [...pages];
+    ctx.notify();
+
+    expect(annotation.setPageViewports).toHaveBeenLastCalledWith(inserted, [], expect.anything());
+    expect(measurement.getPageScale(inserted).ready).toBe(true);
+  });
+
+  it('refuses to start calibrating without doc.annotate.modify, and names the permission', () => {
+    const { measurement, interaction } = harness({ allowed: false });
+    expect(measurement.canCalibrate()).toBe(false);
+    expect(() => measurement.startCalibration()).toThrow(
+      expect.objectContaining({ code: 'permission-denied', permission: 'doc.annotate.modify' }),
+    );
+    expect(interaction.activateTool).not.toHaveBeenCalled();
+  });
+
+  it('takes a page as a ref or an index, and refuses one that is not there', async () => {
+    const { measurement, apply } = harness({ engine: true });
+    expect(measurement.getPageScale(0)).toBe(measurement.getPageScale(PAGE));
+    expect(measurement.getPageScale(5)).toMatchObject({ ready: false, measure: null });
+    expect(measurement.canMeasure(0)).toBe(true);
+    expect(measurement.canMeasure(5)).toBe(false);
+
+    await measurement.setPreset(0, 'metric-100');
+    expect(apply).toHaveBeenCalledTimes(1);
+    await expect(measurement.setPreset([0, 5], 'metric-100')).rejects.toMatchObject({
+      code: 'not-found',
+    });
+    // Nothing was written for the page that was there either.
+    expect(apply).toHaveBeenCalledTimes(1);
+  });
+
+  it('has the state the page lists, the same arrays while nothing changed', async () => {
+    const { measurement } = harness({ engine: true });
+    await settle();
+    const before = measurementState.read(measurement);
+    expect(before).toEqual({ busy: false, calibrationRequest: null, lastReports: [] });
+    expect(measurementState.read(measurement).lastReports).toBe(before.lastReports);
+
+    const change = measurement.setPreset(PAGE, 'metric-100');
+    expect(measurementState.read(measurement).busy).toBe(true);
+    const reports = await change;
+    expect(measurementState.read(measurement)).toEqual({
+      busy: false,
+      calibrationRequest: null,
+      lastReports: reports,
+    });
+  });
+
+  it('has live settings: the presets and the default scale change while it runs', async () => {
+    const { measurement, annotation } = harness({ engine: true });
+    await settle();
+    expect(measurement.getSettings()).toEqual(MEASUREMENT_DEFAULTS);
+    const unitOf = () => {
+      const measure = measurement.getPageScale(PAGE).measure;
+      return measure && 'x' in measure ? measure.x[0]?.unit.trim() : null;
+    };
+    expect(unitOf()).toBe('m');
+
+    const mine = { id: 'mine', label: '1:5', paper: 1, real: 5, unit: 'm' as const };
+    measurement.updateSettings({ presets: [mine] });
+    expect(measurement.listPresets()).toEqual([mine]);
+    await expect(measurement.setPreset(PAGE, 'metric-100')).rejects.toMatchObject({
+      code: 'not-found',
+    });
+
+    annotation.setPageViewports.mockClear();
+    measurement.updateSettings({ defaultScale: 'imperial' });
+    expect(unitOf()).toBe('ft');
+    // The annotation plugin measures new drawings with the new default.
+    expect(annotation.setPageViewports).toHaveBeenCalledWith(PAGE, [], expect.anything());
+
+    measurement.resetSettings();
+    expect(measurement.getSettings()).toEqual(MEASUREMENT_DEFAULTS);
+  });
+
+  it('a cancelled scale change rejects operation-cancelled and writes nothing', async () => {
+    const { measurement, apply } = harness({ engine: true });
+    const cancel = new AbortController();
+    cancel.abort();
+    await expect(
+      measurement.setPreset(PAGE, 'metric-100', { signal: cancel.signal }),
+    ).rejects.toMatchObject({ code: 'operation-cancelled' });
+    expect(apply).not.toHaveBeenCalled();
+    expect(measurement.isBusy()).toBe(false);
+  });
+});

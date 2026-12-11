@@ -1,0 +1,56 @@
+{
+  "name": "@bm-pdf-view/plugin-link",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Links for EmbedPDF: makes a PDF's links to pages and websites clickable.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./contract/host": "./src/host-contract.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": "./dist/index.js",
+      "./contract": "./dist/contract.js",
+      "./contract/host": "./dist/contract/host.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core-annotation": "workspace:*",
+    "@bm-pdf-view/core-geometry": "workspace:*",
+    "@bm-pdf-view/core": "workspace:*",
+    "@bm-pdf-view/plugin-annotation": "workspace:*",
+    "@bm-pdf-view/plugin-interaction": "workspace:*",
+    "@bm-pdf-view/plugin-stage": "workspace:*",
+    "@bm-pdf-view/engine-core": "workspace:*",
+    "@bm-pdf-view/plugin-actions": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/plugin/link"
+  }
+}

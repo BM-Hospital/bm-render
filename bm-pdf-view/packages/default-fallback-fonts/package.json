@@ -1,0 +1,44 @@
+{
+  "name": "@bm-pdf-view/default-fallback-fonts",
+  "version": "0.1.0",
+  "private": false,
+  "description": "The fonts the EmbedPDF engine writes Hebrew and Arabic with: Noto Sans Hebrew and Noto Naskh Arabic, regular and bold.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "fonts",
+    "licenses",
+    "modules",
+    "library.js",
+    "library.d.ts",
+    "README.md",
+    "NOTICE.md"
+  ],
+  "exports": {
+    "./fonts/NotoSansHebrew-Regular.ttf": "./fonts/NotoSansHebrew-Regular.ttf",
+    "./fonts/NotoSansHebrew-Bold.ttf": "./fonts/NotoSansHebrew-Bold.ttf",
+    "./fonts/NotoNaskhArabic-Regular.ttf": "./fonts/NotoNaskhArabic-Regular.ttf",
+    "./fonts/NotoNaskhArabic-Bold.ttf": "./fonts/NotoNaskhArabic-Bold.ttf",
+    "./library": {
+      "types": "./library.d.ts",
+      "default": "./library.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/default-fallback-fonts"
+  },
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "clean": "rimraf modules"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.0"
+  }
+}

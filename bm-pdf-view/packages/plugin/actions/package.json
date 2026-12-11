@@ -1,0 +1,53 @@
+{
+  "name": "@bm-pdf-view/plugin-actions",
+  "version": "0.1.0",
+  "private": false,
+  "description": "PDF actions for EmbedPDF: runs what a document does by itself, such as its buttons, its scripts and printing.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./contract/host": "./src/host-contract.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": "./dist/index.js",
+      "./contract": "./dist/contract.js",
+      "./contract/host": "./dist/contract/host.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core": "workspace:*",
+    "@bm-pdf-view/engine-core": "workspace:*",
+    "@bm-pdf-view/core-acrojs": "workspace:*",
+    "@bm-pdf-view/core-js-sandbox": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*",
+    "@bm-pdf-view/engine": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/plugin/actions"
+  }
+}

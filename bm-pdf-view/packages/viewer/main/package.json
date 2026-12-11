@@ -1,0 +1,105 @@
+{
+  "name": "@bm-pdf-view/viewer",
+  "version": "0.1.0",
+  "private": false,
+  "description": "A complete PDF viewer for any web page: one element with toolbars, annotations, forms and signatures, with the PDF engine built in.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/doors/local.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/doors/local.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./portable": {
+      "types": "./dist/doors/portable.d.ts",
+      "default": "./dist/portable.js"
+    },
+    "./core": {
+      "types": "./dist/doors/core.d.ts",
+      "default": "./dist/core.js"
+    },
+    "./snippet": {
+      "types": "./dist/doors/snippet.d.ts",
+      "default": "./dist/embedpdf.js"
+    },
+    "./strings/en.json": "./dist/strings/en.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "rimraf dist && vite build && vite build --mode snippet && tsc -p tsconfig.decl.json",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core": "workspace:*",
+    "@bm-pdf-view/core-annotation": "workspace:*",
+    "@bm-pdf-view/core-fonts": "workspace:*",
+    "@bm-pdf-view/core-ui": "workspace:*",
+    "@bm-pdf-view/default-signature-fonts": "workspace:*",
+    "@bm-pdf-view/default-stamps": "workspace:*",
+    "@bm-pdf-view/engine": "workspace:*",
+    "@bm-pdf-view/engine-core": "workspace:*",
+    "@bm-pdf-view/plugin-actions": "workspace:*",
+    "@bm-pdf-view/plugin-annotation": "workspace:*",
+    "@bm-pdf-view/plugin-attachment": "workspace:*",
+    "@bm-pdf-view/plugin-commands": "workspace:*",
+    "@bm-pdf-view/plugin-fonts": "workspace:*",
+    "@bm-pdf-view/plugin-form": "workspace:*",
+    "@bm-pdf-view/plugin-history": "workspace:*",
+    "@bm-pdf-view/plugin-i18n": "workspace:*",
+    "@bm-pdf-view/plugin-interaction": "workspace:*",
+    "@bm-pdf-view/plugin-link": "workspace:*",
+    "@bm-pdf-view/plugin-measurement": "workspace:*",
+    "@bm-pdf-view/plugin-metadata": "workspace:*",
+    "@bm-pdf-view/plugin-outline": "workspace:*",
+    "@bm-pdf-view/plugin-page-edit": "workspace:*",
+    "@bm-pdf-view/plugin-redaction": "workspace:*",
+    "@bm-pdf-view/plugin-render": "workspace:*",
+    "@bm-pdf-view/plugin-search": "workspace:*",
+    "@bm-pdf-view/plugin-selection": "workspace:*",
+    "@bm-pdf-view/plugin-shell": "workspace:*",
+    "@bm-pdf-view/plugin-signature": "workspace:*",
+    "@bm-pdf-view/plugin-stage": "workspace:*",
+    "@bm-pdf-view/plugin-stamp": "workspace:*",
+    "@bm-pdf-view/viewer-chrome": "workspace:*",
+    "@bm-pdf-view/web": "workspace:*",
+    "preact": "^10.25.0"
+  },
+  "devDependencies": {
+    "@bm-pdf-view/engine-runtime-wasm32": "workspace:*",
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "playwright-core": "^1.63.0",
+    "tailwindcss": "^4.1.18",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": [
+    "./src/kernel/element.ts",
+    "./src/kernel/components.ts",
+    "./src/doors/*.ts",
+    "./dist/*.js",
+    "./dist/**/*.js"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/viewer/main"
+  }
+}

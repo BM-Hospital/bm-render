@@ -1,0 +1,64 @@
+{
+  "name": "@bm-pdf-view/engine-services",
+  "version": "0.1.0",
+  "private": false,
+  "description": "The PDF logic of the EmbedPDF engine, the same code in the browser's worker and on a CloudPDF server.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "lint": "eslint src --color",
+    "lint:fix": "eslint src --color --fix",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/engine/services"
+  },
+  "homepage": "https://github.com/BM-Hospital/bm-render/tree/main/bm-pdf-view",
+  "bugs": {
+    "url": "https://github.com/BM-Hospital/bm-render/issues"
+  },
+  "keywords": [
+    "pdf",
+    "embedpdf",
+    "engine",
+    "engine-services"
+  ],
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@bm-pdf-view/core-fonts": "workspace:*",
+    "@bm-pdf-view/engine-core": "workspace:*",
+    "@bm-pdf-view/engine-runtime": "workspace:*"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.0",
+    "typescript": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": "./dist/index.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "sideEffects": false,
+  "epdf": {
+    "devExports": "development"
+  }
+}

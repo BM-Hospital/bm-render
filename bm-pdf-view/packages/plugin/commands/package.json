@@ -1,0 +1,59 @@
+{
+  "name": "@bm-pdf-view/plugin-commands",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Commands for EmbedPDF: named actions with a label, an icon, a state and a shortcut, for toolbars, menus and the keyboard.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./contract/host": "./src/host-contract.ts",
+    "./standard": "./src/standard.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": "./dist/index.js",
+      "./contract": "./dist/contract.js",
+      "./contract/host": "./dist/contract/host.js",
+      "./standard": "./dist/standard.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bm-pdf-view/core": "workspace:*",
+    "@bm-pdf-view/core-ui": "workspace:*",
+    "@bm-pdf-view/plugin-annotation": "workspace:*",
+    "@bm-pdf-view/plugin-i18n": "workspace:*",
+    "@bm-pdf-view/plugin-interaction": "workspace:*",
+    "@bm-pdf-view/plugin-render": "workspace:*",
+    "@bm-pdf-view/plugin-selection": "workspace:*",
+    "@bm-pdf-view/plugin-shell": "workspace:*",
+    "@bm-pdf-view/plugin-stage": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@bm-pdf-view/tooling-build": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/plugin/commands"
+  }
+}

@@ -1,0 +1,23 @@
+import { definePlugin } from '@bm-pdf-view/core';
+import { StageToken } from '@bm-pdf-view/plugin-stage/contract';
+
+import { SEARCH_DEFAULTS, SearchToken, type SearchConfig } from './contract';
+import { createSearchController } from './controller';
+import { initialSearchModel } from './model';
+
+/**
+ * Document text search over the engine's budgeted, resumable slices.
+ * Document-scoped; no pointer handling. The stage is optional: with one,
+ * scans start at the current page and navigation reveals hits. `config` is
+ * the settings the app registers, over {@link SEARCH_DEFAULTS}.
+ */
+export const searchPlugin = (config?: SearchConfig) =>
+  definePlugin({
+    id: 'search',
+    token: SearchToken,
+    scope: 'document',
+    optional: [StageToken],
+    state: initialSearchModel,
+    settings: { defaults: SEARCH_DEFAULTS, registered: config },
+    create: createSearchController,
+  });

@@ -1,0 +1,80 @@
+{
+  "name": "@bm-pdf-view/viewer-react",
+  "version": "0.1.0",
+  "private": false,
+  "description": "A complete PDF viewer as a React component: toolbars, annotations, forms and signatures, with the PDF engine built in.",
+  "type": "module",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./component": {
+      "development": "./src/parts.ts",
+      "default": "./dist/component.js"
+    },
+    "./core": {
+      "development": "./src/core.ts",
+      "default": "./dist/core.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bm-pdf-view/react": "workspace:*",
+    "@bm-pdf-view/viewer": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@bm-pdf-view/tooling-build": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "playwright-core": "^1.63.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": [
+    "./src/index.ts",
+    "./src/core.ts",
+    "./dist/index.js",
+    "./dist/index.cjs",
+    "./dist/core.js",
+    "./dist/core.cjs"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": "./dist/index.js",
+      "./component": "./dist/component.js",
+      "./core": "./dist/core.js",
+      "./package.json": "./package.json"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BM-Hospital/bm-render.git",
+    "directory": "bm-pdf-view/packages/viewer/react"
+  },
+  "epdf": {
+    "devExports": "development"
+  }
+}
