@@ -1,0 +1,32 @@
+diff --git a/src/jdhuff.c b/src/jdhuff.c
+index cd8c084..0718d0f 100644
+--- a/src/jdhuff.c
++++ b/src/jdhuff.c
+@@ -71,6 +71,13 @@ typedef struct {
+ typedef huff_entropy_decoder *huff_entropy_ptr;
+ 
+ 
++/* bm-pdf-view(perf): when set (only around jpeg_start_decompress(), which
++ * starts every Huffman scan of a file), AC coefficients are decoded and stored
++ * even for 1/8-size output. Single-threaded (wasm) use only.
++ */
++int bm_jpeg_keep_ac_coefficients = 0;
++
++
+ /*
+  * Initialize for a Huffman-compressed scan.
+  */
+@@ -116,7 +123,12 @@ start_pass_huff_decoder(j_decompress_ptr cinfo)
+     if (compptr->component_needed) {
+       entropy->dc_needed[blkn] = TRUE;
+       /* we don't need the ACs if producing a 1/8th-size image */
+-      entropy->ac_needed[blkn] = (compptr->_DCT_scaled_size > 1);
++      /* bm-pdf-view(perf): unless PDFium's reduced-size decoding wants them
++       * to rebuild the image edge at full resolution (see
++       * bm_jpeg_keep_ac_coefficients).
++       */
++      entropy->ac_needed[blkn] = (compptr->_DCT_scaled_size > 1) ||
++                                 bm_jpeg_keep_ac_coefficients;
+     } else {
+       entropy->dc_needed[blkn] = entropy->ac_needed[blkn] = FALSE;
+     }

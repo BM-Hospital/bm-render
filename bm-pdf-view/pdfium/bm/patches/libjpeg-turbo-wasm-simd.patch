@@ -1,0 +1,84 @@
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -175,7 +175,9 @@
+   } else if (current_cpu == "x86" || current_cpu == "x64") {
+     defines = [ "WITH_SIMD" ]
+   } else if (current_cpu == "arm" || current_cpu == "arm64" ||
+-             current_cpu == "arm64e") {
++             current_cpu == "arm64e" || current_cpu == "wasm") {
++    # bm-pdf-view(perf): wasm builds the NEON intrinsics through Emscripten's
++    # NEON-to-WebAssembly-SIMD header (-mfpu=neon -msimd128).
+     defines = [
+       "NEON_INTRINSICS",
+       "WITH_SIMD",
+@@ -198,6 +200,32 @@
+   } else if (current_cpu == "x64") {
+     deps += [ ":simd_asm" ]
+     sources = [ "simd/x86_64/jsimd.c" ]
++  } else if (current_cpu == "wasm") {
++    # bm-pdf-view(perf): the aarch64 NEON sources, minus the Huffman encoder
++    # (inline assembly; jsimd.c reports it unavailable on wasm).
++    include_dirs += [ "simd/arm/" ]
++    sources = [
++      "simd/arm/aarch64/jsimd.c",
++      "simd/arm/jccolor-neon.c",
++      "simd/arm/jcgray-neon.c",
++      "simd/arm/jcphuff-neon.c",
++      "simd/arm/jcsample-neon.c",
++      "simd/arm/jdcolor-neon.c",
++      "simd/arm/jdmerge-neon.c",
++      "simd/arm/jdsample-neon.c",
++      "simd/arm/jfdctfst-neon.c",
++      "simd/arm/jfdctint-neon.c",
++      "simd/arm/jidctfst-neon.c",
++      "simd/arm/jidctint-neon.c",
++      "simd/arm/jidctred-neon.c",
++      "simd/arm/jquanti-neon.c",
++    ]
++    cflags = [
++      "-mfpu=neon",
++      "-msimd128",
++    ]
++    configs -= [ "//build/config/compiler:default_optimization" ]
++    configs += [ "//build/config/compiler:optimize_speed" ]
+   } else if (current_cpu == "arm" || current_cpu == "arm64" ||
+              current_cpu == "arm64e") {
+     include_dirs += [ "simd/arm/" ]
+--- a/simd/arm/aarch64/jsimd.c
++++ b/simd/arm/aarch64/jsimd.c
+@@ -975,8 +975,10 @@
+   if (sizeof(JCOEF) != 2)
+     return 0;
+ 
++#ifndef __wasm__  /* bm-pdf-view: the NEON Huffman encoder is inline asm */
+   if (simd_support & JSIMD_NEON && simd_huffman)
+     return 1;
++#endif
+ 
+   return 0;
+ }
+@@ -986,6 +988,9 @@
+                             int last_dc_val, c_derived_tbl *dctbl,
+                             c_derived_tbl *actbl)
+ {
++#ifdef __wasm__  /* never called: jsimd_can_huff_encode_one_block() is 0 */
++  return buffer;
++#endif
+ #ifndef NEON_INTRINSICS
+   if (simd_features & JSIMD_FASTTBL)
+ #endif
+--- a/src/jconfigint.h
++++ b/src/jconfigint.h
+@@ -27,6 +27,12 @@
+ /* How to obtain thread-local storage */
+ #if defined(_MSC_VER) && (defined(_WIN32) || defined(_WIN64))
+ #define THREAD_LOCAL  __declspec(thread)
++#elif defined(__wasm__)
++/* bm-pdf-view: objects are compiled with -pthread but the runtime is linked
++ * without shared memory, where __thread variables lose their initializers
++ * (jsimd.c's simd_support = ~0 reads as 0, so the SIMD paths never run).
++ * The only users are jsimd.c's CPU-feature flags, the same on every thread. */
++#define THREAD_LOCAL
+ #else
+ #define THREAD_LOCAL  __thread
+ #endif

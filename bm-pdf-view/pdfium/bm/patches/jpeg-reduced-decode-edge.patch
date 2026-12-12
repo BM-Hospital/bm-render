@@ -1,0 +1,788 @@
+diff --git a/core/fxcodec/BUILD.gn b/core/fxcodec/BUILD.gn
+index d32cfdd..97751c7 100644
+--- a/core/fxcodec/BUILD.gn
++++ b/core/fxcodec/BUILD.gn
+@@ -251,6 +251,7 @@ source_set("fxcodec") {
+     sources += [
+       "jpeg/jpeg_common.c",
+       "jpeg/jpeg_common.h",
++      "jpeg/jpeg_edge_capture.c",  # bm-pdf-view(perf)
+     ]
+     public_deps += [ "//third_party/libjpeg_turbo:libjpeg_headers" ]
+     deps += [ "//third_party:jpeg" ]
+diff --git a/core/fxcodec/jpeg/jpeg_common.h b/core/fxcodec/jpeg/jpeg_common.h
+index 88b3331..a755893 100644
+--- a/core/fxcodec/jpeg/jpeg_common.h
++++ b/core/fxcodec/jpeg/jpeg_common.h
+@@ -33,12 +33,36 @@ extern "C" {
+ #include "jpeglib.h"  // NOLINT(build/include_directory)
+ #endif
+ 
++// bm-pdf-view(perf): full-resolution capture of the edge blocks of an image
++// decoded at reduced size (see LibjpegScanlineDecoder). A plane holds the
++// component samples of blocks [bx0, bx1) x [by0, by1) (in that component's
++// blocks); `data` == NULL captures nothing.
++#define BM_EDGE_MAX_COMPONENTS 4
++struct BmEdgePlane {
++  unsigned char* data;
++  int bx0;
++  int by0;
++  int bx1;
++  int by1;
++  int stride;  // (bx1 - bx0) * DCTSIZE
++};
++struct BmEdgeCapture {
++  struct BmEdgePlane right[BM_EDGE_MAX_COMPONENTS];
++  struct BmEdgePlane bottom[BM_EDGE_MAX_COMPONENTS];
++  // Private to jpeg_edge_capture.c.
++  void* saved_idct[BM_EDGE_MAX_COMPONENTS];
++  void* saved_decompress;
++  JSAMPIMAGE cur_buf;
++  JDIMENSION cur_imcu_row;
++};
++
+ struct JpegCommon {
+   jmp_buf jmpbuf;
+   struct jpeg_decompress_struct cinfo;
+   struct jpeg_error_mgr error_mgr;
+   struct jpeg_source_mgr source_mgr;
+   unsigned int skip_size;
++  struct BmEdgeCapture* edge_capture;  // bm-pdf-view(perf)
+ };
+ typedef struct JpegCommon JpegCommon;
+ 
+@@ -50,6 +74,14 @@ int jpeg_common_read_scanlines(JpegCommon* jpeg_common,
+                                void* buf,
+                                unsigned int count);
+ 
++// bm-pdf-view(perf), jpeg_edge_capture.c. Starts decompression with AC
++// coefficients kept even for 1/8-size output (libjpeg-turbo patch).
++boolean jpeg_common_start_decompress_keep_ac(JpegCommon* jpeg_common);
++// After jpeg_start_decompress(): routes every block's inverse DCT through a
++// hook that also writes the blocks inside `jpeg_common->edge_capture`'s planes
++// at full resolution. FALSE if the stream cannot be captured.
++boolean jpeg_common_install_edge_capture(JpegCommon* jpeg_common);
++
+ //  Callbacks.
+ void jpeg_common_src_do_nothing(j_decompress_ptr cinfo);
+ boolean jpeg_common_src_fill_buffer(j_decompress_ptr cinfo);
+diff --git a/core/fxcodec/jpeg/libjpeg_scanline_decoder.cpp b/core/fxcodec/jpeg/libjpeg_scanline_decoder.cpp
+index f7860d7..dcb4198 100644
+--- a/core/fxcodec/jpeg/libjpeg_scanline_decoder.cpp
++++ b/core/fxcodec/jpeg/libjpeg_scanline_decoder.cpp
+@@ -10,6 +10,7 @@
+ #include <memory>
+ #include <optional>
+ #include <utility>
++#include <vector>
+ 
+ #include "core/fxcodec/jpeg/jpeg_common.h"
+ #include "core/fxcrt/check.h"
+@@ -19,6 +20,7 @@
+ #include "core/fxcrt/fx_ceil_div.h"
+ #include "core/fxcrt/fx_safe_types.h"
+ #include "core/fxcrt/raw_span.h"
++#include "core/fxcrt/stl_util.h"
+ 
+ namespace fxcodec {
+ 
+@@ -166,16 +168,39 @@ bool LibjpegScanlineDecoder::InitDecode(bool bAcceptKnownBadHeader) {
+     max_h_samp = std::max(max_h_samp, comp.h_samp_factor);
+     max_v_samp = std::max(max_v_samp, comp.v_samp_factor);
+   }
+-  if (orig_width_ % (max_h_samp * DCTSIZE) != 0 ||
+-      orig_height_ % (max_v_samp * DCTSIZE) != 0) {
+-    // Reset to 1 (no reduction). This is equivalent to using
+-    // common_.cinfo.scale_denom, which libjpeg leaves at its default of 1 until
+-    // jpeg_start_decompress(); that has not run yet here.
+-    scale_denom_ = 1;
+-  }
++  // bm-pdf-view(perf): instead of giving up reduced decoding for such images
++  // (nearly every scan: A4 at 300 dpi is 2480x3508, 3508 = 219*16 + 4), keep
++  // it, and make the edge exact: the output pixels that depend on padded
++  // blocks are recomputed from the real pixels (see SetUpEdgeFix()). Nothing
++  // is cropped and the output keeps libjpeg's ceil(dim / scale_denom) size.
++  const int mcu_w = max_h_samp * DCTSIZE;
++  const int mcu_h = max_v_samp * DCTSIZE;
++  const bool misaligned_x = orig_width_ % mcu_w != 0;
++  const bool misaligned_y = orig_height_ % mcu_h != 0;
++  edge_fix_needed_ = scale_denom_ > 1 && (misaligned_x || misaligned_y);
+ 
+   output_width_ = ScaledJpegSize(orig_width_, scale_denom_);
+   output_height_ = ScaledJpegSize(orig_height_, scale_denom_);
++  edge_x0_ = output_width_;
++  edge_y0_ = output_height_;
++  if (edge_fix_needed_) {
++    // The zone starts at least one MCU before the padded one (fancy chroma
++    // upsampling blends in the neighbouring chroma samples), and spans at
++    // least kEdgeZone output pixels: the zone absorbs the difference between
++    // n*d and the real size (under d), and a wider zone keeps the resulting
++    // local scale error small (at most about 1/kEdgeZone).
++    constexpr int kEdgeZone = 16;
++    const int d = static_cast<int>(scale_denom_);
++    if (misaligned_x) {
++      edge_x0_ = std::max(0, std::min((orig_width_ / mcu_w * mcu_w - mcu_w) / d,
++                                      output_width_ - kEdgeZone));
++    }
++    if (misaligned_y) {
++      edge_y0_ =
++          std::max(0, std::min((orig_height_ / mcu_h * mcu_h - mcu_h) / d,
++                               output_height_ - kEdgeZone));
++    }
++  }
+   return true;
+ }
+ 
+@@ -231,6 +256,25 @@ bool LibjpegScanlineDecoder::CreateImpl(pdfium::span<const uint8_t> src_span,
+   comps_ = common_.cinfo.num_components;
+   bpc_ = 8;
+   started_ = false;
++
++  // bm-pdf-view(perf): decided here, before the caller adopts the output
++  // size: if the edge cannot be made exact for this stream (an unusual colour
++  // conversion, say), fall back to the stock behaviour, a full-size decode.
++  if (edge_fix_needed_ && !SetUpEdgeFix()) {
++    for (size_t ci = 0; ci < BM_EDGE_MAX_COMPONENTS; ++ci) {
++      right_planes_[ci] = DataVector<uint8_t>();
++      bottom_planes_[ci] = DataVector<uint8_t>();
++    }
++    edge_capture_ = BmEdgeCapture();
++    edge_col_taps_.clear();
++    edge_right_ = DataVector<uint8_t>();
++    scale_denom_ = 1;
++    edge_fix_needed_ = false;
++    output_width_ = edge_x0_ = orig_width_;
++    output_height_ = edge_y0_ = orig_height_;
++    CalcPitch();
++    scanline_buf_ = DataVector<uint8_t>(pitch_);
++  }
+   return true;
+ }
+ 
+@@ -271,11 +315,20 @@ bool LibjpegScanlineDecoder::Rewind() {
+     }
+   }
+ 
+-  // `CreateImpl()` validated `scale_denom_` and, for non-MCU-aligned images,
+-  // reset it to 1 in `InitDecode()` (called from `CreateImpl()`, and again just
+-  // above when re-decoding), so it is safe to use as-is here.
++  // `CreateImpl()` validated `scale_denom_` (1, 2, 4 or 8), so it is safe to
++  // use as-is here. bm-pdf-view(perf): non-MCU-aligned images keep it too;
++  // their edge is corrected in GetNextLine().
+   common_.cinfo.scale_denom = scale_denom_;
+-  if (!jpeg_common_start_decompress(&common_)) {
++  // bm-pdf-view(perf): capture the edge blocks until one pass has completed.
++  const bool capture = edge_fix_needed_ && !edge_capture_complete_;
++  common_.edge_capture = capture ? &edge_capture_ : nullptr;
++  // At 1/8 libjpeg would not even store the AC coefficients.
++  const bool started =
++      capture && scale_denom_ == 8
++          ? jpeg_common_start_decompress_keep_ac(&common_)
++          : jpeg_common_start_decompress(&common_);
++  if (!started ||
++      (capture && !jpeg_common_install_edge_capture(&common_))) {
+     jpeg_common_destroy_decompress(&common_);
+     decompress_created_ = false;
+     started_ = false;
+@@ -297,6 +350,7 @@ bool LibjpegScanlineDecoder::Rewind() {
+   }
+ 
+   started_ = true;
++  next_row_ = 0;
+   return true;
+ }
+ 
+@@ -304,14 +358,385 @@ pdfium::span<uint8_t> LibjpegScanlineDecoder::GetNextLine() {
+   if (!started_ || !decompress_created_) {
+     return pdfium::span<uint8_t>();
+   }
++  const int row = next_row_;
++  if (edge_fix_needed_ && row >= edge_y0_) {
++    // bm-pdf-view(perf): rows of the bottom zone, built once the decode has
++    // gone through the end of the image.
++    if (row >= output_height_ || (!edge_bottom_ready_ && !FinishBottomZone())) {
++      return pdfium::span<uint8_t>();
++    }
++    const size_t row_bytes = static_cast<size_t>(output_width_) * comps_;
++    fxcrt::Copy(pdfium::span(edge_bottom_)
++                    .subspan(static_cast<size_t>(row - edge_y0_) * row_bytes,
++                             row_bytes),
++                pdfium::span(scanline_buf_));
++    ++next_row_;
++    return scanline_buf_;
++  }
+   uint8_t* row_array[] = {scanline_buf_.data()};
+   int nlines = jpeg_common_read_scanlines(&common_, row_array, 1u);
+   if (nlines <= 0) {
+     return pdfium::span<uint8_t>();
+   }
++  ++next_row_;
++  if (edge_fix_needed_) {
++    FixRightZone(row);
++    if (next_row_ == output_height_) {
++      edge_capture_complete_ = true;
++    }
++  }
+   return scanline_buf_;
+ }
+ 
++// Sets up the edge capture (planes, colour conversion, column windows) for a
++// reduced-size decode of a non-MCU-aligned image. False if this stream's
++// colour conversion is not one ConvertEdgePixel() reproduces.
++bool LibjpegScanlineDecoder::SetUpEdgeFix() {
++  const jpeg_decompress_struct& cinfo = common_.cinfo;
++  const J_COLOR_SPACE in = cinfo.jpeg_color_space;
++  const J_COLOR_SPACE out = cinfo.out_color_space;
++  if (comps_ < 1 || comps_ > BM_EDGE_MAX_COMPONENTS ||
++      cinfo.dct_method != JDCT_ISLOW || cinfo.quantize_colors) {
++    return false;
++  }
++  if (in == out && (in == JCS_GRAYSCALE || in == JCS_RGB || in == JCS_YCbCr ||
++                    in == JCS_CMYK || in == JCS_YCCK)) {
++    edge_color_ = EdgeColor::kIdentity;
++  } else if (in == JCS_YCbCr && out == JCS_RGB) {
++    edge_color_ = EdgeColor::kYccToRgb;
++#ifdef JCS_EXTENSIONS
++  } else if (in == JCS_YCbCr && out == JCS_EXT_BGR) {
++    edge_color_ = EdgeColor::kYccToBgr;
++  } else if (in == JCS_RGB && out == JCS_EXT_BGR) {
++    edge_color_ = EdgeColor::kSwap3;
++#endif
++  } else if (in == JCS_YCCK && out == JCS_CMYK) {
++    edge_color_ = EdgeColor::kYcckToCmyk;
++  } else {
++    return false;
++  }
++  const size_t expected_comps =
++      (edge_color_ == EdgeColor::kIdentity ||
++       edge_color_ == EdgeColor::kYcckToCmyk)
++          ? static_cast<size_t>(cinfo.num_components)
++          : 3u;
++  if (static_cast<size_t>(comps_) != expected_comps) {
++    return false;
++  }
++  for (int i = 0; i < 256; ++i) {
++    // jdcolor.c build_ycc_rgb_table(): SCALEBITS 16, FIX(x) rounded.
++    constexpr int64_t kOneHalf = int64_t{1} << 15;
++    auto fix = [](double v) {
++      return static_cast<int64_t>(v * (int64_t{1} << 16) + 0.5);
++    };
++    const int64_t x = i - 128;
++    edge_cr_r_[i] = static_cast<int>((fix(1.40200) * x + kOneHalf) >> 16);
++    edge_cb_b_[i] = static_cast<int>((fix(1.77200) * x + kOneHalf) >> 16);
++    edge_cr_g_[i] = -fix(0.71414) * x;
++    edge_cb_g_[i] = -fix(0.34414) * x + kOneHalf;
++  }
++
++  // SAFETY: libjpeg guarantees `comp_info` points to `num_components` entries
++  // once the header has been read.
++  auto comp_info = UNSAFE_BUFFERS(
++      pdfium::span(cinfo.comp_info, static_cast<size_t>(cinfo.num_components)));
++  edge_max_h_ = cinfo.max_h_samp_factor;
++  edge_max_v_ = cinfo.max_v_samp_factor;
++  const int d = static_cast<int>(scale_denom_);
++  for (size_t ci = 0; ci < comp_info.size(); ++ci) {
++    const jpeg_component_info& comp = comp_info[ci];
++    edge_h_[ci] = comp.h_samp_factor;
++    edge_v_[ci] = comp.v_samp_factor;
++    const int bw = static_cast<int>(comp.width_in_blocks);
++    const int bh = static_cast<int>(comp.height_in_blocks);
++    auto make_plane = [](BmEdgePlane& plane, DataVector<uint8_t>& store,
++                         int bx0, int by0, int bx1, int by1) {
++      plane.bx0 = bx0;
++      plane.by0 = by0;
++      plane.bx1 = bx1;
++      plane.by1 = by1;
++      plane.stride = (bx1 - bx0) * DCTSIZE;
++      FX_SAFE_SIZE_T size = plane.stride;
++      size *= (by1 - by0) * DCTSIZE;
++      if (!size.IsValid()) {
++        return false;
++      }
++      store = DataVector<uint8_t>(size.ValueOrDie());
++      plane.data = store.data();
++      return true;
++    };
++    if (edge_x0_ < output_width_) {
++      const int cx0 = edge_x0_ * d * comp.h_samp_factor / edge_max_h_;
++      if (!make_plane(edge_capture_.right[ci], right_planes_[ci],
++                      cx0 / DCTSIZE, 0, bw, bh)) {
++        return false;
++      }
++    }
++    if (edge_y0_ < output_height_) {
++      const int cy0 = edge_y0_ * d * comp.v_samp_factor / edge_max_v_;
++      if (!make_plane(edge_capture_.bottom[ci], bottom_planes_[ci], 0,
++                      cy0 / DCTSIZE, bw, bh)) {
++        return false;
++      }
++    }
++  }
++  edge_col_taps_.resize(output_width_);
++  for (int x = 0; x < output_width_; ++x) {
++    edge_col_taps_[x] = EdgeTaps(x, /*vertical=*/false);
++  }
++  if (edge_x0_ < output_width_) {
++    edge_right_ = DataVector<uint8_t>(static_cast<size_t>(output_height_) *
++                                      (output_width_ - edge_x0_) * comps_);
++  }
++  return true;
++}
++
++// Source extent [first, second) of output pixel `o` along one axis. Pixels
++// before the edge zone keep libjpeg's grid (pixel o covers [o*d, o*d+d)). The
++// zone's k pixels split the remaining source extent L = dim - zone*d evenly
++// (each L/k, a little under d), so the last pixel ends exactly at the image
++// edge. PDFium spreads the n output pixels evenly over the image; the zone
++// takes up the difference between n*d and dim (under d) locally, and keeps
++// every edge pixel the mean of real pixels only. Without this the last
++// pixel, which covers fewer than d real pixels, would be drawn a full pixel
++// wide and exaggerate whatever lies on the edge.
++std::pair<double, double> LibjpegScanlineDecoder::EdgeWindow(
++    int o,
++    bool vertical) const {
++  const int d = static_cast<int>(scale_denom_);
++  const int zone = vertical ? edge_y0_ : edge_x0_;
++  const int n = vertical ? output_height_ : output_width_;
++  const int dim = vertical ? orig_height_ : orig_width_;
++  if (o < zone) {
++    return {o * d, std::min(o * d + d, dim)};
++  }
++  const double step = static_cast<double>(dim - zone * d) / (n - zone);
++  return {zone * d + (o - zone) * step,
++          o + 1 == n ? dim : zone * d + (o - zone + 1) * step};
++}
++
++// Source pixels of output pixel `o`, each with its overlap.
++std::vector<LibjpegScanlineDecoder::EdgeTap> LibjpegScanlineDecoder::EdgeTaps(
++    int o,
++    bool vertical) const {
++  std::vector<EdgeTap> taps;
++  auto [a, b] = EdgeWindow(o, vertical);
++  for (int s = static_cast<int>(a); s < b; ++s) {
++    const double weight = std::min<double>(b, s + 1) - std::max<double>(a, s);
++    if (weight > 0) {
++      taps.push_back({s, weight});
++    }
++  }
++  return taps;
++}
++
++// Writes source row `sy`, columns [sx0, sx1), in the output colour space,
++// read from the captured planes. Chroma is upsampled by replication and
++// converted with libjpeg's own fixed-point tables.
++void LibjpegScanlineDecoder::ConvertEdgeRow(bool bottom,
++                                            int sy,
++                                            int sx0,
++                                            int sx1,
++                                            pdfium::span<uint8_t> out) const {
++  const BmEdgePlane* planes =
++      bottom ? edge_capture_.bottom : edge_capture_.right;
++  const int nc = common_.cinfo.num_components;
++  const size_t count = static_cast<size_t>(sx1 - sx0);
++  // Each component's samples for columns [sx0, sx1), upsampled by
++  // replication.
++  std::array<DataVector<uint8_t>, BM_EDGE_MAX_COMPONENTS> comp;
++  for (int ci = 0; ci < nc; ++ci) {
++    const BmEdgePlane& p = UNSAFE_BUFFERS(planes[ci]);
++    const int cy = sy * edge_v_[ci] / edge_max_v_ - p.by0 * DCTSIZE;
++    pdfium::span<const uint8_t> row = UNSAFE_BUFFERS(pdfium::span(
++        p.data + static_cast<size_t>(cy) * p.stride, static_cast<size_t>(p.stride)));
++    const int base = p.bx0 * DCTSIZE;
++    comp[ci] = DataVector<uint8_t>(count);
++    if (edge_h_[ci] == edge_max_h_) {
++      fxcrt::Copy(row.subspan(static_cast<size_t>(sx0 - base), count),
++                  pdfium::span(comp[ci]));
++    } else {
++      for (size_t i = 0; i < count; ++i) {
++        const int sx = sx0 + static_cast<int>(i);
++        comp[ci][i] = row[sx * edge_h_[ci] / edge_max_h_ - base];
++      }
++    }
++  }
++  auto clamp = [](int v) { return static_cast<uint8_t>(std::clamp(v, 0, 255)); };
++  switch (edge_color_) {
++    case EdgeColor::kIdentity:
++      if (nc == 1) {
++        fxcrt::Copy(comp[0], out);
++        return;
++      }
++      for (size_t i = 0; i < count; ++i) {
++        for (int ci = 0; ci < nc; ++ci) {
++          out[i * nc + ci] = comp[ci][i];
++        }
++      }
++      return;
++    case EdgeColor::kSwap3:
++      for (size_t i = 0; i < count; ++i) {
++        out[i * 3] = comp[2][i];
++        out[i * 3 + 1] = comp[1][i];
++        out[i * 3 + 2] = comp[0][i];
++      }
++      return;
++    case EdgeColor::kYccToRgb:
++    case EdgeColor::kYccToBgr:
++    case EdgeColor::kYcckToCmyk: {
++      const bool cmyk = edge_color_ == EdgeColor::kYcckToCmyk;
++      const bool bgr = edge_color_ == EdgeColor::kYccToBgr;
++      const size_t step = cmyk ? 4 : 3;
++      for (size_t i = 0; i < count; ++i) {
++        const int y = comp[0][i];
++        const int cb = comp[1][i];
++        const int cr = comp[2][i];
++        int r = y + edge_cr_r_[cr];
++        int g = y + static_cast<int>((edge_cb_g_[cb] + edge_cr_g_[cr]) >> 16);
++        int b = y + edge_cb_b_[cb];
++        const size_t o = i * step;
++        if (cmyk) {
++          out[o] = clamp(255 - r);
++          out[o + 1] = clamp(255 - g);
++          out[o + 2] = clamp(255 - b);
++          out[o + 3] = comp[3][i];
++        } else {
++          out[o] = clamp(bgr ? b : r);
++          out[o + 1] = clamp(g);
++          out[o + 2] = clamp(bgr ? r : b);
++        }
++      }
++      return;
++    }
++  }
++}
++
++// Replaces the right-zone pixels of output row `row` (above the bottom zone).
++// The first pass computes them from the planes (the decode has captured this
++// row's blocks by now: the row's source rows lie in an iMCU row libjpeg has
++// already decompressed); later passes copy them.
++void LibjpegScanlineDecoder::FixRightZone(int row) {
++  if (edge_x0_ >= output_width_) {
++    return;
++  }
++  const size_t comps = static_cast<size_t>(comps_);
++  const size_t row_bytes = static_cast<size_t>(output_width_ - edge_x0_) * comps;
++  pdfium::span<uint8_t> fixed = pdfium::span(edge_right_).subspan(
++      static_cast<size_t>(row) * row_bytes, row_bytes);
++  if (!edge_capture_complete_) {
++    const int d = static_cast<int>(scale_denom_);
++    const int sy0 = row * d;
++    const int sy1 = std::min(sy0 + d, orig_height_);
++    // The zone's source columns start at the first tap of its first pixel.
++    const int sx0 = edge_col_taps_[edge_x0_].front().index;
++    const size_t width = static_cast<size_t>(orig_width_ - sx0);
++    DataVector<uint8_t> line(width * comps);
++    std::vector<uint32_t> sums(width * comps, 0);
++    for (int sy = sy0; sy < sy1; ++sy) {
++      ConvertEdgeRow(/*bottom=*/false, sy, sx0, orig_width_, line);
++      for (size_t i = 0; i < sums.size(); ++i) {
++        sums[i] += line[i];
++      }
++    }
++    for (int x = edge_x0_; x < output_width_; ++x) {
++      double acc[BM_EDGE_MAX_COMPONENTS] = {};
++      double area = 0;
++      for (const EdgeTap& tap : edge_col_taps_[x]) {
++        const size_t base = static_cast<size_t>(tap.index - sx0) * comps;
++        for (size_t c = 0; c < comps; ++c) {
++          UNSAFE_BUFFERS(acc[c]) += tap.weight * sums[base + c];
++        }
++        area += tap.weight * (sy1 - sy0);
++      }
++      for (size_t c = 0; c < comps; ++c) {
++        fixed[(x - edge_x0_) * comps + c] = static_cast<uint8_t>(
++            std::clamp(UNSAFE_BUFFERS(acc[c]) / area + 0.5, 0.0, 255.0));
++      }
++    }
++  }
++  fxcrt::Copy(fixed, pdfium::span(scanline_buf_)
++                         .subspan(static_cast<size_t>(edge_x0_) * comps));
++}
++
++// Runs the decode through the end of the image (capturing the last blocks),
++// then builds the bottom zone, full width, from the bottom planes.
++bool LibjpegScanlineDecoder::FinishBottomZone() {
++  if (!edge_capture_complete_) {
++    uint8_t* row_array[] = {scanline_buf_.data()};
++    while (common_.cinfo.output_scanline < common_.cinfo.output_height) {
++      if (jpeg_common_read_scanlines(&common_, row_array, 1u) <= 0) {
++        return false;
++      }
++    }
++    edge_capture_complete_ = true;
++  }
++  const size_t comps = static_cast<size_t>(comps_);
++  const size_t row_samples = static_cast<size_t>(orig_width_) * comps;
++  const int rows = output_height_ - edge_y0_;
++  // Per output row of the zone: weighted sums of its source rows, per source
++  // column and component.
++  std::vector<double> row_acc(static_cast<size_t>(rows) * row_samples, 0.0);
++  std::vector<double> row_area(rows, 0.0);
++  DataVector<uint8_t> line(row_samples);
++  std::vector<std::vector<EdgeTap>> taps_by_row(rows);
++  for (int y = edge_y0_; y < output_height_; ++y) {
++    taps_by_row[y - edge_y0_] = EdgeTaps(y, /*vertical=*/true);
++  }
++  const int sy0 = taps_by_row[0].front().index;
++  for (int sy = sy0; sy < orig_height_; ++sy) {
++    bool converted = false;
++    for (int r = 0; r < rows; ++r) {
++      for (const EdgeTap& rt : taps_by_row[r]) {
++        if (rt.index != sy) {
++          continue;
++        }
++        if (!converted) {
++          ConvertEdgeRow(/*bottom=*/true, sy, 0, orig_width_, line);
++          converted = true;
++        }
++        double* acc = &row_acc[static_cast<size_t>(r) * row_samples];
++        for (size_t i = 0; i < row_samples; ++i) {
++          UNSAFE_BUFFERS(acc[i]) += rt.weight * line[i];
++        }
++        row_area[r] += rt.weight;
++      }
++    }
++  }
++  edge_bottom_ = DataVector<uint8_t>(static_cast<size_t>(rows) *
++                                     output_width_ * comps);
++  for (int r = 0; r < rows; ++r) {
++    const double* acc = &row_acc[static_cast<size_t>(r) * row_samples];
++    for (int x = 0; x < output_width_; ++x) {
++      double sum[BM_EDGE_MAX_COMPONENTS] = {};
++      double area = 0;
++      for (const EdgeTap& ct : edge_col_taps_[x]) {
++        const size_t base = static_cast<size_t>(ct.index) * comps;
++        for (size_t c = 0; c < comps; ++c) {
++          UNSAFE_BUFFERS(sum[c] += ct.weight * acc[base + c]);
++        }
++        area += ct.weight;
++      }
++      area *= row_area[r];
++      const size_t base =
++          (static_cast<size_t>(r) * output_width_ + x) * comps;
++      for (size_t c = 0; c < comps; ++c) {
++        edge_bottom_[base + c] = static_cast<uint8_t>(
++            std::clamp(UNSAFE_BUFFERS(sum[c]) / area + 0.5, 0.0, 255.0));
++      }
++    }
++  }
++  edge_bottom_ready_ = true;
++  // The planes are no longer needed once both zones exist.
++  if (edge_capture_complete_) {
++    for (size_t ci = 0; ci < BM_EDGE_MAX_COMPONENTS; ++ci) {
++      bottom_planes_[ci] = DataVector<uint8_t>();
++      edge_capture_.bottom[ci] = BmEdgePlane();
++    }
++  }
++  return true;
++}
++
+ uint32_t LibjpegScanlineDecoder::GetSrcOffset() {
+   return static_cast<uint32_t>(src_span_.size() -
+                                common_.source_mgr.bytes_in_buffer);
+diff --git a/core/fxcodec/jpeg/libjpeg_scanline_decoder.h b/core/fxcodec/jpeg/libjpeg_scanline_decoder.h
+index 2c7b76a..ef6fed1 100644
+--- a/core/fxcodec/jpeg/libjpeg_scanline_decoder.h
++++ b/core/fxcodec/jpeg/libjpeg_scanline_decoder.h
+@@ -8,8 +8,11 @@
+ #include <stddef.h>
+ #include <stdint.h>
+ 
++#include <array>
+ #include <memory>
+ #include <optional>
++#include <utility>
++#include <vector>
+ 
+ #include "core/fxcodec/jpeg/jpeg_common.h"
+ #include "core/fxcodec/jpeg/jpegmodule.h"
+@@ -60,6 +63,22 @@ class LibjpegScanlineDecoder final : public ScanlineDecoder {
+   void PatchUpTrailer();
+   pdfium::span<uint8_t> GetWritableSrcData();
+ 
++  // bm-pdf-view(perf): exact edges for reduced-size decoding of images whose
++  // size is not a multiple of the MCU. See InitDecode().
++  enum class EdgeColor { kIdentity, kSwap3, kYccToRgb, kYccToBgr, kYcckToCmyk };
++  struct EdgeTap {
++    int index;
++    double weight;
++  };
++  bool SetUpEdgeFix();
++  std::pair<double, double> EdgeWindow(int o, bool vertical) const;
++  std::vector<EdgeTap> EdgeTaps(int o, bool vertical) const;
++  // Writes source row `sy`, columns [sx0, sx1), in the output colour space.
++  void ConvertEdgeRow(bool bottom, int sy, int sx0, int sx1,
++                      pdfium::span<uint8_t> out) const;
++  void FixRightZone(int row);
++  bool FinishBottomZone();
++
+   // For a given invalid height byte offset in
+   // |kKnownBadHeaderWithInvalidHeightByteOffsetStarts|, the SOFn marker should
+   // be this many bytes before that.
+@@ -75,6 +94,38 @@ class LibjpegScanlineDecoder final : public ScanlineDecoder {
+   bool jpeg_transform_ = false;
+   bool prefer_bgr_output_ = false;
+   uint32_t scale_denom_ = 1;
++
++  // bm-pdf-view(perf): reduced-size decoding of a non-MCU-aligned image.
++  // libjpeg decodes the whole image (n = ceil(dim / scale_denom_) pixels),
++  // but the output pixels in the edge zones (columns >= edge_x0_, rows >=
++  // edge_y0_; output_width_/output_height_ when none) are replaced by
++  // area-weighted means of the real full-resolution pixels. Those come from
++  // the same decoding pass: the edge blocks are also inverse-DCT'd at full
++  // size into `right_planes_`/`bottom_planes_` (jpeg_edge_capture.c).
++  bool edge_fix_needed_ = false;
++  bool edge_capture_complete_ = false;
++  bool edge_bottom_ready_ = false;
++  int edge_x0_ = 0;
++  int edge_y0_ = 0;
++  int next_row_ = 0;
++  EdgeColor edge_color_ = EdgeColor::kIdentity;
++  int edge_max_h_ = 1;
++  int edge_max_v_ = 1;
++  std::array<int, BM_EDGE_MAX_COMPONENTS> edge_h_ = {};
++  std::array<int, BM_EDGE_MAX_COMPONENTS> edge_v_ = {};
++  BmEdgeCapture edge_capture_ = {};
++  std::array<DataVector<uint8_t>, BM_EDGE_MAX_COMPONENTS> right_planes_;
++  std::array<DataVector<uint8_t>, BM_EDGE_MAX_COMPONENTS> bottom_planes_;
++  std::vector<std::vector<EdgeTap>> edge_col_taps_;  // Per output column.
++  // jdcolor.c's YCbCr tables (build_ycc_rgb_table()).
++  std::array<int, 256> edge_cr_r_ = {};
++  std::array<int, 256> edge_cb_b_ = {};
++  std::array<int64_t, 256> edge_cr_g_ = {};
++  std::array<int64_t, 256> edge_cb_g_ = {};
++  // output_height_ rows of (output_width_ - edge_x0_) pixels.
++  DataVector<uint8_t> edge_right_;
++  // (output_height_ - edge_y0_) rows of output_width_ pixels.
++  DataVector<uint8_t> edge_bottom_;
+ };
+ 
+ }  // namespace fxcodec
+diff --git a/core/fxcodec/jpeg/jpeg_edge_capture.c b/core/fxcodec/jpeg/jpeg_edge_capture.c
+new file mode 100644
+--- /dev/null
++++ b/core/fxcodec/jpeg/jpeg_edge_capture.c
+@@ -0,0 +1,125 @@
++// Copyright 2026 The PDFium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++// bm-pdf-view(perf): full-resolution capture of the edge blocks of a JPEG
++// decoded at reduced size, from the same decoding pass. libjpeg runs the
++// reduced-size inverse DCT of every block through
++// cinfo->idct->inverse_DCT[]; the hook installed here first runs the full 8x8
++// inverse DCT (jpeg_idct_islow) of the blocks inside the capture planes, then
++// the original. Uses libjpeg-turbo internals (JPEG_INTERNALS), so it is only
++// built against the bundled copy.
++
++#define JPEG_INTERNALS
++
++#include "core/fxcodec/jpeg/jpeg_common.h"
++
++#if !defined(USE_SYSTEM_LIBJPEG)
++#include "jdct.h"         // NOLINT(build/include_directory)
++#include "jpegapicomp.h"  // NOLINT(build/include_directory)
++#endif
++
++#include "core/fxcrt/compiler_specific.h"
++
++#if !defined(USE_SYSTEM_LIBJPEG)
++
++extern int bm_jpeg_keep_ac_coefficients;  // libjpeg-turbo jdhuff.c
++
++typedef int (*decompress_data_ptr)(j_decompress_ptr cinfo,
++                                   JSAMPIMAGE output_buf);
++
++static void capture_block(struct BmEdgePlane* plane,
++                          j_decompress_ptr cinfo,
++                          jpeg_component_info* compptr,
++                          JCOEFPTR coef_block,
++                          int bx,
++                          int by) {
++  JSAMPROW rows[DCTSIZE];
++  int r;
++  if (!plane->data || bx < plane->bx0 || bx >= plane->bx1 ||
++      by < plane->by0 || by >= plane->by1) {
++    return;
++  }
++  for (r = 0; r < DCTSIZE; ++r) {
++    rows[r] = UNSAFE_BUFFERS(plane->data +
++                             (size_t)((by - plane->by0) * DCTSIZE + r) *
++                                 (size_t)plane->stride +
++                             (size_t)(bx - plane->bx0) * DCTSIZE);
++  }
++  jpeg_idct_islow(cinfo, compptr, coef_block, rows, 0);
++}
++
++static void idct_hook(j_decompress_ptr cinfo,
++                      jpeg_component_info* compptr,
++                      JCOEFPTR coef_block,
++                      JSAMPARRAY output_buf,
++                      JDIMENSION output_col) {
++  JpegCommon* common = (JpegCommon*)cinfo->client_data;
++  struct BmEdgeCapture* cap = common->edge_capture;
++  const int ci = compptr->component_index;
++  const int size = compptr->_DCT_scaled_size;
++  const int first_row = (int)cap->cur_imcu_row * compptr->v_samp_factor;
++  const struct BmEdgePlane* right = &cap->right[ci];
++  const struct BmEdgePlane* bottom = &cap->bottom[ci];
++  // Most blocks are in neither plane: reject them before any division.
++  const boolean in_right =
++      right->data && output_col >= (JDIMENSION)(right->bx0 * size);
++  const boolean in_bottom =
++      bottom->data && first_row + compptr->v_samp_factor > bottom->by0;
++  if (in_right || in_bottom) {
++    const int bx = (int)(output_col / (JDIMENSION)size);
++    const int by = first_row + (int)((output_buf - cap->cur_buf[ci]) / size);
++    capture_block(&cap->right[ci], cinfo, compptr, coef_block, bx, by);
++    capture_block(&cap->bottom[ci], cinfo, compptr, coef_block, bx, by);
++  }
++  ((inverse_DCT_method_ptr)cap->saved_idct[ci])(cinfo, compptr, coef_block,
++                                                output_buf, output_col);
++}
++
++static int decompress_hook(j_decompress_ptr cinfo, JSAMPIMAGE output_buf) {
++  JpegCommon* common = (JpegCommon*)cinfo->client_data;
++  struct BmEdgeCapture* cap = common->edge_capture;
++  // The block rows the inverse DCTs of this call write are relative to
++  // `output_buf`, in iMCU row output_iMCU_row (advanced on return).
++  cap->cur_buf = output_buf;
++  cap->cur_imcu_row = cinfo->output_iMCU_row;
++  return ((decompress_data_ptr)cap->saved_decompress)(cinfo, output_buf);
++}
++
++boolean jpeg_common_start_decompress_keep_ac(JpegCommon* jpeg_common) {
++  boolean result;
++  bm_jpeg_keep_ac_coefficients = 1;
++  result = jpeg_common_start_decompress(jpeg_common);
++  bm_jpeg_keep_ac_coefficients = 0;
++  return result;
++}
++
++boolean jpeg_common_install_edge_capture(JpegCommon* jpeg_common) {
++  j_decompress_ptr cinfo = &jpeg_common->cinfo;
++  struct BmEdgeCapture* cap = jpeg_common->edge_capture;
++  int ci;
++  if (!cap || cinfo->num_components > BM_EDGE_MAX_COMPONENTS ||
++      cinfo->dct_method != JDCT_ISLOW || cinfo->raw_data_out ||
++      cinfo->buffered_image || !cinfo->coef || !cinfo->idct) {
++    return FALSE;
++  }
++  for (ci = 0; ci < cinfo->num_components; ++ci) {
++    cap->saved_idct[ci] = (void*)cinfo->idct->inverse_DCT[ci];
++    cinfo->idct->inverse_DCT[ci] = idct_hook;
++  }
++  cap->saved_decompress = (void*)cinfo->coef->decompress_data;
++  cinfo->coef->decompress_data = decompress_hook;
++  return TRUE;
++}
++
++#else  // defined(USE_SYSTEM_LIBJPEG)
++
++boolean jpeg_common_start_decompress_keep_ac(JpegCommon* jpeg_common) {
++  return jpeg_common_start_decompress(jpeg_common);
++}
++
++boolean jpeg_common_install_edge_capture(JpegCommon* jpeg_common) {
++  return FALSE;
++}
++
++#endif  // !defined(USE_SYSTEM_LIBJPEG)

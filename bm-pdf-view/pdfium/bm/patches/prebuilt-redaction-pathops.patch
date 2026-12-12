@@ -1,0 +1,26 @@
+diff --git a/core/fpdfapi/edit/BUILD.gn b/core/fpdfapi/edit/BUILD.gn
+index d60502b..1a3c1dc 100644
+--- a/core/fpdfapi/edit/BUILD.gn
++++ b/core/fpdfapi/edit/BUILD.gn
+@@ -25,7 +25,6 @@ source_set("edit") {
+     "cpdf_pageexporter.h",
+     "cpdf_pageorganizer.cpp",
+     "cpdf_pageorganizer.h",
+-    "cpdf_path_redactor.cpp",
+     "cpdf_path_redactor.h",
+     "cpdf_redaction_copies.cpp",
+     "cpdf_redaction_copies.h",
+@@ -61,11 +60,8 @@ source_set("edit") {
+     "../page",
+     "//third_party/harfbuzz",
+   ]
+-  if (pdf_use_skia) {
+-    deps += [ "../../../skia" ]
+-  } else {
+-    deps += [ "../../../skia:redaction_pathops" ]
+-  }
++  # bm-pdf-view: cpdf_path_redactor.o and Skia's pathops objects are linked
++  # from a prebuilt archive (skia.googlesource.com unreachable).
+   visibility = [ "../../../*" ]
+ }
+ 

@@ -1,0 +1,27 @@
+--- a/config/compiler/BUILD.gn
++++ b/config/compiler/BUILD.gn
+@@ -330,6 +330,13 @@
+ # See also "runtime_library" below for related stuff and a discussion about
+ # where stuff should go. Put warning related stuff in the "warnings" config.
+ 
++declare_args() {
++  # bm-pdf-view: compile wasm objects with -pthread (atomics, real TLS). The
++  # runtime is linked without shared memory, where -pthread objects' TLS ends
++  # up uninitialized at the bottom of the stack area; build without it.
++  bm_wasm_pthread = true
++}
++
+ config("compiler") {
+   asmflags = []
+   cflags = []
+@@ -737,7 +744,9 @@
+   if (is_wasm) {
+     # WASM targets that link with -pthread (shared memory) require that every
+     # object file be compiled with atomics and bulk-memory enabled.
+-    cflags += [ "-pthread" ]
++    if (bm_wasm_pthread) {
++      cflags += [ "-pthread" ]
++    }
+     ldflags += [
+       "-s",
+       "ALLOW_MEMORY_GROWTH=1",

@@ -1,0 +1,33 @@
+diff --git a/core/fpdfapi/page/cpdf_dib.cpp b/core/fpdfapi/page/cpdf_dib.cpp
+index d872ad6..58b14f4 100644
+--- a/core/fpdfapi/page/cpdf_dib.cpp
++++ b/core/fpdfapi/page/cpdf_dib.cpp
+@@ -670,6 +670,8 @@ RetainPtr<CFX_DIBitmap> CPDF_DIB::LoadJpxBitmap(
+     return nullptr;
+   }
+ 
++  const int full_width = GetWidth();    // bm-pdf-view(fix)
++  const int full_height = GetHeight();  // bm-pdf-view(fix)
+   SetWidth(GetWidth() >> resolution_levels_to_skip);
+   SetHeight(GetHeight() >> resolution_levels_to_skip);
+ 
+@@ -683,6 +685,19 @@ RetainPtr<CFX_DIBitmap> CPDF_DIB::LoadJpxBitmap(
+     return nullptr;
+   }
+ 
++  // bm-pdf-view(fix): openjpeg decodes a reduced resolution level at
++  // ceil(size / 2^levels), not size >> levels. Keeping the floored size
++  // dropped the partial last column and row (up to 2^levels - 1 source
++  // pixels) and stretched the rest over the image. Take the decoded size, up
++  // to the ceiling.
++  if (resolution_levels_to_skip > 0) {
++    const int64_t step = int64_t{1} << resolution_levels_to_skip;
++    SetWidth(static_cast<int>(std::min<int64_t>(
++        image_info.width, (int64_t{full_width} + step - 1) / step)));
++    SetHeight(static_cast<int>(std::min<int64_t>(
++        image_info.height, (int64_t{full_height} + step - 1) / step)));
++  }
++
+   auto maybe_conversion =
+       JpxDecodeConversion::Create(image_info, color_space_.Get());
+   if (!maybe_conversion.has_value()) {

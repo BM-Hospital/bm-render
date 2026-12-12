@@ -1,0 +1,17 @@
+diff --git a/third_party/BUILD.gn b/third_party/BUILD.gn
+index 04f506d..9f73a3b 100644
+--- a/third_party/BUILD.gn
++++ b/third_party/BUILD.gn
+@@ -434,6 +434,12 @@ source_set("fx_libopenjpeg") {
+     # Must be after no_chromium_code for warning flags to be ordered correctly.
+     ":fx_libopenjpeg_warnings",
+   ]
++  if (is_wasm) {
++    # bm-pdf-view(perf): openjpeg's SSE/SSE2/SSE4.1 paths (DWT, MCT, T1 copy)
++    # built through Emscripten's SSE-to-WebAssembly-SIMD headers. Needs
++    # -msimd128, which the bm build passes to every compile.
++    cflags = [ "-msse4.1" ]
++  }
+   sources = [
+     "libopenjpeg/opj_config.h",
+     "libopenjpeg/opj_config_private.h",
