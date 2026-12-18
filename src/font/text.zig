@@ -650,6 +650,9 @@ pub const TextLayout = struct {
 };
 
 /// Per (run, face) data shared by glyphs.
+/// `Builder.metric_index` key: a metric's run, face and size (+0.0 for -0.0, never NaN).
+const MetricKey = struct { run: u16, face: FaceId, size_bits: u32 };
+
 pub const Metric = struct {
     run: u16,
     face: FaceId,
@@ -1028,6 +1031,7 @@ pub const Paragraph = struct {
         errdefer alloc.free(b.boxes);
         errdefer alloc.free(b.run_box);
         defer b.open_tmp.deinit(tmp);
+        defer b.metric_index.deinit(tmp);
         try b.prepareBoxes(runs);
         // (exact: the list is handed over as is, and a bump arena keeps all its capacity)
         try b.glyphs.ensureTotalCapacityPrecise(alloc, n_chars);
@@ -3693,6 +3697,9 @@ const Builder = struct {
     buf: ot.Buffer,
     glyphs: std.ArrayList(ShapedGlyph) = .empty,
     metrics: std.ArrayList(Metric) = .empty,
+    /// (run, face, size) -> index into `metrics`, built once the list outgrows a linear search
+    /// (a paragraph of many styled spans: one metric per span); see `metricFor`.
+    metric_index: std.AutoHashMapUnmanaged(MetricKey, u16) = .empty,
     seg_face: FaceId = 0,
     seg_metric: u16 = 0,
     seg_script: u8 = 0,
@@ -3848,9 +3855,28 @@ const Builder = struct {
         }
     }
 
+    /// Metrics searched linearly up to this many; beyond, through `metric_index`.
+    const metric_linear_max = 16;
+
     fn metricFor(b: *Builder, run: u16, face: FaceId, style: TextStyle) !u16 {
-        for (b.metrics.items, 0..) |m, i| {
-            if (m.run == run and m.face == face and m.size == style.size) return @intCast(i);
+        // The entry whose run, face and size equal these (`==` on the size: a NaN size matches
+        // nothing, -0 matches +0). An entry is only added when none matches, so there is at most
+        // one per key and the index finds the same one the linear search would.
+        const key: ?MetricKey = if (std.math.isNan(style.size)) null else .{ .run = run, .face = face, .size_bits = @bitCast(style.size + 0.0) };
+        if (b.metrics.items.len <= metric_linear_max) {
+            for (b.metrics.items, 0..) |m, i| {
+                if (m.run == run and m.face == face and m.size == style.size) return @intCast(i);
+            }
+        } else {
+            if (b.metric_index.count() == 0) {
+                // first use: index every entry so far (a NaN size is never found, so not indexed)
+                for (b.metrics.items, 0..) |m, i| {
+                    if (std.math.isNan(m.size)) continue;
+                    const gop = try b.metric_index.getOrPut(b.tmp, .{ .run = m.run, .face = m.face, .size_bits = @bitCast(m.size + 0.0) });
+                    if (!gop.found_existing) gop.value_ptr.* = @intCast(i);
+                }
+            }
+            if (key) |k| if (b.metric_index.get(k)) |i| return i;
         }
         if (b.metrics.items.len >= 0xffff) return error.OutOfMemory;
         const f = b.fonts.font(face);
@@ -3872,7 +3898,11 @@ const Builder = struct {
             .nowrap = b.nowrap,
             .ow = b.ow,
         });
-        return @intCast(b.metrics.items.len - 1);
+        const idx: u16 = @intCast(b.metrics.items.len - 1);
+        if (b.metric_index.count() != 0) {
+            if (key) |k| try b.metric_index.put(b.tmp, k, idx);
+        }
+        return idx;
     }
 
     /// Break flags (BREAK_BEFORE / SOFT_HYPHEN) for a glyph whose first character is `upto`,

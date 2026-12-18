@@ -131,6 +131,53 @@ fn resolvePlace(pl: st.Placement, explicit: i32) Place {
     return .{ .start = 0, .span = if (s == .span) spanOf(s) else spanOf(e), .def = false };
 }
 
+/// Placed items listed under every secondary-axis line they cover, so that finding an item that
+/// overlaps a cell range looks at the items of the range's lines only instead of every item.
+/// Auto-placement only needs SOME overlapping item, not the first one in item order: the cursor
+/// then moves to that item's end, and every position it skips overlaps that item too, so the
+/// search stops at the same first free position whichever overlapping item is returned.
+const Occupancy = struct {
+    /// per secondary-axis line: the latest entry, `none` = empty
+    head: []u32,
+    /// entry -> the next entry of the same line
+    next: []u32,
+    /// entry -> index into the items
+    item: []u32,
+    n: u32 = 0,
+
+    const none = std.math.maxInt(u32);
+    /// entries above this (sum of secondary spans) fall back to scanning every item
+    const max_entries = 1 << 22;
+
+    fn add(o: *Occupancy, items: []const Item, idx: usize, sa: usize) void {
+        const it = &items[idx];
+        var r = it.p[sa].start;
+        while (r < it.end(sa)) : (r += 1) {
+            const line: usize = @intCast(r);
+            o.item[o.n] = @intCast(idx);
+            o.next[o.n] = o.head[line];
+            o.head[line] = o.n;
+            o.n += 1;
+        }
+    }
+
+    /// A placed item overlapping the cell range, if any (the same answer as `overlap` up to
+    /// which of the overlapping items it is).
+    fn find(o: *const Occupancy, items: []Item, pa: usize, ps: i32, pspan: i32, ss: i32, sspan: i32) ?*Item {
+        std.debug.assert(ss >= 0);
+        var r = ss;
+        const end = @min(ss + sspan, @as(i32, @intCast(o.head.len)));
+        while (r < end) : (r += 1) {
+            var e = o.head[@intCast(r)];
+            while (e != none) : (e = o.next[e]) {
+                const it = &items[o.item[e]];
+                if (it.p[pa].start < ps + pspan and ps < it.end(pa)) return it;
+            }
+        }
+        return null;
+    }
+};
+
 /// First placed item overlapping the given cell range, if any.
 fn overlap(items: []Item, pa: usize, ps: i32, pspan: i32, ss: i32, sspan: i32) ?*Item {
     const sa = 1 - pa;
@@ -780,36 +827,65 @@ noinline fn place(t: anytype, g: *G, node: u32) Error!void {
         const dense = s.grid_auto_flow == .row_dense or s.grid_auto_flow == .column_dense;
         const pa: usize = @intFromBool(col_flow);
         const sa: usize = 1 - pa;
+        // Placement scratch, released before the tracks are allocated.
+        const mark = t.scratch.mark();
+        defer t.scratch.release(mark);
+        // Every line an item can end on: the grid so far, plus one new line and the item's span
+        // for each item that may start past it. Too many entries: scan every item instead.
+        var entries: usize = 0;
+        var lines: usize = @intCast(@max(n_tracks[sa], 0));
         for (items) |*it| {
-            if (it.p[0].def and it.p[1].def) it.placed = true;
+            entries += @intCast(it.p[sa].span);
+            lines += @intCast(it.p[sa].span + 1);
+        }
+        var occ_buf: Occupancy = undefined;
+        const occ: ?*Occupancy = if (entries <= Occupancy.max_entries and lines <= Occupancy.max_entries) blk: {
+            occ_buf = .{
+                .head = try t.scratch.alloc(t.alloc, u32, lines),
+                .next = try t.scratch.alloc(t.alloc, u32, entries),
+                .item = try t.scratch.alloc(t.alloc, u32, entries),
+            };
+            @memset(occ_buf.head, Occupancy.none);
+            break :blk &occ_buf;
+        } else null;
+        const find = struct {
+            fn f(o: ?*Occupancy, its: []Item, a: usize, ps: i32, pspan: i32, ss: i32, sspan: i32) ?*Item {
+                return if (o) |x| x.find(its, a, ps, pspan, ss, sspan) else overlap(its, a, ps, pspan, ss, sspan);
+            }
+        }.f;
+        for (items, 0..) |*it, i| {
+            if (it.p[0].def and it.p[1].def) {
+                it.placed = true;
+                if (occ) |o| o.add(items, i, sa);
+            }
         }
         // items locked to a row (of the flow)
-        for (items) |*it| {
+        // sparse packing: per start row, the end of the items this step placed starting there
+        // (Blink keeps one cursor per start line); the rows of definite items are < n_tracks[sa]
+        const row_end = try t.scratch.alloc(t.alloc, i32, @intCast(@max(n_tracks[sa], 0)));
+        @memset(row_end, 0);
+        for (items, 0..) |*it, i| {
             if (it.placed or !it.p[sa].def) continue;
-            var cp: i32 = 0;
-            if (!dense) {
-                // sparse packing: stay past the items this step already placed starting in the same row
-                // (Blink keeps one cursor per start line)
-                for (items) |*o| {
-                    if (o.locked and o.p[sa].start == it.p[sa].start) cp = @max(cp, o.end(pa));
-                }
-            }
-            while (overlap(items, pa, cp, it.p[pa].span, it.p[sa].start, it.p[sa].span)) |o| cp = o.end(pa);
+            const row: usize = @intCast(it.p[sa].start);
+            var cp: i32 = if (dense) 0 else row_end[row];
+            while (find(occ, items, pa, cp, it.p[pa].span, it.p[sa].start, it.p[sa].span)) |o| cp = o.end(pa);
             it.p[pa].start = cp;
             it.placed = true;
             it.locked = true;
+            if (occ) |o| o.add(items, i, sa);
+            row_end[row] = @max(row_end[row], it.end(pa));
             n_tracks[pa] = @max(n_tracks[pa], cp + it.p[pa].span);
         }
         var cp: i32 = 0;
         var cs_: i32 = 0;
-        for (items) |*it| {
+        for (items, 0..) |*it, i| {
             if (it.placed) continue;
             const pspan = it.p[pa].span;
             const sspan = it.p[sa].span;
             if (it.p[pa].def) {
                 if (dense) cs_ = 0 else if (it.p[pa].start < cp) cs_ += 1;
                 cp = it.p[pa].start;
-                while (overlap(items, pa, cp, pspan, cs_, sspan)) |o| cs_ = o.end(sa);
+                while (find(occ, items, pa, cp, pspan, cs_, sspan)) |o| cs_ = o.end(sa);
             } else {
                 if (dense) {
                     cp = 0;
@@ -821,13 +897,14 @@ noinline fn place(t: anytype, g: *G, node: u32) Error!void {
                         cs_ += 1;
                         continue;
                     }
-                    const o = overlap(items, pa, cp, pspan, cs_, sspan) orelse break;
+                    const o = find(occ, items, pa, cp, pspan, cs_, sspan) orelse break;
                     cp = o.end(pa);
                 }
             }
             it.p[pa].start = cp;
             it.p[sa].start = cs_;
             it.placed = true;
+            if (occ) |o| o.add(items, i, sa);
             n_tracks[sa] = @max(n_tracks[sa], cs_ + sspan);
         }
     }
