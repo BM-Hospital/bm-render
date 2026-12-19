@@ -1,5 +1,10 @@
-# Manual release of bm-render and its 8 native platform packages (@hunghg255/bm-render-<platform>).
-# Run it from the Actions tab: "release" -> "Run workflow" -> fill in the version.
+# Release of bm-render and its 8 native platform packages (@hunghg255/bm-render-<platform>). Two ways to start it:
+#
+#   tag push   bump the version locally (npm run version:set -- 0.1.5), commit, then
+#              `git tag v0.1.5 && git push origin main v0.1.5`. The tag must equal the version in package.json
+#              (checked); build + test + publish run, dist-tag auto (next for prereleases, latest otherwise).
+#   manual     Actions tab: "release" -> "Run workflow" -> fill in the version (it can bump, commit and tag itself;
+#              that tag is pushed with GITHUB_TOKEN, which does not start this workflow a second time).
 #
 #   build    one Linux runner: optional version bump (scripts/npm-platform-packages.mjs --set-version), the wasm
 #            (npm run build), the 8 native addons cross-compiled with Zig and structurally verified
@@ -20,6 +25,8 @@
 name: release
 
 on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
   workflow_dispatch:
     inputs:
       version:
@@ -88,6 +95,16 @@ jobs:
           WANTED: ${{ inputs.version }}
         run: |
           current=$(node -p 'require("./package.json").version')
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            # started by a tag push: the tag names the release, package.json must already carry that version
+            if [ "$GITHUB_REF_NAME" != "v$current" ]; then
+              echo "::error::tag $GITHUB_REF_NAME does not match package.json version $current (expected tag v$current); run npm run version:set -- ${GITHUB_REF_NAME#v}, commit, and tag that commit"
+              exit 1
+            fi
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+            echo "version=$current" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ -n "$WANTED" ] && [ "$WANTED" != "$current" ]; then
             node scripts/npm-platform-packages.mjs --set-version "$WANTED"
             echo "bumped=true" >> "$GITHUB_OUTPUT"
@@ -233,7 +250,7 @@ jobs:
       - name: dist-tag
         id: tag
         env:
-          WANTED: ${{ inputs.dist_tag }}
+          WANTED: ${{ inputs.dist_tag || 'auto' }}
         run: |
           if [ "$WANTED" != auto ]; then t="$WANTED"; else case "$VERSION" in *-*) t=next ;; *) t=latest ;; esac; fi
           echo "tag=$t" >> "$GITHUB_OUTPUT"; echo "dist-tag: $t"
