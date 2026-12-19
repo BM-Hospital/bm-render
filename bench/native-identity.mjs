@@ -288,8 +288,12 @@ if (!args["no-pdf"]) {
     compare("pdf-doc", "renderPdf on the image entries (error)", attempt(() => rendererFor("wasm").renderPdfSync(doc, {})), attempt(() => rendererFor("native").renderPdfSync(doc, {})));
     // every PDF call of the existing scripts, replayed (child processes on the native backend)
     const hook = pathToFileURL(path.join(BENCH, "lib", "pdf-identity-hook.mjs")).href;
-    const scripts = readdirSync(path.join(ROOT, "docs", "examples")).filter((f) => /^pdf.*\.mjs$/.test(f)).map((f) => [path.join("docs", "examples", f)]);
-    if (existsSync(path.join(ROOT, "ref", "takumi", "assets", "fonts"))) {
+    const haveTakumi = existsSync(path.join(ROOT, "ref", "takumi", "assets", "fonts"));
+    // (examples that read files from ref/takumi run only where that checkout is present, as the scripts below)
+    const scripts = readdirSync(path.join(ROOT, "docs", "examples")).filter((f) => /^pdf.*\.mjs$/.test(f))
+      .filter((f) => haveTakumi || !readFileSync(path.join(ROOT, "docs", "examples", f), "utf8").includes("ref/takumi/"))
+      .map((f) => [path.join("docs", "examples", f)]);
+    if (haveTakumi) {
       scripts.push([path.join("scripts", "pdf-test.mjs"), "--no-build"]);
       if (existsSync(path.join(ROOT, "ref", "takumi", "takumi-pdf", "tests", "fixtures-generated"))) scripts.push([path.join("scripts", "pdf-compare.mjs")]);
     } else console.error("pdf scripts skipped: ref/takumi is not present");

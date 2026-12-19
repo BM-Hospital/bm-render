@@ -1,8 +1,8 @@
 {
   "package": "bm-render",
   "version": "0.1.5",
-  "date": "2026-12-19T03:18:28.239Z",
-  "git": "v0.1.5-dirty",
+  "date": "2026-12-19T04:15:05.427Z",
+  "git": "v0.1.4-10-g04d4dd8-dirty",
   "zig": "0.17.1",
   "files": {
     "core": {
@@ -36,8 +36,8 @@
     },
     "pdf": {
       "file": "js/bm_render.pdf.wasm",
-      "bytes": 2063495,
-      "sha256": "197115c46e924b34f075d35f719ea4ef53b06ec179da18387ad387ba5a116e28",
+      "bytes": 2063509,
+      "sha256": "faa68165b1efca06899de2eacb9261b975ec0b65cc1d2908c7ca7699962f9120",
       "profile": "pdf",
       "features": "0x7ffff",
       "custom": false
