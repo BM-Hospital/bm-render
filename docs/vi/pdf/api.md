@@ -93,15 +93,23 @@ pdf.unregisterFont("Missing"); // false
 pdf.clearFonts();              // removes every registered font
 ```
 
-bm-render không kèm font nào và không bao giờ đọc font hệ thống. Khi **chưa đăng ký font nào cả**, chữ
-không được vẽ và lần render không báo lỗi; khi đã có ít nhất một font, một ký tự mà không font nào vẽ được
-sẽ làm render thất bại theo mặc định ([Font trong PDF](fonts.md#ký-tự-không-font-nào-có)):
+bm-render không bao giờ đọc font hệ thống. Bản build PDF kèm một font dự phòng cuối cùng, Geist của
+takumi-pdf (tập con Latin, SIL OFL 1.1), được thử sau mọi family đã đăng ký: khi **chưa đăng ký font nào**,
+chữ Latin vẫn được vẽ bằng Geist, còn một ký tự mà không font nào vẽ được (kể cả Geist) sẽ làm render thất
+bại theo mặc định ([Font trong PDF](fonts.md#ký-tự-không-font-nào-có)):
 
 <!-- @example pdf-api#no-fonts -->
 ```js
-const empty = new PdfRenderer(); // no font registered at all
-const silent = await empty.render(`<p>Hello</p>`);
-// no error, and the page has no text: register a font (or pass `fonts`) before rendering text
+const empty = new PdfRenderer(); // no font registered: only the bundled last-resort Geist (Latin subset)
+const latin = await empty.render(`<p>Hello</p>`); // drawn with Geist
+let noFont;
+try {
+  await empty.render(`<p>你好</p>`); // characters no font draws fail the render by default
+} catch (e) {
+  noFont = e.message;
+}
+// bm-render: No font the text can use draws 你 (U+4F60), 好 (U+597D). Check each font's unicodeRange and the
+// font-family stack, or register a font that draws them.
 ```
 
 ### `render` và `renderSync` {#render-and-rendersync}

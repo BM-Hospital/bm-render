@@ -105,19 +105,23 @@ const later = text(await render(`<p style="font-family: Inter">Later</p>`));
 if (later !== null) assert.equal(later, "Later");
 
 // #region no-fonts
-const empty = new PdfRenderer(); // no font registered at all
+const empty = new PdfRenderer(); // no font registered: only the bundled last-resort Geist (Latin subset)
+const latin = await empty.render(`<p>Hello</p>`); // drawn with Geist
 let noFont;
 try {
-  await empty.render(`<p>Hello</p>`);
+  await empty.render(`<p>你好</p>`); // characters no font draws fail the render by default
 } catch (e) {
   noFont = e.message;
 }
-// bm-render: No font is registered to draw H (U+0048), e (U+0065), l (U+006C), o (U+006F). bm-render bundles
-// no font: register one with registerFont or the fonts option.
+// bm-render: No font the text can use draws 你 (U+4F60), 好 (U+597D). Check each font's unicodeRange and the
+// font-family stack, or register a font that draws them.
 // #endregion
-assert.equal(noFont, "bm-render: No font is registered to draw H (U+0048), e (U+0065), l (U+006C), o (U+006F). bm-render bundles no font: register one with registerFont or the fonts option.");
-// uncoveredText "blank" asks for nothing to be drawn: the render goes on without text
-const blank = await empty.render(`<p>Hello</p>`, { uncoveredText: "blank" });
+assert.equal(pageCount(latin), 1);
+const t0 = text(latin);
+if (t0 !== null) assert.equal(t0, "Hello");
+assert.equal(noFont, "bm-render: No font the text can use draws 你 (U+4F60), 好 (U+597D). Check each font's unicodeRange and the font-family stack, or register a font that draws them.");
+// uncoveredText "blank" asks for nothing to be drawn: the render goes on without that text
+const blank = await empty.render(`<p>你好</p>`, { uncoveredText: "blank" });
 assert.equal(pageCount(blank), 1);
 const t3 = text(blank);
 if (t3 !== null) assert.equal(t3, "");
@@ -251,7 +255,7 @@ const ERRORS = [
   [{ pageRanges: [{ from: 5 }] }, "bm-render: The page ranges select none of the document's 1 pages"],
   [{ pdfa: "1b" }, "bm-render: unknown variant `1b`, expected one of `2a`, `3a`, `2b`, `2u`, `3b`, `3u`, `4`, `4f`"],
   [{ tagged: "ua3" }, "bm-render: data did not match any variant of untagged enum TaggedInput"],
-  [{ uncoveredText: "skip" }, "bm-render: unknown uncoveredText: skip"],
+  [{ uncoveredText: "skip" }, "bm-render: unknown variant `skip`, expected one of `error`, `placeholder`, `blank`"],
   [{ outline: "yes" }, "bm-render: invalid outline: expected a boolean"],
   [{ lang: 5 }, "bm-render: invalid lang: expected a string"],
   [{ backgroundColor: 5 }, "bm-render: invalid backgroundColor: expected a string"],

@@ -93,15 +93,23 @@ pdf.unregisterFont("Missing"); // false
 pdf.clearFonts();              // removes every registered font
 ```
 
-bm-render ships no font and never reads system fonts. When **no font at all** is registered, text is
-not drawn and the render does not fail; with at least one font, a character that no font draws fails
-the render by default ([Fonts in PDF](fonts.md#characters-no-font-covers)):
+bm-render never reads system fonts. The PDF build bundles one last-resort font, takumi-pdf's Geist
+(Latin subset, SIL OFL 1.1), tried after every registered family: with **no font registered**, Latin
+text is still drawn in Geist, and a character that no font draws (Geist included) fails the render by
+default ([Fonts in PDF](fonts.md#characters-no-font-covers)):
 
 <!-- @example pdf-api#no-fonts -->
 ```js
-const empty = new PdfRenderer(); // no font registered at all
-const silent = await empty.render(`<p>Hello</p>`);
-// no error, and the page has no text: register a font (or pass `fonts`) before rendering text
+const empty = new PdfRenderer(); // no font registered: only the bundled last-resort Geist (Latin subset)
+const latin = await empty.render(`<p>Hello</p>`); // drawn with Geist
+let noFont;
+try {
+  await empty.render(`<p>你好</p>`); // characters no font draws fail the render by default
+} catch (e) {
+  noFont = e.message;
+}
+// bm-render: No font the text can use draws 你 (U+4F60), 好 (U+597D). Check each font's unicodeRange and the
+// font-family stack, or register a font that draws them.
 ```
 
 ### `render` and `renderSync`

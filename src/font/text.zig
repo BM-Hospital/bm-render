@@ -499,7 +499,7 @@ pub const Line = struct {
     descent: f32,
     /// Paragraph direction is right-to-left (glyph x positions are visual either way).
     rtl: bool = false,
-    /// (PDF builds) `glyphs[marker0..marker1]` are the line's overflow marker (`text-overflow` /
+    /// (PDF frames: `ParagraphOptions.item_origin`) `glyphs[marker0..marker1]` are the line's overflow marker (`text-overflow` /
     /// line-clamp), drawn in place of the hidden text; none when equal.
     marker0: if (item_origin_build) u32 else void = if (item_origin_build) 0 else {},
     marker1: if (item_origin_build) u32 else void = if (item_origin_build) 0 else {},
@@ -3121,10 +3121,12 @@ pub const Paragraph = struct {
                     f.line = @intCast(lines.items.len);
                 }
             }
-            // (PDF builds) a right-to-left line's marker is visually first but its last logical
+            // (PDF frames) a right-to-left line's marker is visually first but its last logical
             // item (takumi `LineTruncator`): its segment follows the line's other segments, so
-            // the content stream / extracted text has it after the content it stands in for
-            if (comptime item_origin_build) if (rtl_marker_seg) |k| if (cplx and k + 1 < segs.items.len and segs.items[k].g0 == mk0 and segs.items[k].g1 == mk1) {
+            // the content stream / extracted text has it after the content it stands in for.
+            // Only for the frames a PDF is drawn from (`item_origin`), so a raster / SVG render
+            // of a PDF-enabled build (the native addon) paints in the same order as any other.
+            if (item_origin) if (rtl_marker_seg) |k| if (cplx and k + 1 < segs.items.len and segs.items[k].g0 == mk0 and segs.items[k].g1 == mk1) {
                 std.mem.rotate(Segment, segs.items[k..], 1);
             };
             if (li.ellipsis and !line_rtl) {
@@ -3150,8 +3152,8 @@ pub const Paragraph = struct {
                 .ascent = li.ascent,
                 .descent = li.descent,
                 .rtl = line_rtl,
-                .marker0 = if (item_origin_build) mk0 else {},
-                .marker1 = if (item_origin_build) mk1 else {},
+                .marker0 = if (item_origin_build) (if (item_origin) mk0 else 0) else {},
+                .marker1 = if (item_origin_build) (if (item_origin) mk1 else 0) else {},
                 .start = if (item_origin_build) li.start else {},
             });
             top += li.ascent + li.descent;

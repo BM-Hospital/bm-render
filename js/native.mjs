@@ -25,7 +25,7 @@
 //
 // Design, build and the internal addon interface: docs/NATIVE.md.
 import { createRequire } from "node:module";
-import { existsSync, readFileSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createBinding, builtInWoffDecoder } from "./engine.mjs";
@@ -100,8 +100,47 @@ function requirePlatformPackageFrom(base, name) {
   return createRequire(base)(`@hunghg255/bm-render-${name}`);
 }
 
+/**
+ * Throws when `file` is a 64-bit ELF whose segments reach past its end (a truncated download / copy). glibc maps
+ * such a file and the process dies of SIGBUS inside dlopen, so nothing could catch it and fall back to wasm; with
+ * this check the candidate fails like any other. Not ELF / 32-bit / unreadable: left to dlopen, which reports
+ * those itself. Reads only the header and the program header table.
+ */
+function checkElf(file) {
+  if (proc.platform !== "linux") return;
+  let fd;
+  try {
+    fd = openSync(file, "r");
+  } catch {
+    return;
+  }
+  try {
+    const size = fstatSync(fd).size;
+    const h = new Uint8Array(64);
+    const hv = new DataView(h.buffer);
+    if (readSync(fd, h, 0, 64, 0) < 64 || hv.getUint32(0) !== 0x7f454c46 || h[4] !== 2 || h[5] !== 1) return;
+    const phoff = Number(hv.getBigUint64(32, true));
+    const phentsize = hv.getUint16(54, true);
+    const phnum = hv.getUint16(56, true);
+    const bad = () => new Error("invalid ELF file: truncated (a segment reaches past the end of the file)");
+    if (phentsize < 56 || phnum === 0 || phoff + phentsize * phnum > size) throw bad();
+    const ph = new Uint8Array(phentsize * phnum);
+    const pv = new DataView(ph.buffer);
+    if (readSync(fd, ph, 0, ph.length, phoff) < ph.length) throw bad();
+    for (let i = 0; i < phnum; i++) {
+      const o = i * phentsize;
+      const type = pv.getUint32(o, true);
+      if (type !== 1 && type !== 2) continue; // PT_LOAD, PT_DYNAMIC
+      if (Number(pv.getBigUint64(o + 8, true)) + Number(pv.getBigUint64(o + 32, true)) > size) throw bad();
+    }
+  } finally {
+    closeSync(fd);
+  }
+}
+
 /** Loads a `.node` file by path (process.dlopen: what require() does for `.node`, without a module request). */
 function dlopen(file) {
+  checkElf(file);
   const m = { exports: {} };
   proc.dlopen(m, file);
   return m.exports;
@@ -134,7 +173,15 @@ export function loadNative() {
         metaUrl = String(import.meta.url).startsWith("file:");
       } catch {}
       for (const name of names) {
-        candidates.push([`@hunghg255/bm-render-${name}`, () => (metaUrl ? requirePlatformPackage(name) : requirePlatformPackageFrom(moduleBase(), name))]);
+        candidates.push([`@hunghg255/bm-render-${name}`, () => {
+          // (resolve only, to check the file before require() dlopens it; the require below stays the traced form)
+          let file = null;
+          try {
+            file = createRequire(metaUrl ? import.meta.url : moduleBase()).resolve(`@hunghg255/bm-render-${name}`);
+          } catch {}
+          if (file) checkElf(file);
+          return metaUrl ? requirePlatformPackage(name) : requirePlatformPackageFrom(moduleBase(), name);
+        }]);
       }
     }
     for (const [id, load] of candidates) {
