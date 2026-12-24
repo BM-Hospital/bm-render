@@ -21,6 +21,7 @@
 //! same set and the same byte layout as the Rust crate (table checksums and
 //! head.checkSumAdjustment are recomputed).
 const std = @import("std");
+const byt = @import("../codec/bytes.zig");
 const ttf = @import("../font/ttf.zig");
 const cff = @import("subset_cff.zig");
 const Allocator = std.mem.Allocator;
@@ -159,11 +160,11 @@ const T = struct {
 /// Bounds-checked big-endian reads (null when out of range).
 pub fn be16(d: []const u8, off: usize) ?u16 {
     if (off > d.len or d.len - off < 2) return null;
-    return std.mem.readInt(u16, d[off..][0..2], .big);
+    return byt.be16(d, off);
 }
 pub fn be32(d: []const u8, off: usize) ?u32 {
     if (off > d.len or d.len - off < 4) return null;
-    return std.mem.readInt(u32, d[off..][0..4], .big);
+    return byt.be32(d, off);
 }
 
 /// Growable big-endian byte writer.
@@ -397,11 +398,12 @@ fn subsetImpl(a: Allocator, data: []const u8, face_index: u32, font: ?*const ttf
 fn checksum(data: []const u8) u32 {
     var sum: u32 = 0;
     var i: usize = 0;
-    while (i < data.len) : (i += 4) {
-        var b: [4]u8 = .{ 0, 0, 0, 0 };
-        const n = @min(4, data.len - i);
-        @memcpy(b[0..n], data[i..][0..n]);
-        sum +%= std.mem.readInt(u32, &b, .big);
+    while (i + 4 <= data.len) : (i += 4) sum +%= byt.be32(data, i);
+    // The last one to three bytes are padded with zeros.
+    var shift: u5 = 24;
+    while (i < data.len) : (i += 1) {
+        sum +%= @as(u32, data[i]) << shift;
+        shift -= 8;
     }
     return sum;
 }
