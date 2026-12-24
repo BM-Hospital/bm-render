@@ -1,0 +1,30 @@
+# Temporary: the two timing checks, repeated on Intel macOS. Never merged; publishes nothing.
+name: debug-release-tests
+on:
+  push:
+    branches: [claude/debug-release-tests3]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  repeat:
+    name: repeat darwin-x64
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-dist
+          path: native/dist
+          run-id: 51505505705
+          github-token: ${{ github.token }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "lts/*"
+      - working-directory: bench
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: |
+          bad=0
+          for i in $(seq 1 15); do node bench/native-tests.mjs --only=eventloop,gc || bad=1; done
+          exit $bad
