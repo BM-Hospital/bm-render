@@ -1,0 +1,78 @@
+# Temporary: the release tests on the platforms that failed. Never merged; publishes nothing.
+name: debug-release-tests
+on:
+  push:
+    branches: [claude/debug-release-tests2]
+permissions:
+  contents: read
+env:
+  ZIG_VERSION: "0.17.1"
+  ZIG_SHA256: "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "lts/*"
+      - name: Install Zig ${{ env.ZIG_VERSION }} (checksum-verified)
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/zig.tar.xz" "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
+          echo "${ZIG_SHA256}  $RUNNER_TEMP/zig.tar.xz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/zig"
+          tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C "$RUNNER_TEMP/zig" --strip-components=1
+          echo "$RUNNER_TEMP/zig" >> "$GITHUB_PATH"
+      - run: zig version
+      - name: Install root dev dependencies (binaryen for wasm-opt)
+        # the platform packages of this version are not on the registry yet: leave them out of the install
+        run: |
+          npm pkg delete optionalDependencies
+          npm ci --ignore-scripts --no-audit --no-fund
+          git checkout -- package.json
+      - run: npm run build:native
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-dist
+          path: native/dist/
+  test:
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: win32-x64-msvc, runner: windows-2025, part: full }
+          - { target: darwin-x64, runner: macos-15-intel, part: full }
+          - { target: darwin-arm64, runner: macos-15, part: full }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-dist
+          path: native/dist
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "lts/*"
+      - working-directory: bench
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: ${{ matrix.part == 'full' }}
+        name: identity
+        run: node bench/native-identity.mjs --quiet
+      - if: ${{ !cancelled() && matrix.part == 'full' }}
+        name: native tests
+        run: node bench/native-tests.mjs
+      - if: ${{ !cancelled() && matrix.part == 'full' }}
+        name: pack test
+        run: npm run build:npm && node scripts/pack-test.mjs --skip-vite --skip-browser
+      - if: ${{ matrix.part == 'repeat' }}
+        name: timing tests, 8 times
+        run: |
+          bad=0
+          for i in 1 2 3 4 5 6 7 8; do node bench/native-tests.mjs --only=concurrency,eventloop,free,gc,perf || bad=1; done
+          exit $bad

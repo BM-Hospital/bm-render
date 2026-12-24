@@ -625,6 +625,18 @@ pub const Emitter = struct {
             e.queue_now = saved_now;
             e.defer_on = saved_defer;
         }
+        try e.enterQueued(&it, base);
+        if (!it.whole) {
+            e.defer_on = false;
+            return e.paintOwn(it.id, it.ox, it.oy, .content);
+        }
+        if (e.f.nodes.items[it.id].cs.float != .none) e.float_now = it.id else e.queue_now = it.id;
+        try e.paintNode(it.id, it.ox, it.oy, it.depth);
+    }
+
+    /// The clips, transform and pass an item was queued under. Not part of `paintQueued`, whose
+    /// frame stays on the stack for every nested context.
+    noinline fn enterQueued(e: *Emitter, it: *const Queued, base: usize) Error!void {
         const cur = e.s.bd().ctm();
         const inv = cur.invert() orelse Tf.identity;
         var k: usize = it.clip0 + @min(base, it.clip1 - it.clip0);
@@ -642,12 +654,6 @@ pub const Emitter = struct {
         e.tpage = it.tpage;
         e.in_repeat = it.in_repeat;
         e.tphase = it.tphase;
-        if (!it.whole) {
-            e.defer_on = false;
-            return e.paintOwn(it.id, it.ox, it.oy, .content);
-        }
-        if (e.f.nodes.items[it.id].cs.float != .none) e.float_now = it.id else e.queue_now = it.id;
-        try e.paintNode(it.id, it.ox, it.oy, it.depth);
     }
 
     pub fn paintNode(e: *Emitter, id: u32, ox: f32, oy: f32, depth: u32) Error!void {
